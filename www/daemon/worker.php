@@ -1644,7 +1644,7 @@ if (chkRendererActive() === true) {
 }
 
 // Engine-mpd socket timeout: Default is 600000 secs (7 days)
-$sockTimeout = $_SESSION['empd_socket_timeout'] == 'default' ? MPD_DEFAULT_SOCKET_TIMEOUT : $timeout;
+$sockTimeout = $_SESSION['empd_socket_timeout'] == 'default' ? MPD_DEFAULT_SOCKET_TIMEOUT : $_SESSION['empd_socket_timeout'];
 workerLog('worker: Engine-mpd:           socket timeout (' . $sockTimeout . ' secs)');
 
 //----------------------------------------------------------------------------//
