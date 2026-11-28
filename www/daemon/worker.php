@@ -3098,6 +3098,9 @@ function runQueuedJob() {
 				// Output device change: 0=no change | 1=changed
 				if ($deviceChange == '1') {
 					$startPlay = false;
+					if ($_SESSION['camilladsp'] != 'off' && $_SESSION['mpdmixer'] != 'null') {
+						CamillaDSP::setCDSPVolTo0dB();
+					}
 					sysCmd('/var/www/util/vol.sh 0');
 				}
 				// Volume type change: 0=no change | camilladsp | hardware | software | fixed
