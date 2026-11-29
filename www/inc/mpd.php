@@ -724,6 +724,8 @@ function enhanceMetadata($current, $sock, $caller = '') {
 	}
 	$current['file'] = $song['file'];
 	$current['thumb_hash'] = '';
+	// Radio station: ICY Name tag, or no duration (same rule as getEncodedAt())
+	$isRadio = substr($song['file'], 0, 4) == 'http' && (isset($song['Name']) || !isset($current['duration']));
 
 	// NOTE: Any of these might be empty ''
 	$current['genre'] = $song['Genre'];
@@ -754,7 +756,7 @@ function enhanceMetadata($current, $sock, $caller = '') {
 	} else {
 		if ($current['file'] != $_SESSION['currentfile']) {
 			// When switching stations reset title so logo displays
-			if (substr($song['file'], 0, 4) == 'http' && !isset($current['duration'])) {
+			if ($isRadio) {
 				$song['Title'] = DEFAULT_STATION_NAME;
 			}
 			// Only do getEncodedAt() once for a given file
@@ -777,7 +779,7 @@ function enhanceMetadata($current, $sock, $caller = '') {
 			$current['album'] = isset($song['Album']) ? $song['Album'] : 'Unknown album';
 			$current['coverurl'] = '/coverart.php/' . rawurlencode($song['file']);
 			$current['thumb_hash'] = md5(dirname($song['file']));
-		} else if (substr($song['file'], 0, 4) == 'http' && !isset($current['duration'])) {
+		} else if ($isRadio) {
 			// Radio station
 			$current['artist'] = DEFAULT_STATION_NAME;
 			$current['hidef'] = ($_SESSION[$song['file']]['bitrate'] > 128 || $_SESSION[$song['file']]['format'] == 'FLAC') ? 'yes' : 'no';
@@ -873,7 +875,7 @@ function enhanceMetadata($current, $sock, $caller = '') {
 
 		// Determine badging
 		// NOTE: This is modeled after the code in getEncodedAt()
-		if (!(substr($song['file'], 0, 4) == 'http' && !isset($current['duration']))) { // Not a radio station
+		if (!$isRadio && (substr($song['file'], 0, 4) != 'http' || isset($song['Artist']))) { // Song file or UPnP file
 			if (substr($song['file'], 0, 4) == 'http') { // UPnP file
 				// [0] bits, [1] rate, [2] channels [3] ext, [4] duration
 				$result = sysCmd('mediainfo --Inform="Audio;file:///var/www/util/mediainfo.tpl" ' . escapeshellarg($song['file']));
