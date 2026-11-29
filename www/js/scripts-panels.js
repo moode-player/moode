@@ -1227,8 +1227,13 @@ jQuery(document).ready(function($) { 'use strict';
 	});
     // Create new station
     $('#btn-create-station').click(function(e){
-		if ($('#new-station-name').val().trim() == '' || $('#new-station-url').val().trim() == '') {
-			notify(NOTIFY_TITLE_ALERT, 'blank_entries', 'Station not created.');
+		var stationName = $('#new-station-name').val().trim();
+		var stationUrl = $('#new-station-url').val().trim();
+
+		if (stationName == '' || stationUrl == '') {
+			notify(NOTIFY_TITLE_ALERT, 'blank_entries', 'Station not updated.');
+		} else if (stationUrl.endsWith('.m3u') || stationUrl.endsWith('.pls')) {
+			notify(NOTIFY_TITLE_ALERT, 'not_playable_url', 'Station not updated.');
 		} else {
             var path = {
                 'name': $('#new-station-name').val().trim(),
@@ -1262,8 +1267,13 @@ jQuery(document).ready(function($) { 'use strict';
 	});
     // Update station
 	$('#btn-update-station').click(function(e){
-		if ($('#edit-station-name').val().trim() == '' || $('#edit-station-url').val().trim() == '') {
+		var stationName = $('#edit-station-name').val().trim();
+		var stationUrl = $('#edit-station-url').val().trim();
+
+		if (stationName == '' || stationUrl == '') {
 			notify(NOTIFY_TITLE_ALERT, 'blank_entries', 'Station not updated.');
+		} else if (stationUrl.endsWith('.m3u') || stationUrl.endsWith('.pls')) {
+			notify(NOTIFY_TITLE_ALERT, 'not_playable_url', 'Station not updated.');
 		} else {
             var path = {
                 'id': GLOBAL.editStationId,
