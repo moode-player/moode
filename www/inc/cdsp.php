@@ -55,7 +55,7 @@ class CamillaDsp {
     function setPlaybackDevice($cardNum, $outputMode = 'plughw') {
         if($this->configFile != null && $this->configFile != 'off' && $this->configFile != 'custom') {
 			$this->device = $cardNum;
-			if ($_SESSION['peppy_display'] == '1') {
+			if ($_SESSION['peppy_display'] == '1' || $_SESSION['enable_peppyalsa'] == '1') {
 				$alsaDevice = 'peppy';
 			} else if ($_SESSION['audioout'] == 'Bluetooth') {
 				$alsaDevice = 'btstream';
