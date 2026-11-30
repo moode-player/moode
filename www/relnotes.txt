@@ -55,6 +55,7 @@ Updates
 - UPD: Bind engine-cmd to 127.0.0.1 instead of 0.0.0.0 all (PR879 @Gjuju)
 - UPD: Escape metadata in the renderer overlay (PR902 @Gjuju)
 - UPD: Reduce pm.process_idle_timeout from default 10s to 3s (PR907 @Gjuju)
+- UPD: Add X-Moode-Server and X-Moode-Server-Ver response headers (PR934 @Gjuju)
 
 Bug fixes
 - FIX: Renderer overlays appear on Configure pages
@@ -77,6 +78,9 @@ Bug fixes
 - FIX: Saved search file permissions and name parsing (PR906 @Gjuju)
 - FIX: Default duration in uiNotify not multiplied by 1000 (PR911 @Gjuju)
 - FIX: Playbar hidden under browser toolbar on phones (PR904 @slutsteg)
+- FIX: Remove upgradeConfigFile(), left without caller by PR815 (PR931 @Gjuju)
+- FIX: Never probe a radio stream with mediainfo (PR930 @Gjuju)
+- FIX: Volume fixes and updates (PR928/PR929/PR933/PR935/PR936 - @Gjuju)
 - FIX: Orientation change detection handler
 
 ################################################################################
