@@ -658,8 +658,8 @@ class CamillaDsp {
         return (intval($result * 100) / 100);
     }
 
-    static function setCDSPVolTo0dB ($vol = '0.0') {
-        sysCmd("sed -i '0,/- -.*/s//- " . $vol . "/' /var/lib/cdsp/statefile.yml");
+    static function setCDSPVolTo0dB ($vol = '0.0', $live = false) {
+        sysCmd('/var/www/util/sysutil.sh set-cdspvol ' . $vol . ($live ? ' live' : ''));
     }
 
     static function calcMappedDbVol($volume, $dynamic_range) {

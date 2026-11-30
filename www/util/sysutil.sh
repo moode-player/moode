@@ -87,6 +87,16 @@ if [[ $1 = "get-alsavol" || $1 = "get-alsavol-db" || $1 = "set-alsavol" ]]; then
 	fi
 fi
 
+# Set CamillaDSP volume (dB) in the statefile read at CamillaDSP startup
+# The optional arg "live" also sets it on a running CamillaDSP
+if [[ $1 = "set-cdspvol" ]]; then
+	sed -i "0,/- -.*/s//- $2/" /var/lib/cdsp/statefile.yml
+	if [[ $3 = "live" ]] && pgrep -x camilladsp > /dev/null; then
+		/var/www/util/cdsp_volume_update.py -d $2
+	fi
+	exit
+fi
+
 # Get alsa mixer name
 # NOTE: Parenthesis are used as the delimiter to ensure we can see mixer names that contain a trailing space
 # NOTE: See function getAlsaMixerName() in inc/alsa.php where delimiters are stripped off

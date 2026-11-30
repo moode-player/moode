@@ -143,8 +143,11 @@ def get_cmdline_arguments():
 		help = 'File where the volume state is stored. (default: /var/lib/cdsp/statefile.yml)')
 	parser.add_argument('-c', '--config', type=Path, default='/etc/mpd2cdspvolume.config',
 		help = 'File where the config is stored. (default: /etc/mpd2cdspvolume.config)')
-	parser.add_argument('-l', '--volume_level', type=int, required=True,
+	volume = parser.add_mutually_exclusive_group(required=True)
+	volume.add_argument('-l', '--volume_level', type=int,
 		help = 'Volume level to be set. Range 0-100.')
+	volume.add_argument('-d', '--volume_db', type=float,
+		help = 'Volume to be set in dB.')
 
 	args = parser.parse_args()
 	return args
@@ -186,7 +189,11 @@ if __name__ == "__main__":
 	if cdsp.check_cdsp_statefile() is False:
 		exit(1)
 
-	volume = float(args.volume_level)
-	volume_db = cdsp.lin_vol_curve(volume, dynamic_range) - abs(volume_offset)
-	logging.info('vol update = %d : %.2f dB', volume, volume_db)
+	if args.volume_db is not None:
+		volume_db = args.volume_db
+		logging.info('vol update = %.2f dB', volume_db)
+	else:
+		volume = float(args.volume_level)
+		volume_db = cdsp.lin_vol_curve(volume, dynamic_range) - abs(volume_offset)
+		logging.info('vol update = %d : %.2f dB', volume, volume_db)
 	cdsp.update_cdsp_volume(volume_db)
