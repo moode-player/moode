@@ -73,7 +73,7 @@ set_0db () {
 	# Local
 	if [[ $CDSP_VOLSYNC == "on" ]]; then
 		# Set 0dB CDSP volume
-		sed -i '0,/- -.*/s//- 0.0/' /var/lib/cdsp/statefile.yml
+		/var/www/util/sysutil.sh set-cdspvol 0.0 live
 	elif [[ $ALSAVOLUME != "none" ]]; then
 		# Set 0dB ALSA volume
 		/var/www/util/sysutil.sh set-alsavol "$AMIXNAME" $ALSAVOLUME_MAX

@@ -2112,7 +2112,7 @@ function chkBtActive() {
 		        setALSAVolTo0dB($_SESSION['alsavolume_max_bt']);
 			}
 	        if ($_SESSION['camilladsp'] != 'off') {
-	            CamillaDSP::setCDSPVolTo0dB($_SESSION['cdspvolume_max_bt'] . '.0');
+	            CamillaDSP::setCDSPVolTo0dB($_SESSION['cdspvolume_max_bt'] . '.0', true);
 	        }
 
 			// Multiroom receivers
