@@ -245,12 +245,6 @@ class CamillaDsp {
         return $result;
     }
 
-    function upgradeConfigFile($configName) {
-        $configFullPath = $this->CAMILLA_CONFIG_DIR . '/configs/' . $configName;
-        exec('/var/www/util/cdsp_config_update.py "' . $configFullPath . '"', $output, $exitcode);
-        return $this->checkConfigFile($configName);
-    }
-
     /**
      * Returns the basename (filename without path) of the available configs
      */
