@@ -10,7 +10,8 @@
 # Usage: source_ctl.py <renderer> <command> [N]
 #   renderer: qobuz | bluetooth | airplay | squeezelite | soloist
 #   command:  get | set N | up N | dn N | mute | toggle | play | pause | stop | previous | next
-#             watch: keep RENDVOL_FILE up to date until stopped (started by the worker)
+#             watch: keep RENDVOL_FILE up to date until stopped (started by the worker),
+#             and run the commands sent to SOCKET ('<renderer> <command> [N]', one JSON line back)
 #   mpd get | watch: MPD and Input sources, the knob follows the volume MPD clients set
 #
 
@@ -27,6 +28,7 @@ import time
 DBUS_PROPS = 'org.freedesktop.DBus.Properties'
 DBUS_OBJMGR = 'org.freedesktop.DBus.ObjectManager'
 RENDVOL_FILE = '/var/local/www/rendvol.json'
+SOCKET = '/run/source_ctl.sock'
 SQLDB = '/var/local/www/db/moode-sqlite3.db'
 MPD_ADDR = ('127.0.0.1', 6600)
 RENDERER_FLAGS = ('btactive', 'aplactive', 'spotactive', 'qbzactive', 'solactive', 'slactive', 'paactive', 'rbactive')
@@ -617,45 +619,75 @@ class Mpd(Renderer):
 RENDERERS = {'qobuz': Qobuz, 'bluetooth': Bluetooth, 'airplay': AirPlay, 'squeezelite': Squeezelite, 'soloist': Soloist, 'mpd': Mpd}
 TRANSPORT = ('toggle', 'play', 'pause', 'stop', 'previous', 'next')
 
+def serve(name, renderer, lock):
+	# Commands from the REST API, run here instead of in a new process per call. The watched renderer's instance is
+	# reused, another renderer (the source just changed) gets a new one
+	import grp
+	try:
+		if os.path.exists(SOCKET):
+			os.unlink(SOCKET)
+		server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+		server.bind(SOCKET)
+		os.chown(SOCKET, 0, grp.getgrnam('www-data').gr_gid)
+		os.chmod(SOCKET, 0o660)
+		server.listen(8)
+	except (OSError, KeyError):
+		return
+	while True:
+		conn, _ = server.accept()
+		with conn:
+			try:
+				conn.settimeout(1)
+				args = conn.makefile('rb').readline(256).decode(errors='replace').split()
+				with lock:
+					state = run(args, renderer if args[:1] == [name] else None)
+			except Exception as e:
+				state = {'error': str(e)}
+			try:
+				conn.sendall(json.dumps(state).encode() + b'\n')
+			except OSError:
+				pass
+
 def watch(name):
+	import threading
 	if name != 'mpd':
 		# Before the first bus connection, so D-Bus signals reach the GLib main loop
 		import dbus.mainloop.glib
 		dbus.mainloop.glib.DBusGMainLoop(set_as_default=True)
 	renderer = RENDERERS[name]()
+	# publish() and the commands share the renderer
+	lock = threading.Lock()
 	last = {'state': None}
 	def publish():
-		state = renderer.state()
-		state['source'] = name
-		if state != last['state']:
-			write_json(RENDVOL_FILE, state)
-			last['state'] = state
-			if name != 'mpd':
-				subprocess.Popen([SEND_FECMD, 'update_rendvol'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+		with lock:
+			state = renderer.state()
+			state['source'] = name
+			if state != last['state']:
+				write_json(RENDVOL_FILE, state)
+				last['state'] = state
+				if name != 'mpd':
+					subprocess.Popen([SEND_FECMD, 'update_rendvol'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+	threading.Thread(target=serve, args=(name, renderer, lock), daemon=True).start()
 	renderer.watch(publish)
 	return 0
 
-def main(argv):
-	if len(argv) < 3 or argv[1] not in RENDERERS:
-		print(json.dumps({'error': 'Usage: source_ctl.py <renderer> get|set N|up N|dn N|mute|toggle|play|pause|stop|previous|next|watch'}))
-		return 1
-	command = argv[2]
-	if command == 'watch':
-		return watch(argv[1])
-	if argv[1] == 'mpd' and command != 'get':
-		print(json.dumps({'error': 'Usage: source_ctl.py mpd get|watch'}))
-		return 1
+def run(args, renderer=None):
+	# args: <renderer> <command> [N]. Returns the renderer's volume state, or {'error': ...}
+	if len(args) < 2 or args[0] not in RENDERERS:
+		return {'error': 'Usage: source_ctl.py <renderer> get|set N|up N|dn N|mute|toggle|play|pause|stop|previous|next|watch'}
+	command = args[1]
+	if args[0] == 'mpd' and command != 'get':
+		return {'error': 'Usage: source_ctl.py mpd get|watch'}
 	amount = None
 	if command in ('set', 'up', 'dn'):
-		if len(argv) < 4 or not argv[3].isdigit():
-			print(json.dumps({'error': 'N must only contain digits 0-9'}))
-			return 1
-		amount = int(argv[3])
+		if len(args) < 3 or not args[2].isdigit():
+			return {'error': 'N must only contain digits 0-9'}
+		amount = int(args[2])
 	elif command != 'get' and command != 'mute' and command not in TRANSPORT:
-		print(json.dumps({'error': 'Invalid command ' + command}))
-		return 1
+		return {'error': 'Invalid command ' + command}
 
-	renderer = RENDERERS[argv[1]]()
+	if renderer is None:
+		renderer = RENDERERS[args[0]]()
 	level = None
 	muted = None
 	played = None
@@ -672,8 +704,14 @@ def main(argv):
 	if command in TRANSPORT:
 		# The command's result: play | pause where the renderer reports it on toggle, else the command
 		state['state'] = played or command
+	return state
+
+def main(argv):
+	if len(argv) == 3 and argv[1] in RENDERERS and argv[2] == 'watch':
+		return watch(argv[1])
+	state = run(argv[1:])
 	print(json.dumps(state))
-	return 0
+	return 1 if 'error' in state else 0
 
 if __name__ == '__main__':
 	sys.exit(main(sys.argv))

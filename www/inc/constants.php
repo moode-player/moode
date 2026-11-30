@@ -60,6 +60,8 @@ const SOLMETA_CACHE_FILE = '/var/local/www/solmeta.json';
 const BTMETA_CACHE_FILE = '/var/local/www/btmeta.json';
 // Source volume state, written by source_ctl.py watch
 const RENDVOL_CACHE_FILE = '/var/local/www/rendvol.json';
+// Commands to the source, run by source_ctl.py watch
+const SOURCE_CTL_SOCKET = '/run/source_ctl.sock';
 // Spotify Soloist
 const SOLOIST_BIN = '/usr/local/bin/soloist';
 const SOLOIST_KEY_FILE = '/var/local/www/soloist.key';

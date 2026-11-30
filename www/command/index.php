@@ -375,6 +375,20 @@ function getSourceLabel($source) {
 	return isset($labels[$source]) ? $labels[$source] : ucfirst($source);
 }
 
+// source_ctl.py command '<renderer> <command> [N]': run by the watch when it is up, else by a new process
+// Never both: a command already sent is not sent again
+function sourceCtl($args) {
+	$sock = @stream_socket_client('unix://' . SOURCE_CTL_SOCKET, $errno, $errstr, 0.2);
+	if ($sock === false) {
+		return sysCmd('/var/www/util/source_ctl.py ' . $args)[0];
+	}
+	stream_set_timeout($sock, 10);
+	fwrite($sock, $args . "\n");
+	$result = fgets($sock);
+	fclose($sock);
+	return $result === false ? '' : $result;
+}
+
 // Volume state of the current source: where the volume lives and what can be controlled
 // $rendererCmd: source_ctl.py command run first when the source is a controllable renderer
 function getVolumeState($dbh, $rendererCmd = 'get') {
@@ -392,7 +406,7 @@ function getVolumeState($dbh, $rendererCmd = 'get') {
 			}
 		}
 		if ($result === null) {
-			$result = json_decode(sysCmd('/var/www/util/source_ctl.py ' . $source . ' ' . $rendererCmd)[0], true);
+			$result = json_decode(sourceCtl($source . ' ' . $rendererCmd), true);
 		}
 		if (is_array($result) && !isset($result['error'])) {
 			$state = array_merge($state, $result);
