@@ -595,18 +595,18 @@ class Mpd(Renderer):
 		cfg = dict(rows or [])
 		if 'volknob' not in cfg or cfg.get('mpdmixer') == 'none':
 			return None
-		knob, muted = int(cfg['volknob']), cfg.get('volmute') == '1'
-		level = alsa_volume(cfg.get('cardnum'), cfg.get('amixname')) if cfg.get('mpdmixer') == 'hardware' else mpd_volume()
-		last, self.last = self.last, None if level is None else (level, knob, muted)
-		# Only a change of the volume alone: not vol.sh (it updates the knob first), an MPD restart or a renderer session.
-		# The Squeezelite service sets the DAC to its maximum when it starts, before any session
-		if (last is None or level is None or level == last[0] or (knob, muted) != last[1:] or
+		knob, muted, mixer = int(cfg['volknob']), cfg.get('volmute') == '1', cfg.get('mpdmixer')
+		level = alsa_volume(cfg.get('cardnum'), cfg.get('amixname')) if mixer == 'hardware' else mpd_volume()
+		last, self.last = self.last, None if level is None else (level, knob, muted, mixer)
+		# Only a change of the volume alone: not vol.sh (it updates the knob first), a volume type change, an MPD restart
+		# or a renderer session. The Squeezelite service sets the DAC to its maximum when it starts, before any session
+		if (last is None or level is None or level == last[0] or (knob, muted, mixer) != last[1:] or
 			any(cfg.get(flag) == '1' for flag in RENDERER_FLAGS) or cfg.get('slsvc') == '1' or
 			(level == knob and not muted) or (muted and level == 0)):
 			return knob, muted
 		sql("UPDATE cfg_system SET value=? WHERE param='volknob'", (str(level),))
 		sql("UPDATE cfg_system SET value='0' WHERE param='volmute'")
-		self.last = (level, level, False)
+		self.last = (level, level, False, mixer)
 		return level, False
 
 	def watch(self, publish):
