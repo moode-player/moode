@@ -365,6 +365,15 @@ workerLog('worker: Time zone:     ' . $_SESSION['timezone']);
 workerLog('worker: Kbd layout:    ' . $_SESSION['keyboard']);
 workerLog('worker: Locale:        ' . sysCmd('cat /etc/default/locale | grep LANG= | cut -d"=" -f2')[0]);
 
+// NGINX version header (X-Moode-Server-Ver)
+$nginxVerConf = '/etc/nginx/moode-version.conf';
+$nginxVerHeader = 'add_header X-Moode-Server-Ver "' . explode(' ', getMoodeRel('verbose'))[0] . '" always;';
+if (!file_exists($nginxVerConf) || trim(file_get_contents($nginxVerConf)) != $nginxVerHeader) {
+	sysCmd("echo '" . $nginxVerHeader . "' | sudo tee " . $nginxVerConf . ' > /dev/null');
+	sysCmd('systemctl reload nginx');
+	workerLog('worker: NGINX version header: updated');
+}
+
 // HDMI port(s)
 // They are always on in Bookworm
 workerLog('worker: HDMI ports(s): on');
