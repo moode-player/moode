@@ -3068,6 +3068,12 @@ $('#currentsong').click(function(e) {
 $('.view-all').click(function(e) {
 	$('.view-recents span').hide();
 	$('.view-all span').show();
+	if (GLOBAL.musicScope == 'recent') {
+		// Leaving Recently Added: keep the selected genre, artist, album and track
+		GLOBAL.searchRadio = false;
+		setRecentsScope(false);
+		return;
+	}
 	$('#library-header').click()
 	GLOBAL.musicScope = 'all';
     GLOBAL.searchRadio = false;
@@ -3076,29 +3082,21 @@ $('.view-all').click(function(e) {
 	UI.libPos.fill(-2);
 
 	filterLib();
-    renderAlbums();
+    renderGenres();
 
 	storeLibPos(UI.libPos);
 	setLibMenuAndHeader();
 });
 // 'Recently added' menu item
 $('.view-recents').click(function(e) {
-	GLOBAL.musicScope = 'recent';
 	$('.view-all span').hide();
 	$('.view-recents span').show();
-    LIB.recentlyAddedClicked = true;
-	LIB.filters.albums.length = 0;
-	UI.libPos.fill(-2);
-
-	filterLib();
-    renderAlbums();
+	// Keep the selected genre, artist, album and track where they are still in the list
+	setRecentsScope(true);
 
     // Reverse order (NOTE: we may use this someday)
     //$('#lib-album ul').css('transform', 'rotate(180deg)');
     //$('#lib-album ul > li').css('transform', 'rotate(-180deg)');
-
-	storeLibPos(UI.libPos);
-	setLibMenuAndHeader();
 });
 
 // Context and Main menus
