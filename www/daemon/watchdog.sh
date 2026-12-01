@@ -31,8 +31,9 @@ debug_log () {
 
 wake_display () {
 	WAKE_DISPLAY=${CFG[wake_display]}
+	LOCAL_DISPLAY=${CFG[local_display]}
 	PEPPY_DISPLAY=${CFG[peppy_display]}
-	SCN_BLANK_ACTIVE=${CFG[peppy_scn_blank_active]}
+	PEPPY_SCN_BLANK_ACTIVE=${CFG[peppy_scn_blank_active]}
 	CEC_CONTROL=${CFG[hdmi_cec]}
 	if [[ $WAKE_DISPLAY = "1" ]]; then
 		debug_log "wake display: on"
@@ -43,11 +44,11 @@ wake_display () {
 			cec-ctl --skip-info --to 0 $CEC_VER_STRING --image-view-on
 		fi
 		export DISPLAY=:0
-		if [[ $PEPPY_DISPLAY = "1" && $SCN_BLANK_ACTIVE = "1" ]]; then
+		if [[ $PEPPY_DISPLAY = "1" && $PEPPY_SCN_BLANK_ACTIVE = "1" ]]; then
 			debug_log "wake display: set peppy_scn_blank_active 0, restart localdisplay"
 			$(sqlite3 $SQLDB "UPDATE cfg_system SET value='0' WHERE param='peppy_scn_blank_active'")
 			systemctl restart localdisplay
-		else
+		elif [[ $LOCAL_DISPLAY = "1" ]]; then
 			debug_log "wake display: send xset s reset"
 			debug_log "wake display: send dpms force on"
 			xset s reset > /dev/null 2>&1
@@ -79,7 +80,7 @@ declare -A CFG
 while true; do
 	# Settings used in this loop, one query
 	CFG=()
-	while IFS='|' read -r PARAM VALUE; do CFG[$PARAM]=$VALUE; done < <(sqlite3 $SQLDB "SELECT param, value FROM cfg_system WHERE param IN ('airplaysvc', 'spotifysvc', 'qobuzsvc', 'soloistsvc', 'multiroom_rx', 'multiroom_tx', 'local_display', 'local_display_url', 'peppy_display', 'wake_display', 'peppy_scn_blank_active', 'hdmi_cec')")
+	while IFS='|' read -r PARAM VALUE; do CFG[$PARAM]=$VALUE; done < <(sqlite3 $SQLDB "SELECT param, value FROM cfg_system WHERE param IN ('airplaysvc', 'spotifysvc', 'qobuzsvc', 'soloistsvc', 'multiroom_rx', 'multiroom_tx', 'local_display', 'local_display_url', 'local_display', 'peppy_display', 'wake_display', 'peppy_scn_blank_active', 'hdmi_cec')")
 
 	# PHP-FPM
 	if (( FPM_CNT > FPM_MIN_LIMIT && FPM_RETRIES < FPM_RETRY_MAX)); then
