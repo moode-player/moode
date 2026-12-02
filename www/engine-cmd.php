@@ -18,14 +18,11 @@ if (false === ($sock = socket_create(AF_INET, SOCK_STREAM, SOL_TCP)) ||
 socket_getsockname($sock, $addr, $port);
 //workerLog('engineCmd(): Listening on port (' . $port . '}');
 
-if (false === ($fp = fopen(PORT_FILE, 'a'))) {
+//workerLog('engineCmd(): Updating portfile (add ' . $port . ')');
+if (false === updPortFile($port, 'add')) {
 	workerLog('engineCmd(): File create failed');
 	echo json_encode('file create failed');
 	exit();
-} else {
-	//workerLog('engineCmd(): Updating portfile (add ' . $port . ')');
-	fwrite($fp, $port . "\n");
-	fclose($fp);
 }
 
 while ($sockres = socket_accept($sock)) {
@@ -45,7 +42,7 @@ while ($sockres = socket_accept($sock)) {
 socket_close($sock);
 
 //workerLog('engineCmd(): Updating portfile (remove ' . $port . ')');
-exec('sed -i /' . $port . '/d ' . PORT_FILE);
+updPortFile($port, 'remove');
 
 // Special cmd handling
 if ($cmd == 'inpactive1') {
