@@ -36,6 +36,18 @@ Security
 - UPD: Reject cross-site POST requests (PR908 @Gjuju)
 - UPD: Check playlist and station names used as file names (PR910 @Gjuju)
 
+Radio stations (@fdealexa updates)
+- UPD: Jazz Radio by Maestro (replaces Jazz de Ville)
+- UPD: ABC Country, ABC Jazz
+- UPD: CDNX
+- UPD: KCMP 89.3 FM
+- UPD: Radio Paradise (Beyond/Global/KFAT/Main/Mellow/Radio 2050/Rock/Serenity)
+- UPD: P1, P2, P3
+- UPD: PRM - Prog Rock & Metal
+- UPD: SwissGroove
+- UPD: Triple J, Triple J Unearthed
+- DEL: MDR Klassik (off air at end of year)
+
 Updates
 - UPD: Add performance optimizations (PR40/PR848-PR859/PR870/PR878/PR897 @Gjuju)
 - UPD: Add stop command to REST API (PR843 @Gjuju)
