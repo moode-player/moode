@@ -124,7 +124,7 @@ function stopAirPlay($restoreVolume = true) {
 		sysCmd('pkill -f -9  aplmeta-reader.sh');
 		sysCmd('pkill -f -9  shairport-sync-metadata-reader');
 		sysCmd('pkill -f -9  aplmeta.py');
-		sysCmd('pkill -f -9  cat');
+		sysCmd('pkill -9 -fx "cat /tmp/shairport-sync-metadata"');
 		// Use the 15 char names from PS -A for some of these
 		$result1 = sysCmd('pgrep -cx "aplmeta-reader."')[0]; // aplmeta.sh
 		$result2 = sysCmd('pgrep -cx "shairport-sync-"')[0]; // shairport-sync-metadata-reader
