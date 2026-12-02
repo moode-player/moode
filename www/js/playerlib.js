@@ -616,6 +616,12 @@ function engineCmd() {
                         var rendererName = 'Soloist';
                         SESSION.json['solactive'] = cmd[0].slice(-1);
                     }
+                    // A renderer stopped by the one that took over: keep the newcomer's overlay as it is
+                    if (cmd[0].slice(-1) == '0' && ['btactive', 'aplactive', 'qbzactive', 'spotactive', 'solactive'].some(function(flag) {
+                        return SESSION.json[flag] == '1';
+                    })) {
+                        break;
+                    }
                     inpSrcIndicator(cmd[0],
                         '<span id="inpsrc-msg-text">' +
                         rendererName +
