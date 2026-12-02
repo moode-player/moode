@@ -200,7 +200,10 @@ if [[ $QBZ_EVENT == "TrackStarted" ]]; then
 		--arg i "$PLAYSTATE" \
 		'{fecmd: $a, title: $b, artist: $c, album: $d, duration: $e, cover_url: $f, sformat: $g, oformat: $h, playstate: $i}')
 	echo -e "$METADATA_JSON" > $QBZMETA_CACHE_FILE
-	/var/www/util/send-fecmd.php "$METADATA_JSON"
+	# An inactive renderer still reports the state of the remote session
+	if [[ $QBZACTIVE == "1" ]]; then
+		/var/www/util/send-fecmd.php "$METADATA_JSON"
+	fi
 fi
 
 # Playstate paused/playing
@@ -241,7 +244,9 @@ if [[ $QBZ_EVENT == "PlaybackStateChanged" ]]; then
 			'{fecmd: $a, title: $b, artist: $c, album: $d, duration: $e, cover_url: $f, sformat: $g, oformat: $h, playstate: $i}')
 		debug_log "- Update cache: playstate=$PLAYSTATE"
 		echo -e "$METADATA_JSON" > $QBZMETA_CACHE_FILE
-		debug_log "- Send to front-end"
-		/var/www/util/send-fecmd.php "$METADATA_JSON"
+		if [[ $QBZACTIVE == "1" ]]; then
+			debug_log "- Send to front-end"
+			/var/www/util/send-fecmd.php "$METADATA_JSON"
+		fi
 	fi
 fi
