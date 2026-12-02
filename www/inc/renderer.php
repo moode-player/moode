@@ -734,6 +734,12 @@ function stopOrphanedCamillaDSP() {
 	sysCmd('pkill -P 1 -x camilladsp');
 }
 
+// State of Soloist's PipeWire output (running, idle, suspended, error), empty if it can't be read
+function getSoloistOutputState() {
+	$result = sysCmd('env XDG_RUNTIME_DIR=' . SOLOIST_RUNTIME_DIR . ' pw-cli info moode_audioout 2> /dev/null | grep -m1 "state:"');
+	return preg_match('/state: "(\w+)"/', $result[0] ?? '', $match) ? $match[1] : '';
+}
+
 // True if a playback substream of the card is open
 function isPlaybackDeviceOpen($cardNum) {
 	foreach (glob('/proc/asound/card' . $cardNum . '/pcm*p/sub*/status') as $status) {
