@@ -2106,6 +2106,7 @@ function stopOtherRenderers($newFlag) {
 		'qbzactive' => array('qobuzsvc', 'stopQobuz', 'startQobuz'),
 		'solactive' => array('soloistsvc', 'stopSoloist', 'startSoloist')
 	);
+	$stopped = false;
 	foreach ($renderers as $flag => $fn) {
 		if ($flag != $newFlag && $GLOBALS[$flag] == '1') {
 			workerLog('worker: ' . $newFlag . ' takes over, stopping ' . $flag);
@@ -2115,8 +2116,31 @@ function stopOtherRenderers($newFlag) {
 			if ($_SESSION[$fn[0]] == '1') {
 				$fn[2]();
 			}
+			$stopped = true;
 		}
 	}
+
+	// The newcomer may have opened the audio device while the stopped renderer still held it: its output then
+	// failed and is not retried. Restart its stream when it plays but the device is not open
+	$sourceCtl = array('aplactive' => 'airplay', 'qbzactive' => 'qobuz', 'solactive' => 'soloist', 'btactive' => 'bluetooth');
+	if ($stopped && isset($sourceCtl[$newFlag]) && !isPlaybackDeviceOpen($_SESSION['cardnum'])) {
+		$state = json_decode(sysCmd('/var/www/util/source_ctl.py ' . $sourceCtl[$newFlag] . ' get')[0], true);
+		if (isset($state['state']) && $state['state'] == 'play') {
+			workerLog('worker: ' . $newFlag . ' output not open, restarting its stream');
+			sysCmd('/var/www/util/source_ctl.py ' . $sourceCtl[$newFlag] . ' pause');
+			sysCmd('/var/www/util/source_ctl.py ' . $sourceCtl[$newFlag] . ' play');
+		}
+	}
+}
+
+// True if a playback substream of the card is open
+function isPlaybackDeviceOpen($cardNum) {
+	foreach (glob('/proc/asound/card' . $cardNum . '/pcm*p/sub*/status') as $status) {
+		if (trim(file_get_contents($status)) != 'closed') {
+			return true;
+		}
+	}
+	return false;
 }
 
 // Bluetooth
