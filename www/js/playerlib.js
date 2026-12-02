@@ -1740,6 +1740,14 @@ function renderUI() {
                 '<br><a class="btn configure-renderer" href="trx-config.php">Configure</a>' +
                 audioInfoBtn());
     	}
+        // No source active anymore: clear a stale overlay
+    	if ($('#inpsrc-indicator').css('display') == 'block' &&
+            ['inpactive', 'btactive', 'aplactive', 'qbzactive', 'spotactive', 'solactive',
+            'slactive', 'paactive', 'rbactive', 'rxactive'].every(function(flag) {
+                return SESSION.json[flag] != '1';
+            })) {
+            inpSrcIndicator('inpactive0', '');
+    	}
 
     	// MPD database update
     	if (typeof(MPD.json['updating_db']) != 'undefined') {
