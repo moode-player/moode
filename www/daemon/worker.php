@@ -2112,7 +2112,7 @@ function stopOtherRenderers($newFlag) {
 			workerLog('worker: ' . $newFlag . ' takes over, stopping ' . $flag);
 			// NOTE: Cleared first so the disconnect event of the stopped renderer neither restores the volume nor resumes MPD
 			phpSession('write', $flag, '0');
-			$fn[1](false);
+			$fn[1](true);
 			if ($_SESSION[$fn[0]] == '1') {
 				$fn[2]();
 			}
@@ -2131,16 +2131,6 @@ function stopOtherRenderers($newFlag) {
 			sysCmd('/var/www/util/source_ctl.py ' . $sourceCtl[$newFlag] . ' play');
 		}
 	}
-}
-
-// True if a playback substream of the card is open
-function isPlaybackDeviceOpen($cardNum) {
-	foreach (glob('/proc/asound/card' . $cardNum . '/pcm*p/sub*/status') as $status) {
-		if (trim(file_get_contents($status)) != 'closed') {
-			return true;
-		}
-	}
-	return false;
 }
 
 // Bluetooth

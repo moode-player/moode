@@ -117,7 +117,7 @@ function startAirPlay() {
 	// Truncate metadata file
 	sysCmd('truncate ' . APLMETA_CACHE_FILE . ' --size 0');
 }
-function stopAirPlay($restoreVolume = true) {
+function stopAirPlay($handover = false) {
 	$maxRetries = 3;
 	// Stop metadata reader components
 	for ($i = 0; $i < $maxRetries; $i++) {
@@ -160,7 +160,7 @@ function stopAirPlay($restoreVolume = true) {
 	// Stop nqptp
 	sysCmd('systemctl stop nqptp');
 
-	if ($restoreVolume) {
+	if (!$handover) {
 		// Local
 		sysCmd('/var/www/util/vol.sh -restore');
 		if (CamillaDSP::isMPD2CamillaDSPVolSyncEnabled()) {
@@ -245,10 +245,10 @@ function startSpotify() {
 	// Truncate metadata file
 	sysCmd('truncate ' . SPOTMETA_CACHE_FILE . ' --size 0');
 }
-function stopSpotify($restoreVolume = true) {
+function stopSpotify($handover = false) {
 	sysCmd('killall -s9 librespot');
 
-	if ($restoreVolume) {
+	if (!$handover) {
 		// Local
 		sysCmd('/var/www/util/vol.sh -restore');
 		if (CamillaDSP::isMPD2CamillaDSPVolSyncEnabled()) {
@@ -338,7 +338,7 @@ function startQobuz() {
 		}
 	}
 }
-function stopQobuz($restoreVolume = true) {
+function stopQobuz($handover = false) {
 	sysCmd('killall pibuz 2> /dev/null');
 	for ($i = 0; $i < 15; $i++) {
 		if (empty(sysCmd('pgrep -x pibuz'))) {
@@ -348,7 +348,7 @@ function stopQobuz($restoreVolume = true) {
 	}
 	sysCmd('killall -s9 pibuz 2> /dev/null');
 
-	if ($restoreVolume) {
+	if (!$handover) {
 		// Local
 		sysCmd('/var/www/util/vol.sh -restore');
 		if (CamillaDSP::isMPD2CamillaDSPVolSyncEnabled()) {
@@ -503,22 +503,27 @@ function startSoloist() {
 		' XDG_CONFIG_HOME=' . SOLOIST_RUNTIME_DIR . '/config' .
 		' XDG_STATE_HOME=' . SOLOIST_RUNTIME_DIR . '/state ';
 
-	cfgSoloist();
-
 	// Start PipeWire, then WirePlumber once PipeWire listens (up to 2 secs)
-	sysCmd($env . 'pipewire > /dev/null 2>&1 &');
-	$pwUp = false;
-	for ($i = 0; $i < 20; $i++) {
-		usleep(100000);
-		if (!empty(sysCmd('ls ' . SOLOIST_RUNTIME_DIR . '/pipewire-0-manager 2> /dev/null'))) {
-			$pwUp = true;
-			break;
+	// NOTE: Both are kept running across a handover, see stopSoloist(). Their config is only recreated when they start
+	// since it shares the runtime dir with PipeWire's sockets
+	if (empty(sysCmd('pgrep -u root -x pipewire'))) {
+		cfgSoloist();
+		sysCmd($env . 'pipewire > /dev/null 2>&1 &');
+		$pwUp = false;
+		for ($i = 0; $i < 20; $i++) {
+			usleep(100000);
+			if (!empty(sysCmd('ls ' . SOLOIST_RUNTIME_DIR . '/pipewire-0-manager 2> /dev/null'))) {
+				$pwUp = true;
+				break;
+			}
+		}
+		if ($pwUp === false) {
+			workerLog('startSoloist(): PipeWire not listening, WirePlumber may fail to start');
 		}
 	}
-	if ($pwUp === false) {
-		workerLog('startSoloist(): PipeWire not listening, WirePlumber may fail to start');
+	if (empty(sysCmd('pgrep -u root -x wireplumber'))) {
+		sysCmd($env . 'wireplumber > /dev/null 2>&1 &');
 	}
-	sysCmd($env . 'wireplumber > /dev/null 2>&1 &');
 
 	// Start the daemon
 	sysCmd('rm -f ' . SOLOIST_DATA_DIR . '/ws.addr ' . SOLOIST_DATA_DIR . '/ws.port');
@@ -555,7 +560,7 @@ function startSoloist() {
 	// Truncate metadata file
 	sysCmd('truncate ' . SOLMETA_CACHE_FILE . ' --size 0');
 }
-function stopSoloist($restoreVolume = true) {
+function stopSoloist($handover = false) {
 	sysCmd('pkill -f "commandw/[s]olevent.sh"');
 	sysCmd('killall soloist 2> /dev/null');
 	for ($i = 0; $i < 15; $i++) {
@@ -565,10 +570,18 @@ function stopSoloist($restoreVolume = true) {
 		usleep(200000);
 	}
 	sysCmd('killall -s9 soloist 2> /dev/null');
-	sysCmd('pkill -u root -x wireplumber');
-	sysCmd('pkill -u root -x pipewire');
+	if ($handover) {
+		// NOTE: PipeWire opens the device when it starts: restarted while the new renderer holds it, it would exit.
+		// Kept running instead, it releases the device once the stream is gone (up to 3 secs)
+		for ($i = 0; $i < 30 && isPlaybackDeviceOpen($_SESSION['cardnum']); $i++) {
+			usleep(100000);
+		}
+	} else {
+		sysCmd('pkill -u root -x wireplumber');
+		sysCmd('pkill -u root -x pipewire');
+	}
 
-	if ($restoreVolume) {
+	if (!$handover) {
 		// Local
 		sysCmd('/var/www/util/vol.sh -restore');
 		if (CamillaDSP::isMPD2CamillaDSPVolSyncEnabled()) {
@@ -710,6 +723,16 @@ function stopRoonBridge() {
 	phpSession('write', 'rbactive', '0');
 	$GLOBALS['rbactive'] = '0';
 	sendFECmd('rbactive0');
+}
+
+// True if a playback substream of the card is open
+function isPlaybackDeviceOpen($cardNum) {
+	foreach (glob('/proc/asound/card' . $cardNum . '/pcm*p/sub*/status') as $status) {
+		if (trim(file_get_contents($status)) != 'closed') {
+			return true;
+		}
+	}
+	return false;
 }
 
 // Stop all renderers
