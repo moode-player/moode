@@ -117,7 +117,7 @@ function startAirPlay() {
 	// Truncate metadata file
 	sysCmd('truncate ' . APLMETA_CACHE_FILE . ' --size 0');
 }
-function stopAirPlay() {
+function stopAirPlay($restoreVolume = true) {
 	$maxRetries = 3;
 	// Stop metadata reader components
 	for ($i = 0; $i < $maxRetries; $i++) {
@@ -160,14 +160,16 @@ function stopAirPlay() {
 	// Stop nqptp
 	sysCmd('systemctl stop nqptp');
 
-	// Local
-	sysCmd('/var/www/util/vol.sh -restore');
-	if (CamillaDSP::isMPD2CamillaDSPVolSyncEnabled()) {
-		sysCmd('systemctl restart mpd2cdspvolume');
-	}
-	// Multiroom receivers
-	if ($_SESSION['multiroom_tx'] == "On" ) {
-		updReceiverVol('-restore');
+	if ($restoreVolume) {
+		// Local
+		sysCmd('/var/www/util/vol.sh -restore');
+		if (CamillaDSP::isMPD2CamillaDSPVolSyncEnabled()) {
+			sysCmd('systemctl restart mpd2cdspvolume');
+		}
+		// Multiroom receivers
+		if ($_SESSION['multiroom_tx'] == "On" ) {
+			updReceiverVol('-restore');
+		}
 	}
 
 	phpSession('write', 'aplactive', '0');
@@ -243,17 +245,19 @@ function startSpotify() {
 	// Truncate metadata file
 	sysCmd('truncate ' . SPOTMETA_CACHE_FILE . ' --size 0');
 }
-function stopSpotify() {
+function stopSpotify($restoreVolume = true) {
 	sysCmd('killall -s9 librespot');
 
-	// Local
-	sysCmd('/var/www/util/vol.sh -restore');
-	if (CamillaDSP::isMPD2CamillaDSPVolSyncEnabled()) {
-		sysCmd('systemctl restart mpd2cdspvolume');
-	}
-	// Multiroom receivers
-	if ($_SESSION['multiroom_tx'] == "On" ) {
-		updReceiverVol('-restore');
+	if ($restoreVolume) {
+		// Local
+		sysCmd('/var/www/util/vol.sh -restore');
+		if (CamillaDSP::isMPD2CamillaDSPVolSyncEnabled()) {
+			sysCmd('systemctl restart mpd2cdspvolume');
+		}
+		// Multiroom receivers
+		if ($_SESSION['multiroom_tx'] == "On" ) {
+			updReceiverVol('-restore');
+		}
 	}
 
 	phpSession('write', 'spotactive', '0');
@@ -334,7 +338,7 @@ function startQobuz() {
 		}
 	}
 }
-function stopQobuz() {
+function stopQobuz($restoreVolume = true) {
 	sysCmd('killall pibuz 2> /dev/null');
 	for ($i = 0; $i < 15; $i++) {
 		if (empty(sysCmd('pgrep -x pibuz'))) {
@@ -344,14 +348,16 @@ function stopQobuz() {
 	}
 	sysCmd('killall -s9 pibuz 2> /dev/null');
 
-	// Local
-	sysCmd('/var/www/util/vol.sh -restore');
-	if (CamillaDSP::isMPD2CamillaDSPVolSyncEnabled()) {
-		sysCmd('systemctl restart mpd2cdspvolume');
-	}
-	// Multiroom receivers
-	if ($_SESSION['multiroom_tx'] == "On" ) {
-		updReceiverVol('-restore');
+	if ($restoreVolume) {
+		// Local
+		sysCmd('/var/www/util/vol.sh -restore');
+		if (CamillaDSP::isMPD2CamillaDSPVolSyncEnabled()) {
+			sysCmd('systemctl restart mpd2cdspvolume');
+		}
+		// Multiroom receivers
+		if ($_SESSION['multiroom_tx'] == "On" ) {
+			updReceiverVol('-restore');
+		}
 	}
 
 	phpSession('write', 'qbzactive', '0');
@@ -549,7 +555,7 @@ function startSoloist() {
 	// Truncate metadata file
 	sysCmd('truncate ' . SOLMETA_CACHE_FILE . ' --size 0');
 }
-function stopSoloist() {
+function stopSoloist($restoreVolume = true) {
 	sysCmd('pkill -f "commandw/[s]olevent.sh"');
 	sysCmd('killall soloist 2> /dev/null');
 	for ($i = 0; $i < 15; $i++) {
@@ -562,14 +568,16 @@ function stopSoloist() {
 	sysCmd('pkill -u root -x wireplumber');
 	sysCmd('pkill -u root -x pipewire');
 
-	// Local
-	sysCmd('/var/www/util/vol.sh -restore');
-	if (CamillaDSP::isMPD2CamillaDSPVolSyncEnabled()) {
-		sysCmd('systemctl restart mpd2cdspvolume');
-	}
-	// Multiroom receivers
-	if ($_SESSION['multiroom_tx'] == "On" ) {
-		updReceiverVol('-restore');
+	if ($restoreVolume) {
+		// Local
+		sysCmd('/var/www/util/vol.sh -restore');
+		if (CamillaDSP::isMPD2CamillaDSPVolSyncEnabled()) {
+			sysCmd('systemctl restart mpd2cdspvolume');
+		}
+		// Multiroom receivers
+		if ($_SESSION['multiroom_tx'] == "On" ) {
+			updReceiverVol('-restore');
+		}
 	}
 
 	phpSession('write', 'solactive', '0');

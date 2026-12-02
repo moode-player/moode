@@ -2098,6 +2098,27 @@ while (true) {
 
 // RENDERERS
 
+// The renderer that connects takes over: end the other sessions without restoring the volume it has set
+function stopOtherRenderers($newFlag) {
+	$renderers = array(
+		'aplactive' => array('airplaysvc', 'stopAirPlay', 'startAirPlay'),
+		'spotactive' => array('spotifysvc', 'stopSpotify', 'startSpotify'),
+		'qbzactive' => array('qobuzsvc', 'stopQobuz', 'startQobuz'),
+		'solactive' => array('soloistsvc', 'stopSoloist', 'startSoloist')
+	);
+	foreach ($renderers as $flag => $fn) {
+		if ($flag != $newFlag && $GLOBALS[$flag] == '1') {
+			workerLog('worker: ' . $newFlag . ' takes over, stopping ' . $flag);
+			// NOTE: Cleared first so the disconnect event of the stopped renderer neither restores the volume nor resumes MPD
+			phpSession('write', $flag, '0');
+			$fn[1](false);
+			if ($_SESSION[$fn[0]] == '1') {
+				$fn[2]();
+			}
+		}
+	}
+}
+
 // Bluetooth
 function chkBtActive() {
 	if (in_array($_SESSION['i2sdevice'], INP_SELECT_DEVICES)) {
@@ -2112,6 +2133,7 @@ function chkBtActive() {
 		if ($_SESSION['btactive'] == '0') {
 			phpSession('write', 'btactive', '1');
 			$GLOBALS['scnsaver_timeout'] = $_SESSION['scnsaver_timeout'];
+			stopOtherRenderers('btactive');
 			sysCmd('mpc stop'); // For added robustness
 			sendFECmd('btactive1');
 			startBtMeta();
@@ -2190,6 +2212,7 @@ function chkAplActive() {
 		if ($GLOBALS['aplactive'] == '0') {
 			$GLOBALS['aplactive'] = '1';
 			$GLOBALS['scnsaver_timeout'] = $_SESSION['scnsaver_timeout'];
+			stopOtherRenderers('aplactive');
 			// NOTE: This is now done by the spspost.sh script
 			//sendFECmd('aplactive1');
 		}
@@ -2210,6 +2233,7 @@ function chkSpotActive() {
 		if ($GLOBALS['spotactive'] == '0') {
 			$GLOBALS['spotactive'] = '1';
 			$GLOBALS['scnsaver_timeout'] = $_SESSION['scnsaver_timeout'];
+			stopOtherRenderers('spotactive');
 			// NOTE: This is now done by the spotevent.sh script
 			//sendFECmd('spotactive1');
 		}
@@ -2230,6 +2254,7 @@ function chkQbzActive() {
 		if ($GLOBALS['qbzactive'] == '0') {
 			$GLOBALS['qbzactive'] = '1';
 			$GLOBALS['scnsaver_timeout'] = $_SESSION['scnsaver_timeout'];
+			stopOtherRenderers('qbzactive');
 			// NOTE: This is now done by the qbzevent.sh script
 			//sendFECmd('qbzactive1');
 		}
@@ -2252,6 +2277,7 @@ function chkSolActive() {
 		if ($GLOBALS['solactive'] == '0') {
 			$GLOBALS['solactive'] = '1';
 			$GLOBALS['scnsaver_timeout'] = $_SESSION['scnsaver_timeout'];
+			stopOtherRenderers('solactive');
 			// NOTE: This is done by the solevent.sh script
 			//sendFECmd('solactive1');
 		}
