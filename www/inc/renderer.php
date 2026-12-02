@@ -159,6 +159,7 @@ function stopAirPlay($handover = false) {
 	}
 	// Stop nqptp
 	sysCmd('systemctl stop nqptp');
+	stopOrphanedCamillaDSP();
 
 	if (!$handover) {
 		// Local
@@ -247,6 +248,7 @@ function startSpotify() {
 }
 function stopSpotify($handover = false) {
 	sysCmd('killall -s9 librespot');
+	stopOrphanedCamillaDSP();
 
 	if (!$handover) {
 		// Local
@@ -347,6 +349,7 @@ function stopQobuz($handover = false) {
 		usleep(200000);
 	}
 	sysCmd('killall -s9 pibuz 2> /dev/null');
+	stopOrphanedCamillaDSP();
 
 	if (!$handover) {
 		// Local
@@ -580,6 +583,7 @@ function stopSoloist($handover = false) {
 		sysCmd('pkill -u root -x wireplumber');
 		sysCmd('pkill -u root -x pipewire');
 	}
+	stopOrphanedCamillaDSP();
 
 	if (!$handover) {
 		// Local
@@ -723,6 +727,11 @@ function stopRoonBridge() {
 	phpSession('write', 'rbactive', '0');
 	$GLOBALS['rbactive'] = '0';
 	sendFECmd('rbactive0');
+}
+
+// A renderer killed with its output open leaves its CamillaDSP running, holding the device
+function stopOrphanedCamillaDSP() {
+	sysCmd('pkill -P 1 -x camilladsp');
 }
 
 // True if a playback substream of the card is open
