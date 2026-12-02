@@ -700,7 +700,8 @@ function updPortFile($port, $action) {
 	$listening = getLocalListeningPorts();
 	$ports = array();
 	foreach (preg_split('/\s+/', stream_get_contents($fh), -1, PREG_SPLIT_NO_EMPTY) as $p) {
-		if ($p != $port && in_array($p, $listening)) {
+		// NOTE: Keep every port when the listening ports can't be read
+		if ($p != $port && ($listening === false || in_array($p, $listening))) {
 			$ports[] = $p;
 		}
 	}
@@ -716,11 +717,13 @@ function updPortFile($port, $action) {
 	return true;
 }
 
-// TCP ports listening on 127.0.0.1
+// TCP ports listening on 127.0.0.1, false if they can't be read
 function getLocalListeningPorts() {
+	if (false === ($lines = @file('/proc/net/tcp', FILE_IGNORE_NEW_LINES))) {
+		return false;
+	}
 	$ports = array();
-	$lines = @file('/proc/net/tcp', FILE_IGNORE_NEW_LINES);
-	foreach ($lines ?: array() as $line) {
+	foreach ($lines as $line) {
 		$fields = preg_split('/\s+/', trim($line));
 		if (isset($fields[3]) && $fields[3] == '0A' && strpos($fields[1], '0100007F:') === 0) {
 			$ports[] = (string)hexdec(substr($fields[1], 9));
