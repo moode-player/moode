@@ -159,6 +159,7 @@ function stopAirPlay() {
 	}
 	// Stop nqptp
 	sysCmd('systemctl stop nqptp');
+	stopOrphanedCamillaDSP();
 
 	// Local
 	sysCmd('/var/www/util/vol.sh -restore');
@@ -245,6 +246,7 @@ function startSpotify() {
 }
 function stopSpotify() {
 	sysCmd('killall -s9 librespot');
+	stopOrphanedCamillaDSP();
 
 	// Local
 	sysCmd('/var/www/util/vol.sh -restore');
@@ -343,6 +345,7 @@ function stopQobuz() {
 		usleep(200000);
 	}
 	sysCmd('killall -s9 pibuz 2> /dev/null');
+	stopOrphanedCamillaDSP();
 
 	// Local
 	sysCmd('/var/www/util/vol.sh -restore');
@@ -561,6 +564,7 @@ function stopSoloist() {
 	sysCmd('killall -s9 soloist 2> /dev/null');
 	sysCmd('pkill -u root -x wireplumber');
 	sysCmd('pkill -u root -x pipewire');
+	stopOrphanedCamillaDSP();
 
 	// Local
 	sysCmd('/var/www/util/vol.sh -restore');
@@ -702,6 +706,11 @@ function stopRoonBridge() {
 	phpSession('write', 'rbactive', '0');
 	$GLOBALS['rbactive'] = '0';
 	sendFECmd('rbactive0');
+}
+
+// A renderer killed with its output open leaves its CamillaDSP running, holding the device
+function stopOrphanedCamillaDSP() {
+	sysCmd('pkill -P 1 -x camilladsp');
 }
 
 // Stop all renderers
