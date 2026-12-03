@@ -2098,6 +2098,46 @@ while (true) {
 
 // RENDERERS
 
+// The renderer that connects takes over: end the other sessions without restoring the volume it has set
+function stopOtherRenderers($newFlag) {
+	$renderers = array(
+		'aplactive' => array('airplaysvc', 'stopAirPlay', 'startAirPlay'),
+		'spotactive' => array('spotifysvc', 'stopSpotify', 'startSpotify'),
+		'qbzactive' => array('qobuzsvc', 'stopQobuz', 'startQobuz'),
+		'solactive' => array('soloistsvc', 'stopSoloist', 'startSoloist')
+	);
+	foreach ($renderers as $flag => $fn) {
+		if ($flag != $newFlag && $GLOBALS[$flag] == '1') {
+			workerLog('worker: ' . $newFlag . ' takes over, stopping ' . $flag);
+			// NOTE: Cleared first so the disconnect event of the stopped renderer neither restores the volume nor resumes MPD
+			phpSession('write', $flag, '0');
+			$fn[1](true);
+			if ($_SESSION[$fn[0]] == '1') {
+				$fn[2]();
+			}
+		}
+	}
+
+	// The newcomer may have opened the audio device while the previous source (MPD or a stopped renderer) still held it:
+	// its output then failed and is not retried. Restart its stream when it plays but the device is not open
+	$sourceCtl = array('aplactive' => 'airplay', 'qbzactive' => 'qobuz', 'solactive' => 'soloist', 'btactive' => 'bluetooth');
+	if (isset($sourceCtl[$newFlag]) && !isPlaybackDeviceOpen($_SESSION['cardnum'])) {
+		$state = json_decode(sysCmd('/var/www/util/source_ctl.py ' . $sourceCtl[$newFlag] . ' get')[0], true);
+		if (isset($state['state']) && $state['state'] == 'play') {
+			workerLog('worker: ' . $newFlag . ' output not open, restarting its stream');
+			sysCmd('/var/www/util/source_ctl.py ' . $sourceCtl[$newFlag] . ' pause');
+			// NOTE: Soloist's PipeWire output only reopens the device from its suspended state: it stays in error after
+			// the failed open, or running on a CamillaDSP that exited. Wait for it to suspend once paused (up to 3 secs)
+			if ($newFlag == 'solactive') {
+				for ($i = 0; $i < 30 && getSoloistOutputState() != 'suspended'; $i++) {
+					usleep(100000);
+				}
+			}
+			sysCmd('/var/www/util/source_ctl.py ' . $sourceCtl[$newFlag] . ' play');
+		}
+	}
+}
+
 // Bluetooth
 function chkBtActive() {
 	if (in_array($_SESSION['i2sdevice'], INP_SELECT_DEVICES)) {
@@ -2112,6 +2152,7 @@ function chkBtActive() {
 		if ($_SESSION['btactive'] == '0') {
 			phpSession('write', 'btactive', '1');
 			$GLOBALS['scnsaver_timeout'] = $_SESSION['scnsaver_timeout'];
+			stopOtherRenderers('btactive');
 			sysCmd('mpc stop'); // For added robustness
 			sendFECmd('btactive1');
 			startBtMeta();
@@ -2190,6 +2231,7 @@ function chkAplActive() {
 		if ($GLOBALS['aplactive'] == '0') {
 			$GLOBALS['aplactive'] = '1';
 			$GLOBALS['scnsaver_timeout'] = $_SESSION['scnsaver_timeout'];
+			stopOtherRenderers('aplactive');
 			// NOTE: This is now done by the spspost.sh script
 			//sendFECmd('aplactive1');
 		}
@@ -2210,6 +2252,7 @@ function chkSpotActive() {
 		if ($GLOBALS['spotactive'] == '0') {
 			$GLOBALS['spotactive'] = '1';
 			$GLOBALS['scnsaver_timeout'] = $_SESSION['scnsaver_timeout'];
+			stopOtherRenderers('spotactive');
 			// NOTE: This is now done by the spotevent.sh script
 			//sendFECmd('spotactive1');
 		}
@@ -2230,6 +2273,7 @@ function chkQbzActive() {
 		if ($GLOBALS['qbzactive'] == '0') {
 			$GLOBALS['qbzactive'] = '1';
 			$GLOBALS['scnsaver_timeout'] = $_SESSION['scnsaver_timeout'];
+			stopOtherRenderers('qbzactive');
 			// NOTE: This is now done by the qbzevent.sh script
 			//sendFECmd('qbzactive1');
 		}
@@ -2252,6 +2296,7 @@ function chkSolActive() {
 		if ($GLOBALS['solactive'] == '0') {
 			$GLOBALS['solactive'] = '1';
 			$GLOBALS['scnsaver_timeout'] = $_SESSION['scnsaver_timeout'];
+			stopOtherRenderers('solactive');
 			// NOTE: This is done by the solevent.sh script
 			//sendFECmd('solactive1');
 		}

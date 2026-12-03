@@ -617,6 +617,12 @@ function engineCmd() {
                         var rendererName = 'Soloist';
                         SESSION.json['solactive'] = cmd[0].slice(-1);
                     }
+                    // A renderer stopped by the one that took over: keep the newcomer's overlay as it is
+                    if (cmd[0].slice(-1) == '0' && ['btactive', 'aplactive', 'qbzactive', 'spotactive', 'solactive'].some(function(flag) {
+                        return SESSION.json[flag] == '1';
+                    })) {
+                        break;
+                    }
                     inpSrcIndicator(cmd[0],
                         '<span id="inpsrc-msg-text">' +
                         rendererName +
@@ -4583,8 +4589,9 @@ function setColors() {
 
 	if (lastYIQ !== yiqBool) {
 		lastYIQ = yiqBool;
+		var npIconExt = GLOBAL.npIcon == 'equalizer' ? '.webp' : '.svg';
 		if (yiqBool) {
-            document.body.style.setProperty('--npicon', 'url("../images/npicon/' + GLOBAL.npIcon + '-dark.svg")');
+            document.body.style.setProperty('--npicon', 'url("../images/npicon/' + GLOBAL.npIcon + '-dark' + npIconExt + '")');
 			document.body.style.setProperty('--timethumb', 'url("' + thumbd + '")');
 			document.body.style.setProperty('--fatthumb', 'url("' + fatthumbd + '")');
 			document.body.style.setProperty('--timecolor', 'rgba(96,96,96,0.25)');
@@ -4597,7 +4604,7 @@ function setColors() {
 			}, DEFAULT_TIMEOUT);
 		}
 		else {
-            document.body.style.setProperty('--npicon', 'url("../images/npicon/' + GLOBAL.npIcon + '-light.svg")');
+            document.body.style.setProperty('--npicon', 'url("../images/npicon/' + GLOBAL.npIcon + '-light' + npIconExt + '")');
 			document.body.style.setProperty('--timethumb', 'url("' + thumbw + '")');
 			document.body.style.setProperty('--fatthumb', 'url("' + fatthumbw + '")');
 			document.body.style.setProperty('--timecolor', 'rgba(240,240,240,0.25)');

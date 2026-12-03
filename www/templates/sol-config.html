@@ -38,6 +38,18 @@
 					The initial volume on the client App after it connects, from 0 to 100%.
 				</span>
 			</div>
+
+			<label class="control-label" for="normalization">Normalize volume</label>
+			<div class="controls">
+				<select id="normalization" class="config-select-large" name="config[normalization]">
+					$_select[normalization]
+				</select>
+				<a aria-label="Help" class="config-info-toggle" data-cmd="info-normalization" href="#notarget"><i class="fa-regular fa-sharp fa-info-circle"></i></a>
+				<span id="info-normalization" class="config-help-info">
+					Adjusts the volume of all songs played so that they sound as though they are of equal loudness.
+					A Spotify account applies the setting from the first restart of Soloist after it has connected once.
+				</span>
+			</div>
 		</div>
 	</form>
 </div>
