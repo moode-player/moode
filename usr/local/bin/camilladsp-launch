@@ -1,0 +1,30 @@
+#!/bin/bash
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2014 The moOde audio player project / Tim Curtis
+#
+
+# Started by the ALSA cdsp plugin in place of camilladsp. Waits for a previous
+# CamillaDSP to release the device, and stops MPD at once when another source
+# takes the device over from it.
+
+TIMEOUT_MS=3000
+SPAWNER=$(cat /proc/$PPID/comm 2> /dev/null)
+START=$(date +%s%3N)
+MPD_STOPPED=0
+
+while pgrep -x camilladsp > /dev/null && [[ $(( $(date +%s%3N) - START )) -lt $TIMEOUT_MS ]]; do
+	if [[ $MPD_STOPPED == 0 && $SPAWNER != "mpd" ]]; then
+		for PID in $(pgrep -x camilladsp); do
+			PARENT=$(awk '/^PPid/ {print $2}' /proc/$PID/status 2> /dev/null)
+			if [[ $(cat /proc/$PARENT/comm 2> /dev/null) == "mpd" ]]; then
+				mpc -q stop
+				MPD_STOPPED=1
+				break
+			fi
+		done
+	fi
+	sleep 0.05
+done
+
+exec /usr/local/bin/camilladsp "$@"

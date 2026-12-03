@@ -117,14 +117,14 @@ function startAirPlay() {
 	// Truncate metadata file
 	sysCmd('truncate ' . APLMETA_CACHE_FILE . ' --size 0');
 }
-function stopAirPlay() {
+function stopAirPlay($handover = false) {
 	$maxRetries = 3;
 	// Stop metadata reader components
 	for ($i = 0; $i < $maxRetries; $i++) {
 		sysCmd('pkill -f -9  aplmeta-reader.sh');
 		sysCmd('pkill -f -9  shairport-sync-metadata-reader');
 		sysCmd('pkill -f -9  aplmeta.py');
-		sysCmd('pkill -f -9  cat');
+		sysCmd('pkill -9 -fx "cat /tmp/shairport-sync-metadata"');
 		// Use the 15 char names from PS -A for some of these
 		$result1 = sysCmd('pgrep -cx "aplmeta-reader."')[0]; // aplmeta.sh
 		$result2 = sysCmd('pgrep -cx "shairport-sync-"')[0]; // shairport-sync-metadata-reader
@@ -159,15 +159,18 @@ function stopAirPlay() {
 	}
 	// Stop nqptp
 	sysCmd('systemctl stop nqptp');
+	stopOrphanedCamillaDSP();
 
-	// Local
-	sysCmd('/var/www/util/vol.sh -restore');
-	if (CamillaDSP::isMPD2CamillaDSPVolSyncEnabled()) {
-		sysCmd('systemctl restart mpd2cdspvolume');
-	}
-	// Multiroom receivers
-	if ($_SESSION['multiroom_tx'] == "On" ) {
-		updReceiverVol('-restore');
+	if (!$handover) {
+		// Local
+		sysCmd('/var/www/util/vol.sh -restore');
+		if (CamillaDSP::isMPD2CamillaDSPVolSyncEnabled()) {
+			sysCmd('systemctl restart mpd2cdspvolume');
+		}
+		// Multiroom receivers
+		if ($_SESSION['multiroom_tx'] == "On" ) {
+			updReceiverVol('-restore');
+		}
 	}
 
 	phpSession('write', 'aplactive', '0');
@@ -243,17 +246,20 @@ function startSpotify() {
 	// Truncate metadata file
 	sysCmd('truncate ' . SPOTMETA_CACHE_FILE . ' --size 0');
 }
-function stopSpotify() {
+function stopSpotify($handover = false) {
 	sysCmd('killall -s9 librespot');
+	stopOrphanedCamillaDSP();
 
-	// Local
-	sysCmd('/var/www/util/vol.sh -restore');
-	if (CamillaDSP::isMPD2CamillaDSPVolSyncEnabled()) {
-		sysCmd('systemctl restart mpd2cdspvolume');
-	}
-	// Multiroom receivers
-	if ($_SESSION['multiroom_tx'] == "On" ) {
-		updReceiverVol('-restore');
+	if (!$handover) {
+		// Local
+		sysCmd('/var/www/util/vol.sh -restore');
+		if (CamillaDSP::isMPD2CamillaDSPVolSyncEnabled()) {
+			sysCmd('systemctl restart mpd2cdspvolume');
+		}
+		// Multiroom receivers
+		if ($_SESSION['multiroom_tx'] == "On" ) {
+			updReceiverVol('-restore');
+		}
 	}
 
 	phpSession('write', 'spotactive', '0');
@@ -334,7 +340,7 @@ function startQobuz() {
 		}
 	}
 }
-function stopQobuz() {
+function stopQobuz($handover = false) {
 	sysCmd('killall pibuz 2> /dev/null');
 	for ($i = 0; $i < 15; $i++) {
 		if (empty(sysCmd('pgrep -x pibuz'))) {
@@ -343,15 +349,18 @@ function stopQobuz() {
 		usleep(200000);
 	}
 	sysCmd('killall -s9 pibuz 2> /dev/null');
+	stopOrphanedCamillaDSP();
 
-	// Local
-	sysCmd('/var/www/util/vol.sh -restore');
-	if (CamillaDSP::isMPD2CamillaDSPVolSyncEnabled()) {
-		sysCmd('systemctl restart mpd2cdspvolume');
-	}
-	// Multiroom receivers
-	if ($_SESSION['multiroom_tx'] == "On" ) {
-		updReceiverVol('-restore');
+	if (!$handover) {
+		// Local
+		sysCmd('/var/www/util/vol.sh -restore');
+		if (CamillaDSP::isMPD2CamillaDSPVolSyncEnabled()) {
+			sysCmd('systemctl restart mpd2cdspvolume');
+		}
+		// Multiroom receivers
+		if ($_SESSION['multiroom_tx'] == "On" ) {
+			updReceiverVol('-restore');
+		}
 	}
 
 	phpSession('write', 'qbzactive', '0');
@@ -497,22 +506,27 @@ function startSoloist() {
 		' XDG_CONFIG_HOME=' . SOLOIST_RUNTIME_DIR . '/config' .
 		' XDG_STATE_HOME=' . SOLOIST_RUNTIME_DIR . '/state ';
 
-	cfgSoloist();
-
 	// Start PipeWire, then WirePlumber once PipeWire listens (up to 2 secs)
-	sysCmd($env . 'pipewire > /dev/null 2>&1 &');
-	$pwUp = false;
-	for ($i = 0; $i < 20; $i++) {
-		usleep(100000);
-		if (!empty(sysCmd('ls ' . SOLOIST_RUNTIME_DIR . '/pipewire-0-manager 2> /dev/null'))) {
-			$pwUp = true;
-			break;
+	// NOTE: Both are kept running across a handover, see stopSoloist(). Their config is only recreated when they start
+	// since it shares the runtime dir with PipeWire's sockets
+	if (empty(sysCmd('pgrep -u root -x pipewire'))) {
+		cfgSoloist();
+		sysCmd($env . 'pipewire > /dev/null 2>&1 &');
+		$pwUp = false;
+		for ($i = 0; $i < 20; $i++) {
+			usleep(100000);
+			if (!empty(sysCmd('ls ' . SOLOIST_RUNTIME_DIR . '/pipewire-0-manager 2> /dev/null'))) {
+				$pwUp = true;
+				break;
+			}
+		}
+		if ($pwUp === false) {
+			workerLog('startSoloist(): PipeWire not listening, WirePlumber may fail to start');
 		}
 	}
-	if ($pwUp === false) {
-		workerLog('startSoloist(): PipeWire not listening, WirePlumber may fail to start');
+	if (empty(sysCmd('pgrep -u root -x wireplumber'))) {
+		sysCmd($env . 'wireplumber > /dev/null 2>&1 &');
 	}
-	sysCmd($env . 'wireplumber > /dev/null 2>&1 &');
 
 	// Start the daemon
 	sysCmd('rm -f ' . SOLOIST_DATA_DIR . '/ws.addr ' . SOLOIST_DATA_DIR . '/ws.port');
@@ -549,7 +563,7 @@ function startSoloist() {
 	// Truncate metadata file
 	sysCmd('truncate ' . SOLMETA_CACHE_FILE . ' --size 0');
 }
-function stopSoloist() {
+function stopSoloist($handover = false) {
 	sysCmd('pkill -f "commandw/[s]olevent.sh"');
 	sysCmd('killall soloist 2> /dev/null');
 	for ($i = 0; $i < 15; $i++) {
@@ -559,17 +573,28 @@ function stopSoloist() {
 		usleep(200000);
 	}
 	sysCmd('killall -s9 soloist 2> /dev/null');
-	sysCmd('pkill -u root -x wireplumber');
-	sysCmd('pkill -u root -x pipewire');
-
-	// Local
-	sysCmd('/var/www/util/vol.sh -restore');
-	if (CamillaDSP::isMPD2CamillaDSPVolSyncEnabled()) {
-		sysCmd('systemctl restart mpd2cdspvolume');
+	if ($handover) {
+		// NOTE: PipeWire opens the device when it starts: restarted while the new renderer holds it, it would exit.
+		// Kept running instead, it releases the device once the stream is gone (up to 3 secs)
+		for ($i = 0; $i < 30 && isPlaybackDeviceOpen($_SESSION['cardnum']); $i++) {
+			usleep(100000);
+		}
+	} else {
+		sysCmd('pkill -u root -x wireplumber');
+		sysCmd('pkill -u root -x pipewire');
 	}
-	// Multiroom receivers
-	if ($_SESSION['multiroom_tx'] == "On" ) {
-		updReceiverVol('-restore');
+	stopOrphanedCamillaDSP();
+
+	if (!$handover) {
+		// Local
+		sysCmd('/var/www/util/vol.sh -restore');
+		if (CamillaDSP::isMPD2CamillaDSPVolSyncEnabled()) {
+			sysCmd('systemctl restart mpd2cdspvolume');
+		}
+		// Multiroom receivers
+		if ($_SESSION['multiroom_tx'] == "On" ) {
+			updReceiverVol('-restore');
+		}
 	}
 
 	phpSession('write', 'solactive', '0');
@@ -702,6 +727,27 @@ function stopRoonBridge() {
 	phpSession('write', 'rbactive', '0');
 	$GLOBALS['rbactive'] = '0';
 	sendFECmd('rbactive0');
+}
+
+// A renderer killed with its output open leaves its CamillaDSP running, holding the device
+function stopOrphanedCamillaDSP() {
+	sysCmd('pkill -P 1 -x camilladsp');
+}
+
+// State of Soloist's PipeWire output (running, idle, suspended, error), empty if it can't be read
+function getSoloistOutputState() {
+	$result = sysCmd('env XDG_RUNTIME_DIR=' . SOLOIST_RUNTIME_DIR . ' pw-cli info moode_audioout 2> /dev/null | grep -m1 "state:"');
+	return preg_match('/state: "(\w+)"/', $result[0] ?? '', $match) ? $match[1] : '';
+}
+
+// True if a playback substream of the card is open
+function isPlaybackDeviceOpen($cardNum) {
+	foreach (glob('/proc/asound/card' . $cardNum . '/pcm*p/sub*/status') as $status) {
+		if (trim(file_get_contents($status)) != 'closed') {
+			return true;
+		}
+	}
+	return false;
 }
 
 // Stop all renderers
