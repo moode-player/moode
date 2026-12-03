@@ -60,6 +60,8 @@ foreach ($result as $row) {
 }
 
 $_select['initial_volume'] = $cfgSoloist['initial_volume'];
+$_select['normalization'] .= "<option value=\"true\" " . (($cfgSoloist['normalization'] == 'true') ? "selected" : "") . ">Yes</option>\n";
+$_select['normalization'] .= "<option value=\"false\" "  . (($cfgSoloist['normalization'] == 'false')  ? "selected" : "") . ">No (Default)</option>\n";
 $isSet = getSoloistApiKey() !== false;
 $_soloistkey_status = $isSet ? '' : '<span class="config-help-static">An API key has not been saved.</span>';
 list($_placeholder['soloistkey'], $_clear_hide['soloistkey']) = secretFieldView($isSet);

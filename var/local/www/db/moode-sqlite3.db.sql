@@ -808,7 +808,7 @@ INSERT INTO cfg_sl (id, param, value) VALUES (7, 'OTHEROPTIONS', '-W -D 500 -R E
 -- Table: cfg_soloist
 CREATE TABLE cfg_soloist (id INTEGER PRIMARY KEY, param CHAR (32), value CHAR (32));
 INSERT INTO cfg_soloist (id, param, value) VALUES (1, 'initial_volume', '10');
-INSERT INTO cfg_soloist (id, param, value) VALUES (2, 'RESERVED_2', '');
+INSERT INTO cfg_soloist (id, param, value) VALUES (2, 'normalization', 'false');
 INSERT INTO cfg_soloist (id, param, value) VALUES (3, 'RESERVED_3', '');
 INSERT INTO cfg_soloist (id, param, value) VALUES (4, 'RESERVED_4', '');
 INSERT INTO cfg_soloist (id, param, value) VALUES (5, 'RESERVED_5', '');
