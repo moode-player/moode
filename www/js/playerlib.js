@@ -198,7 +198,8 @@ var GLOBAL = {
     chromium: false,
     ssClockIntervalID: '',
     reconnecting: false,
-    inpsrcShownAt: 0,
+    inpsrc: {flag: '', msg: '', meta: '', cover: null},
+    inpsrcFlagTime: {},
     searchTags: ['genre', 'artist', 'album', 'title', 'albumartist', 'date',
         'composer', 'conductor', 'performer', 'work', 'comment', 'file'],
     npIcon: '',
@@ -582,15 +583,6 @@ function engineCmd() {
             switch (cmd[0]) {
                 case 'inpactive1':
                 case 'inpactive0':
-                    // NOTE: cmd[1] is the input source name
-                    var inputSourceName = typeof(cmd[1]) == 'undefined' ? 'Undefined' : cmd[1];
-                    inpSrcIndicator(cmd[0],
-                        '<span id="inpsrc-msg-text">' + inputSourceName +
-                        ' Input Active: <button class="btn volume-popup-btn" data-toggle="modal"><i class="fa-regular fa-sharp fa-volume-up"></i></button><span id="inpsrc-preamp-volume"></span>' +
-                        '</span>' +
-                        '<a class="btn configure-renderer" href="inp-config.php">Input Select</a>' +
-                        audioInfoBtn());
-                    break;
                 case 'btactive1':
                 case 'btactive0':
                 case 'aplactive1':
@@ -601,45 +593,27 @@ function engineCmd() {
                 case 'spotactive0':
                 case 'solactive1':
                 case 'solactive0':
-                    if (cmd[0].includes('bt')) {
-                        var rendererName = 'Bluetooth';
-                        SESSION.json['btactive'] = cmd[0].slice(-1);
-                    } else if (cmd[0].includes('apl')) {
-                        var rendererName = 'AirPlay';
-                        SESSION.json['aplactive'] = cmd[0].slice(-1);
-                    } else if (cmd[0].includes('qbz')){
-                        var rendererName = 'Qobuz';
-                        SESSION.json['qbzactive'] = cmd[0].slice(-1);
-                    } else if (cmd[0].includes('spot')) {
-                        var rendererName = 'Spotify';
-                        SESSION.json['spotactive'] = cmd[0].slice(-1);
-                    } else if (cmd[0].includes('sol')) {
-                        var rendererName = 'Soloist';
-                        SESSION.json['solactive'] = cmd[0].slice(-1);
+                case 'slactive1':
+                case 'slactive0':
+                case 'paactive1':
+                case 'paactive0':
+                case 'rbactive1':
+                case 'rbactive0':
+                case 'rxactive1':
+                case 'rxactive0':
+                    var flag = cmd[0].slice(0, -1);
+                    // NOTE: cmd[1] is the input source name
+                    if (cmd[0] == 'inpactive1' && typeof(cmd[1]) != 'undefined') {
+                        SESSION.json['audioin'] = cmd[1];
                     }
-                    // A renderer stopped by the one that took over: keep the newcomer's overlay as it is
-                    if (cmd[0].slice(-1) == '0' && ['btactive', 'aplactive', 'qbzactive', 'spotactive', 'solactive'].some(function(flag) {
-                        return SESSION.json[flag] == '1';
-                    })) {
-                        break;
+                    // Already shown: the renderer cleared its metadata (Bluetooth track gone)
+                    var shown = cmd[0].slice(-1) == '1' && GLOBAL.inpsrc.flag == flag;
+                    SESSION.json[flag] = cmd[0].slice(-1);
+                    GLOBAL.inpsrcFlagTime[flag] = performance.now();
+                    renderInpsrc();
+                    if (shown) {
+                        refreshInpsrcMeta(true);
                     }
-                    inpSrcIndicator(cmd[0],
-                        '<span id="inpsrc-msg-text">' +
-                        rendererName +
-                        ' Active</span>' +
-                        '<button class="btn renderer-btn disconnect-' +
-                        rendererName.toLowerCase() +
-                        '" data-job="' +
-                        (rendererName == 'Bluetooth' ? 'bt_disconnect' : rendererName.toLowerCase() + 'svc') +
-                        '"><i class="fa-regular fa-sharp fa-xmark"></i></button>' +
-                        receiversBtn(cmd[0]) +
-                        audioInfoBtn(cmd[0]) +
-                        rendererRefreshBtn() +
-						(rendererName == 'Bluetooth' ?
-							'<a class="btn renderer-btn" href="blu-config.php"><i class="fa-regular fa-sharp fa-gear"></i></a>' :
-							'')
-                    );
-                    $('#inpsrc-metadata-refresh').html('');
                     break;
                 case 'update_aplmeta':
                 case 'update_qbzmeta':
@@ -659,35 +633,6 @@ function engineCmd() {
                     setTimeout(function() {
                         getRendererVolume();
                     }, ONE_SEC_TIMEOUT);
-                    break;
-                case 'slactive1':
-                case 'slactive0':
-    				inpSrcIndicator(cmd[0],
-                        '<span id="inpsrc-msg-text">Squeezelite Active</span>' +
-                        '<button class="btn turnoff-renderer" data-job="slsvc">Turn off</button>' +
-                        audioInfoBtn());
-                    break;
-                case 'paactive1':
-                case 'paactive0':
-    				inpSrcIndicator(cmd[0],
-                        '<span id="inpsrc-msg-text">Plexamp Active</span>' +
-                        '<button class="btn turnoff-renderer" data-job="pasvc">Turn off</button>' +
-                        audioInfoBtn());
-                    break;
-                case 'rbactive1':
-                case 'rbactive0':
-    				inpSrcIndicator(cmd[0],
-                        '<span id="inpsrc-msg-text">RoonBridge Active</span>' +
-                        '<button class="btn disconnect-renderer" data-job="rbrestart">Disconnect</button>' +
-                        audioInfoBtn());
-                    break;
-                case 'rxactive1':
-                case 'rxactive0':
-                    inpSrcIndicator(cmd[0],
-                        '<span id="inpsrc-msg-text">Multiroom Receiver On</span>' +
-                        '<button class="btn turnoff-receiver" data-job="multiroom_rx">Turn off</button>' +
-                        '<br><a class="btn configure-renderer" href="trx-config.php">Configure</a>' +
-                        audioInfoBtn());
                     break;
                 case 'scnactive1':
                 case 'scnactive0':
@@ -842,41 +787,108 @@ function btPairCancel(id) {
 	}
 }
 
-function inpSrcIndicator(cmd, msgText) {
-	// DEBUG:
-	//console.log('inpSrcIndicator(): ' + cmd + ' | ' + msgText);
+// Flags in the order getActiveRenderer() picks the active source, then the multiroom receiver
+const INPSRC_FLAGS = ['inpactive', 'btactive', 'aplactive', 'spotactive', 'solactive', 'qbzactive', 'rbactive', 'paactive', 'slactive', 'rxactive'];
+// Renderers that publish metadata, see command/renderer.php get_*meta
+const INPSRC_META = {'btactive': 'btmeta', 'aplactive': 'aplmeta', 'qbzactive': 'qbzmeta', 'spotactive': 'spotmeta', 'solactive': 'solmeta'};
 
+// Message and buttons of the overlay
+function inpSrcMsgHTML(flag) {
+	switch (flag) {
+		case 'inpactive':
+			return '<span id="inpsrc-msg-text">' + SESSION.json['audioin'] +
+				' Input Active: <button class="btn volume-popup-btn" data-toggle="modal"><i class="fa-regular fa-sharp fa-volume-up"></i></button><span id="inpsrc-preamp-volume"></span>' +
+				'</span>' +
+				'<a class="btn configure-renderer" href="inp-config.php">Input Select</a>' +
+				audioInfoBtn();
+		case 'slactive':
+			return '<span id="inpsrc-msg-text">Squeezelite Active</span>' +
+				'<button class="btn turnoff-renderer" data-job="slsvc">Turn off</button>' +
+				audioInfoBtn();
+		case 'paactive':
+			return '<span id="inpsrc-msg-text">Plexamp Active</span>' +
+				'<button class="btn turnoff-renderer" data-job="pasvc">Turn off</button>' +
+				audioInfoBtn();
+		case 'rbactive':
+			return '<span id="inpsrc-msg-text">RoonBridge Active</span>' +
+				'<button class="btn disconnect-renderer" data-job="rbrestart">Disconnect</button>' +
+				audioInfoBtn();
+		case 'rxactive':
+			return '<span id="inpsrc-msg-text">Multiroom Receiver On</span>' +
+				'<button class="btn turnoff-receiver" data-job="multiroom_rx">Turn off</button>' +
+				'<br><a class="btn configure-renderer" href="trx-config.php">Configure</a>' +
+				audioInfoBtn();
+	}
+	var rendererName = {'btactive': 'Bluetooth', 'aplactive': 'AirPlay', 'qbzactive': 'Qobuz', 'spotactive': 'Spotify', 'solactive': 'Soloist'}[flag];
+	return '<span id="inpsrc-msg-text">' + rendererName + ' Active</span>' +
+		'<button class="btn renderer-btn disconnect-' + rendererName.toLowerCase() + '" data-job="' +
+		(flag == 'btactive' ? 'bt_disconnect' : rendererName.toLowerCase() + 'svc') +
+		'"><i class="fa-regular fa-sharp fa-xmark"></i></button>' +
+		receiversBtn(flag + '1') +
+		audioInfoBtn(flag + '1') +
+		rendererRefreshBtn() +
+		(flag == 'btactive' ? '<a class="btn renderer-btn" href="blu-config.php"><i class="fa-regular fa-sharp fa-gear"></i></a>' : '');
+}
+
+// Draw the overlay of the active input source or renderer
+// NOTE: Only what changed is replaced, a cover or a message replaced by the same one blinks
+function renderInpsrc() {
 	// Exit if on Config screens
 	if (GLOBAL.scriptSection == 'configs') {
 		return;
 	}
 
-	// Reset
-	UI.currentFile = 'blank';
-    $('#inpsrc-msg').removeClass('inpsrc-msg-metadata');
-    $('#inpsrc-msg').addClass('inpsrc-msg-default');
-    $('#inpsrc-msg').css({width:'100%', top:'50%', bottom:'unset'});
-    $('#inpsrc-metadata').hide();
-	$('#inpsrc-cover').html('');
-    $('#inpsrc-backdrop').html('');
-    $('#inpsrc-style').css('display', 'none');
+	var flag = INPSRC_FLAGS.find(function(f) {
+		return SESSION.json[f] == '1';
+	}) || '';
 
-    // Set the button and preamp volume
-    // NOTE: Preamp volume #id will only exist if audioin != Local
-	if (cmd.slice(-1) == '1') {
-		GLOBAL.inpsrcShownAt = performance.now();
+	if (flag != GLOBAL.inpsrc.flag) {
+		GLOBAL.inpsrc.flag = flag;
+		UI.currentFile = 'blank';
+		clearInpsrcMeta();
+		if (flag == '') {
+			$('#inpsrc-msg').html('');
+			$('#inpsrc-indicator').css('display', '');
+			rendererVolumeCtl('');
+			return;
+		}
 		$('#inpsrc-indicator').css('display', 'block');
-		$('#inpsrc-msg').html(msgText);
-		$('#inpsrc-preamp-volume').text(SESSION.json['mpdmixer'] == 'none' ? '0dB' : SESSION.json['volknob']);
-        $('#multiroom-receiver-volume').text(SESSION.json['volmute'] == '1' ? 'mute' :
-            (SESSION.json['mpdmixer'] == 'none' ? '0dB' : SESSION.json['volknob']));
-	}
-	else {
-		$('#inpsrc-msg').html('');
-		$('#inpsrc-indicator').css('display', '');
+		refreshInpsrcMeta();
+	} else if (flag == '') {
+		return;
 	}
 
-	rendererVolumeCtl(cmd);
+	var msgHTML = inpSrcMsgHTML(flag);
+	if (msgHTML != GLOBAL.inpsrc.msg) {
+		GLOBAL.inpsrc.msg = msgHTML;
+		$('#inpsrc-msg').html(msgHTML);
+		if (GLOBAL.inpsrc.meta != '') {
+			$('#inpsrc-msg-text').text('');
+			inpSrcMetaRefreshBtn();
+		}
+	}
+	// Set the preamp volume
+	// NOTE: Preamp volume #id will only exist if audioin != Local
+	$('#inpsrc-preamp-volume').text(SESSION.json['mpdmixer'] == 'none' ? '0dB' : SESSION.json['volknob']);
+	$('#multiroom-receiver-volume').text(SESSION.json['volmute'] == '1' ? 'mute' :
+		(SESSION.json['mpdmixer'] == 'none' ? '0dB' : SESSION.json['volknob']));
+
+	rendererVolumeCtl(flag + '1');
+}
+
+// Back to the message alone, without metadata or cover
+function clearInpsrcMeta() {
+	GLOBAL.inpsrc.msg = '';
+	GLOBAL.inpsrc.meta = '';
+	GLOBAL.inpsrc.cover = null;
+	$('#inpsrc-msg').removeClass('inpsrc-msg-metadata');
+	$('#inpsrc-msg').addClass('inpsrc-msg-default');
+	$('#inpsrc-msg').css({width:'100%', top:'50%', bottom:'unset'});
+	$('#inpsrc-metadata').hide();
+	$('#inpsrc-cover').html('');
+	$('#inpsrc-backdrop').html('');
+	$('#inpsrc-style').css('display', 'none');
+	$('#inpsrc-metadata-refresh').html('');
 }
 
 // Volume slider for renderers whose volume syncs back to the client app
@@ -942,41 +954,35 @@ function getRendererVolume() {
 	});
 }
 
-function refreshInpsrcMeta() {
-    if (SESSION.json['aplactive'] == '1') {
-        cmd = 'get_aplmeta';
-    } else if (SESSION.json['qbzactive'] == '1') {
-        cmd = 'get_qbzmeta';
-    } else if (SESSION.json['spotactive'] == '1') {
-        cmd = 'get_spotmeta';
-    } else if (SESSION.json['solactive'] == '1') {
-        cmd = 'get_solmeta';
-    } else if (SESSION.json['btactive'] == '1') {
-        cmd = 'get_btmeta';
-    } else {
-        cmd = '';
-    }
+// Fetch the metadata of the renderer shown, clearIfEmpty: drop the metadata shown if it has none
+function refreshInpsrcMeta(clearIfEmpty = false) {
+	var flag = GLOBAL.inpsrc.flag;
+	if (typeof(INPSRC_META[flag]) == 'undefined') {
+		return;
+	}
+	var cmd = 'get_' + INPSRC_META[flag];
 
 	// DEBUG:
 	//console.log('refreshInpsrcMeta(): ' + cmd);
-    if (cmd != '') {
-		$.get('command/renderer.php?cmd=' + cmd, function(data) {
-			// data is string: '"{"0": "cmd", "key1": "value1", ..., "keyN": "valueN"}"'
-            if (data || cmd != 'get_btmeta') {
-                updateInpsrcMeta(cmd, data);
-            }
-        });
-    }
+	$.get('command/renderer.php?cmd=' + cmd, function(data) {
+		// data is string: '"{"0": "cmd", "key1": "value1", ..., "keyN": "valueN"}"'
+		if (data) {
+			updateInpsrcMeta(cmd, data);
+		} else if (clearIfEmpty && GLOBAL.inpsrc.flag == flag && GLOBAL.inpsrc.meta != '') {
+			clearInpsrcMeta();
+			renderInpsrc();
+		}
+	});
 }
 
 function updateInpsrcMeta(cmd, data) {
 	// DEBUG:
 	//console.log('updateInpsrcMeta(): ' + cmd + ' | ' + data);
-	$('#inpsrc-msg').removeClass('inpsrc-msg-default');
-    $('#inpsrc-msg').addClass('inpsrc-msg-metadata');
-    $('#inpsrc-msg-text').text('');
-    $('#inpsrc-backdrop').css('filter', 'blur(0px)');
-    $('#inpsrc-backdrop').css('transform', 'scale(1.0)');
+
+	// Metadata of a renderer that isn't the one shown (stopped by a handover, late reply)
+	if (INPSRC_META[GLOBAL.inpsrc.flag] != cmd.replace(/^(get|update)_/, '')) {
+		return;
+	}
 
 	// Formats
 	// - AirPlay: title, artist, album, duration (in ms), cover_url, sformat, oformat, playstate
@@ -1052,27 +1058,39 @@ function updateInpsrcMeta(cmd, data) {
 		}
     }
 
-    $('#inpsrc-cover').html('<img class="inpsrc-metadata-cover" ' + 'src="' + coverURL + '">');
-    $('#inpsrc-backdrop').html('<img class="ss-backdrop" ' + 'src="' + coverURL + '">');
-    $('#inpsrc-backdrop').css('filter', 'blur(' + SESSION.json['cover_blur'] + ')');
-    $('#inpsrc-backdrop').css('transform', 'scale(' + SESSION.json['cover_scale'] + ')');
-    $('#inpsrc-style').css('display', 'block');
+	// Metadata layout
+	if (GLOBAL.inpsrc.meta == '') {
+		$('#inpsrc-msg').removeClass('inpsrc-msg-default');
+		$('#inpsrc-msg').addClass('inpsrc-msg-metadata');
+		$('#inpsrc-msg-text').text('');
+		$('#inpsrc-style').css('display', 'block');
+		inpSrcMetaRefreshBtn();
+	}
 
-    // Keep the volume slider out of the html() rewrite
-    $('#renderer-volume-ctl').appendTo('#inpsrc-indicator');
-    $('#inpsrc-metadata').html(metadataHTML);
+	if (coverURL != GLOBAL.inpsrc.cover) {
+		GLOBAL.inpsrc.cover = coverURL;
+		$('#inpsrc-cover').html('<img class="inpsrc-metadata-cover" ' + 'src="' + coverURL + '">');
+		$('#inpsrc-backdrop').html('<img class="ss-backdrop" ' + 'src="' + coverURL + '">');
+	}
+	$('#inpsrc-backdrop').css('filter', 'blur(' + SESSION.json['cover_blur'] + ')');
+	$('#inpsrc-backdrop').css('transform', 'scale(' + SESSION.json['cover_scale'] + ')');
 
-    inpSrcMetaRefreshBtn();
+	if (metadataHTML != GLOBAL.inpsrc.meta) {
+		GLOBAL.inpsrc.meta = metadataHTML;
+		// Keep the volume slider out of the html() rewrite
+		$('#renderer-volume-ctl').appendTo('#inpsrc-indicator');
+		$('#inpsrc-metadata').html(metadataHTML);
+		$('#inpsrc-metadata').show();
+		if (GLOBAL.rendererVolumeNarrow != '') {
+			placeRendererVolume();
+		}
+	}
 
-    $('#inpsrc-metadata').show();
-    if (GLOBAL.rendererVolumeNarrow != '') {
-        placeRendererVolume();
-    }
-    $('#inpsrc-msg').css({
-        'width':'unset',
-        'top':'unset',
-        'bottom':'0'
-    });
+	$('#inpsrc-msg').css({
+		'width':'unset',
+		'top':'unset',
+		'bottom':'0'
+	});
 }
 
 // Show/hide CoverView screen saver
@@ -1312,11 +1330,24 @@ function renderUI() {
     $.getJSON('command/cfg-table.php?cmd=get_cfg_system', function(data) {
         var localVol = SESSION.json['volknob'];
         var localMute = SESSION.json['volmute'];
+        // Flags set by engineCmd after this request: keep them, the reply may predate them
+        var localFlags = {};
+        INPSRC_FLAGS.concat('audioin').forEach(function(f) {
+            localFlags[f] = SESSION.json[f];
+        });
         if (data === false) {
             console.log('renderUI(): No data returned from get_cfg_system');
     	} else {
             SESSION.json = data;
         }
+        INPSRC_FLAGS.forEach(function(f) {
+            if ((GLOBAL.inpsrcFlagTime[f] || 0) > renderStart) {
+                SESSION.json[f] = localFlags[f];
+                if (f == 'inpactive') {
+                    SESSION.json['audioin'] = localFlags['audioin'];
+                }
+            }
+        });
         if (Date.now() - (GLOBAL.volLastChange || 0) < 1500) {
             SESSION.json['volknob'] = localVol;
             SESSION.json['volmute'] = localMute;
@@ -1650,114 +1681,8 @@ function renderUI() {
         }
 
     	// Ensure renderer overlays get applied in case MPD UI updates get there first after browser refresh
-        // Input source
-    	if (SESSION.json['inpactive'] == '1') {
-    		inpSrcIndicator('inpactive1',
-                '<span id="inpsrc-msg-text">' + SESSION.json['audioin'] +
-                ' Input Active: <button class="btn volume-popup-btn" data-toggle="modal"><i class="fa-regular fa-sharp fa-volume-up"></i></button><span id="inpsrc-preamp-volume"></span>' +
-                '</span>' +
-                '<a class="btn configure-renderer" href="inp-config.php">Input Select</a>' +
-                audioInfoBtn());
-    	}
-    	// Bluetooth renderer
-    	if (SESSION.json['btactive'] == '1') {
-    		inpSrcIndicator('btactive1',
-                '<span id="inpsrc-msg-text">Bluetooth Active</span>' +
-                '<button class="btn renderer-btn disconnect-bluetooth" data-job="bt_disconnect"><i class="fa-regular fa-sharp fa-xmark"></i></button>' +
-                receiversBtn('btactive1') +
-                audioInfoBtn('btactive1') +
-                rendererRefreshBtn() +
-				'<a class="btn renderer-btn" href="blu-config.php"><i class="fa-regular fa-sharp fa-gear"></i></a>'
-            );
-
-            refreshInpsrcMeta();
-     	}
-    	// AirPlay renderer
-    	if (SESSION.json['aplactive'] == '1') {
-        		inpSrcIndicator('aplactive1',
-                '<span id="inpsrc-msg-text">AirPlay Active</span>' +
-                '<button class="btn renderer-btn disconnect-airplay" data-job="airplaysvc"><i class="fa-regular fa-sharp fa-xmark"></i></button>' +
-                receiversBtn('aplactive1') +
-                audioInfoBtn('aplactive1') +
-                rendererRefreshBtn()
-            );
-
-            refreshInpsrcMeta();
-    	}
-        // Qobuz Connect renderer
-    	if (SESSION.json['qbzactive'] == '1') {
-            inpSrcIndicator('qbzactive1',
-                '<span id="inpsrc-msg-text">Qobuz Active</span>' +
-                '<button class="btn renderer-btn disconnect-qobuz" data-job="qobuzsvc"><i class="fa-regular fa-sharp fa-xmark"></i></button>' +
-                receiversBtn('qbzactive1') +
-                audioInfoBtn('qbzactive1') +
-                rendererRefreshBtn()
-            );
-
-            refreshInpsrcMeta();
-    	}
-        // Spotify Connect renderer
-    	if (SESSION.json['spotactive'] == '1') {
-            inpSrcIndicator('spotactive1',
-                '<span id="inpsrc-msg-text">Spotify Active</span>' +
-                '<button class="btn renderer-btn disconnect-spotify" data-job="spotifysvc"><i class="fa-regular fa-sharp fa-xmark"></i></button>' +
-                receiversBtn('spotactive1') +
-                audioInfoBtn('spotactive1') +
-                rendererRefreshBtn()
-            );
-
-            refreshInpsrcMeta();
-    	}
-        // Spotify Soloist renderer
-    	if (SESSION.json['solactive'] == '1') {
-            inpSrcIndicator('solactive1',
-                '<span id="inpsrc-msg-text">Soloist Active</span>' +
-                '<button class="btn renderer-btn disconnect-soloist" data-job="soloistsvc"><i class="fa-regular fa-sharp fa-xmark"></i></button>' +
-                receiversBtn('solactive1') +
-                audioInfoBtn('solactive1') +
-                rendererRefreshBtn()
-            );
-
-            refreshInpsrcMeta();
-    	}
-    	// Squeezelite renderer
-    	if (SESSION.json['slactive'] == '1') {
-    		inpSrcIndicator('slactive1',
-            '<span id="inpsrc-msg-text">Squeezelite Active</span>' +
-            '<button class="btn turnoff-renderer" data-job="slsvc">Turn off</button>' +
-            audioInfoBtn());
-    	}
-        // Plexamp renderer
-    	if (SESSION.json['paactive'] == '1') {
-    		inpSrcIndicator('paactive1',
-            '<span id="inpsrc-msg-text">Plexamp Active</span>' +
-            '<button class="btn turnoff-renderer" data-job="pasvc">Turn off</button>' +
-            audioInfoBtn());
-    	}
-        // RoonBridge renderer
-    	if (SESSION.json['rbactive'] == '1') {
-    		inpSrcIndicator('rbactive1',
-            '<span id="inpsrc-msg-text">RoonBridge Active</span>' +
-            '<button class="btn disconnect-renderer" data-job="rbrestart">Disconnect</button>' +
-            audioInfoBtn());
-    	}
-        // Multiroom receiver
-    	if (SESSION.json['rxactive'] == '1') {
-            inpSrcIndicator('rxactive1',
-                '<span id="inpsrc-msg-text">Multiroom Receiver On</span>' +
-                '<button class="btn turnoff-receiver" data-job="multiroom_rx">Turn off</button>' +
-                '<br><a class="btn configure-renderer" href="trx-config.php">Configure</a>' +
-                audioInfoBtn());
-    	}
-        // No source active anymore: clear a stale overlay
-    	// NOTE: Not when an overlay was drawn after these flags were requested
-    	if ($('#inpsrc-indicator').css('display') == 'block' && GLOBAL.inpsrcShownAt < renderStart &&
-            ['inpactive', 'btactive', 'aplactive', 'qbzactive', 'spotactive', 'solactive',
-            'slactive', 'paactive', 'rbactive', 'rxactive'].every(function(flag) {
-                return SESSION.json[flag] != '1';
-            })) {
-            inpSrcIndicator('inpactive0', '');
-    	}
+    	renderInpsrc();
+    	refreshInpsrcMeta();
 
     	// MPD database update
     	if (typeof(MPD.json['updating_db']) != 'undefined') {
