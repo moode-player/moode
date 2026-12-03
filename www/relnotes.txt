@@ -94,7 +94,9 @@ Bug fixes
 - FIX: Playbar hidden under browser toolbar on phones (PR904 @slutsteg)
 - FIX: Remove upgradeConfigFile(), left without caller by PR815 (PR931 @Gjuju)
 - FIX: Never probe a radio stream with mediainfo (PR930 @Gjuju)
-- FIX: Volume fixes and updates (PR928/PR929/PR933/PR935/PR936 - @Gjuju)
+- FIX: Volume fixes and updates (PR928/PR929/PR933/PR935/PR936 @Gjuju)
+- FIX: Portfile updates not serialized, client could be dropped (PR941 @Gjuju)
+- FIX: Renderer overlay not cleared when no source active anymore (PR940 @Gjuju)
 - FIX: Orientation change detection handler
 - FIX: Security property used for WPA3 SAE protocol
 
