@@ -539,8 +539,10 @@ function autoConfigSettings() {
 		}],
 		'Spotify Soloist',
 		['requires' => ['soloist_initial_volume'],
-			'handler' => function($values) {
-				setCfgTableParams('cfg_soloist', $values, 'soloist_');
+			'optionals' => ['soloist_normalization'],
+			'handler' => function($values, $optionals) {
+				$mergedValues = array_merge($values, $optionals);
+				setCfgTableParams('cfg_soloist', $mergedValues, 'soloist_');
 			}, 'custom_write' => function($values) {
 				return getCfgTableParams('cfg_soloist', $values, 'soloist_');
 		}],

@@ -472,6 +472,12 @@ function cfgSoloist() {
 	sysCmd('cp /etc/soloist/wireplumber.conf ' . $wpConf);
 	sysCmdSed('s/^\(\s*api\.alsa\.path\s*=\).*/\1 "' . $device . '"/', $pwConf);
 	sysCmdSed('s/^\(\s*node\.stream\.default-playback-volume\s*=\).*/\1 ' . $volume . '/', $wpConf);
+
+	// Volume normalization, read at start from each account's prefs
+	$normalize = $cfgSoloist['normalization'] == 'true' ? 'true' : 'false';
+	foreach (glob(SOLOIST_DATA_DIR . '/settings/Users/*/prefs') as $prefs) {
+		sysCmdSed("\$a audio.normalize_v2=" . $normalize . "\n/^audio\\.normalize_v2=/d", $prefs);
+	}
 }
 function startSoloist() {
 	if (isSoloistExpired() === true) {
