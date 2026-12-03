@@ -70,7 +70,7 @@ Updates
 - UPD: Escape metadata in the renderer overlay (PR902 @Gjuju)
 - UPD: Reduce pm.process_idle_timeout from default 10s to 3s (PR907 @Gjuju)
 - UPD: Add X-Moode-Server and X-Moode-Server-Ver response headers (PR934 @Gjuju)
-- UPD: Render the animated equalizer now-playing icon as WebP (PR946 @Gjuju)
+- UPD: Render the animated equalizer now-playing icon as WebP low CPU (PR946 @Gjuju)
 - UPD: Add volume normalization option to Spotify Soloist (PR945 @Gjuju)
 - UPD: Draw renderer overlay from active flags, replace only changes (PR944 @Gjuju)
 - UPD: Don't send Qbz metadata to front-end while Qobuz not active (PR943 @Gjuju)
