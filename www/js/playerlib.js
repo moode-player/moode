@@ -198,6 +198,7 @@ var GLOBAL = {
     chromium: false,
     ssClockIntervalID: '',
     reconnecting: false,
+    inpsrcShownAt: 0,
     searchTags: ['genre', 'artist', 'album', 'title', 'albumartist', 'date',
         'composer', 'conductor', 'performer', 'work', 'comment', 'file'],
     npIcon: '',
@@ -857,6 +858,7 @@ function inpSrcIndicator(cmd, msgText) {
     // Set the button and preamp volume
     // NOTE: Preamp volume #id will only exist if audioin != Local
 	if (cmd.slice(-1) == '1') {
+		GLOBAL.inpsrcShownAt = performance.now();
 		$('#inpsrc-indicator').css('display', 'block');
 		$('#inpsrc-msg').html(msgText);
 		$('#inpsrc-preamp-volume').text(SESSION.json['mpdmixer'] == 'none' ? '0dB' : SESSION.json['volknob']);
@@ -1298,6 +1300,7 @@ function renderUIVol() {
 
 function renderUI() {
 	var searchStr, searchEngine;
+	var renderStart = performance.now();
 
     // Load session vars (required for multi-client)
     $.getJSON('command/cfg-table.php?cmd=get_cfg_system', function(data) {
@@ -1739,6 +1742,15 @@ function renderUI() {
                 '<button class="btn turnoff-receiver" data-job="multiroom_rx">Turn off</button>' +
                 '<br><a class="btn configure-renderer" href="trx-config.php">Configure</a>' +
                 audioInfoBtn());
+    	}
+        // No source active anymore: clear a stale overlay
+    	// NOTE: Not when an overlay was drawn after these flags were requested
+    	if ($('#inpsrc-indicator').css('display') == 'block' && GLOBAL.inpsrcShownAt < renderStart &&
+            ['inpactive', 'btactive', 'aplactive', 'qbzactive', 'spotactive', 'solactive',
+            'slactive', 'paactive', 'rbactive', 'rxactive'].every(function(flag) {
+                return SESSION.json[flag] != '1';
+            })) {
+            inpSrcIndicator('inpactive0', '');
     	}
 
     	// MPD database update
