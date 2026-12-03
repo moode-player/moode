@@ -61,7 +61,7 @@ function cfgNetworks() {
 		if ($cfgNetwork[1]['wlansec'] == 'wpa-psk') {
 			$data .= "psk=" . $cfgNetwork[1]['wlanpsk'] . "\n";
 		} else if ($cfgNetwork[1]['wlansec'] == 'sae') {
-			$data .= "sae_password=" . $cfgNetwork[1]['wlanpwd'] . "\n";
+			$data .= "psk=" . $cfgNetwork[1]['wlanpwd'] . "\n";
 		}
 		$data .= "[ipv4]\n";
 		$data .= getIPv4AddressBlock($cfgNetwork[1]);
@@ -97,7 +97,7 @@ function cfgNetworks() {
 		if ($row['security'] == 'wpa-psk') {
 			$data .= "psk=" . $row['psk'] . "\n";
 		} else if ($row['security'] == 'sae') {
-			$data .= "sae_password=" . $row['saepwd'] . "\n";
+			$data .= "psk=" . $row['saepwd'] . "\n";
 		}
 		$data .= "[ipv4]\n";
 		// TODO: Allow static ip address
