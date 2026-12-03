@@ -25,6 +25,7 @@ Packages
 - UPD: peppy-meter: 2026.12.03-1moode1
 - UPD: chromium: 156.0.8078.108
 - UPD: jquery: 4.0.0
+- UPD: alsa-lib: 1.2.14-1+rpt1moode2
 
 Security
 - UPD: Add Cross-Site Request Forgery (CSRF) validation to forms
