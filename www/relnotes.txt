@@ -17,6 +17,7 @@
 
 New features
 - NEW: Spotify Soloist renderer: Lossless to 24/44.1 (PR837 and related @Gjuju)
+- NEW: MQTT bridge for supporting Home Automation systems (PR34/PR806 @Gjuju)
 
 Packages
 - UPD: linux-image: 1:6.18.65-1+rpt1
