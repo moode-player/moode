@@ -102,6 +102,7 @@ Bug fixes
 - FIX: Volume fixes and updates (PR928/PR929/PR933/PR935/PR936 @Gjuju)
 - FIX: Portfile updates not serialized, client could be dropped (PR941 @Gjuju)
 - FIX: Renderer overlay not cleared when no source active anymore (PR940 @Gjuju)
+- FIX: Radio station preroll file causes pause instead of stop (PR947 @Gjuju)
 - FIX: Orientation change detection handler
 - FIX: Security property used for WPA3 SAE protocol
 
