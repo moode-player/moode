@@ -788,9 +788,10 @@ body.cvwide-xmeta #ss-extra-metadata,
 body.cvwide-xmeta #ss-extra-metadata-output-format,
 body.cvwide-xmeta #ss-countdown {display:block;color:var(--textvariant);font-size:.85em;margin-top:0;}
 body.cvwide-xmeta #ss-extra-metadata-output-format.ss-npicon:before {
-	content: var(--npicon);
+	content: "";
 	display: inline-block;
 	width: 1.25em;
+	height: 1em;
 	margin-right: .25em;
 	color: transparent !important;
 	background: var(--npicon) no-repeat 100%;
