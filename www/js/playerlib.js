@@ -4756,6 +4756,8 @@ function storePlaylistPos(pos) {
     $.post('command/cfg-table.php?cmd=upd_cfg_system', {'playlist_pos': pos});
 }
 function storeLibPos(pos) {
+    // Keep the in-page copy in step with what is saved, loadLibrary() reads it to decide whether to restore Recently Added
+    SESSION.json['lib_scope'] = GLOBAL.musicScope;
     $.post('command/cfg-table.php?cmd=upd_cfg_system',
         {'lib_pos': pos[0] + ',' + pos[1] + ',' + pos[2] + ',' + pos[3], 'lib_scope': GLOBAL.musicScope}
     );
