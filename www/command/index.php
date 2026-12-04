@@ -177,8 +177,8 @@ switch ($cmd[0]) {
 			$mpdCmd = 'stop';
 		} else if ($play) {
 			$mpdCmd = 'play';
-		} else if (substr($currentSong['file'], 0, 4) == 'http' && !isset($status['duration'])) {
-			// Radio station
+		} else if (substr($currentSong['file'], 0, 4) == 'http' && (isset($currentSong['Name']) || !isset($status['duration']))) {
+			// Radio station: ICY Name tag, or no duration (same rule as enhanceMetadata())
 			$mpdCmd = 'stop';
 		} else {
 			// Song file
