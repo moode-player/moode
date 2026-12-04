@@ -1641,9 +1641,8 @@ if (chkRendererActive() === true) {
 	// Set Knob volume to 0
 	phpSession('write', 'volknob', '0');
 	sysCmd('/var/www/util/vol.sh 0');
-	$result = sqlQuery("UPDATE cfg_system SET value='0' WHERE param='btactive' OR param='aplactive' OR
-		param='spotactive' OR param='qbzactive' OR param='solactive' OR param='slactive' OR param='paactive' OR param='rbactive' OR
-		param='inpactive'", $dbh);
+	$result = sqlQuery("UPDATE cfg_system SET value='0' WHERE param IN ('" .
+		implode("', '", array_keys(SOURCE_FLAGS)) . "')", $dbh);
 	workerLog('worker: Active flags:         at least one true');
 	workerLog('worker: Reset flags:          all reset to false');
 	workerLog('worker: MPD volume:           set to 0');
