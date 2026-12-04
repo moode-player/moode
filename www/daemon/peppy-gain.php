@@ -13,7 +13,7 @@
  * control change - whatever moved it: the WebUI, vol.sh (USB knob, IR remote),
  * rotvol.sh, mpc or an external amixer.
  *
- * The readout is the volume reported by the REST API get_volume, refreshed on ALSA
+ * The readout is the REST API get_volume state (getVolumeState()), refreshed on ALSA
  * control changes, MPD mixer events and renderer volume changes (rendvol.json).
  * The text readout fills the peppy_text template with the metadata of the active
  * source: the renderer metadata cache its overlay shows, else currentsong.txt.
@@ -25,6 +25,7 @@
 
 require_once __DIR__ . '/../inc/common.php';
 require_once __DIR__ . '/../inc/mpd.php';
+require_once __DIR__ . '/../inc/renderer.php';
 require_once __DIR__ . '/../inc/sql.php';
 
 function getGainConfig($dbh) {
@@ -54,12 +55,8 @@ function publishGainDb($dbh) {
 	file_put_contents(PEPPY_GAIN_DB_FILE, $gainDb);
 }
 
-function publishVolume() {
-	$state = json_decode((string)@file_get_contents('http://127.0.0.1/command/?cmd=get_volume', false,
-		stream_context_create(array('http' => array('timeout' => 5)))), true);
-	if (!is_array($state)) {
-		return false;
-	}
+function publishVolume($dbh) {
+	$state = getVolumeState($dbh);
 	if ($state['muted'] == 'yes') {
 		$volume = '--';
 	} else {
@@ -71,8 +68,6 @@ function publishVolume() {
 		file_put_contents(PEPPY_VOLUME_FILE, $volume);
 		$GLOBALS['peppyVolume'] = $volume;
 	}
-
-	return true;
 }
 
 function publishText($dbh) {
@@ -131,8 +126,7 @@ $peppyText = null;
 // Publish once up front: alsactl only reports changes, and PeppyMeter falls back to
 // unity gain while the file is missing (full-scale needles against an attenuated DAC)
 publishGainDb($dbh);
-// Retried on each select timeout until the web server answers (not up yet at boot)
-$volumeOk = publishVolume();
+publishVolume($dbh);
 publishText($dbh);
 
 $streams = array('alsa' => false, 'mpd' => false, 'files' => false);
@@ -163,9 +157,6 @@ while (true) {
 		continue;
 	}
 	if (!stream_select($read, $write, $except, PEPPY_GAIN_MON_RETRY)) {
-		if (!$volumeOk) {
-			$volumeOk = publishVolume();
-		}
 		continue;
 	}
 
@@ -188,7 +179,7 @@ while (true) {
 				publishGainDb($dbh);
 			}
 			if ($name != 'files' || trim($line) == basename(RENDVOL_CACHE_FILE)) {
-				$volumeOk = publishVolume();
+				publishVolume($dbh);
 			}
 			if ($name == 'files') {
 				publishText($dbh);
