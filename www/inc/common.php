@@ -469,32 +469,20 @@ function parseDelimFile($data, $delim) {
 
 // Determine if a renderer is active
 function chkRendererActive() {
-	$result = sqlQuery("SELECT value from cfg_system WHERE param in (
-		'btactive', 'aplactive', 'spotactive', 'qbzactive', 'solactive', 'slactive', 'paactive',
-		'rbactive', 'inpactive')", sqlConnect());
-
-	$active = false;
-	foreach ($result as $row) {
-		if ($row['value'] == '1') {
-			$active = true;
-		}
-	}
-
-	return $active;
+	return getActiveRenderer() != '';
 }
 
 // Return the active renderer flag, empty string if none
 // If several flags are set the first one in this order wins, slactive stays set while no LMS answers
 function getActiveRenderer() {
-	$result = sqlQuery("SELECT param, value from cfg_system WHERE param in (
-		'btactive', 'aplactive', 'spotactive', 'qbzactive', 'solactive', 'slactive', 'paactive',
-		'rbactive', 'inpactive')", sqlConnect());
+	$result = sqlQuery("SELECT param, value from cfg_system WHERE param in ('" .
+		implode("', '", array_keys(SOURCE_FLAGS)) . "')", sqlConnect());
 
 	$flags = array();
 	foreach ($result as $row) {
 		$flags[$row['param']] = $row['value'];
 	}
-	foreach (array('inpactive', 'btactive', 'aplactive', 'spotactive', 'solactive', 'qbzactive', 'rbactive', 'paactive', 'slactive') as $flag) {
+	foreach (array_keys(SOURCE_FLAGS) as $flag) {
 		if (isset($flags[$flag]) && $flags[$flag] == '1') {
 			return $flag;
 		}

@@ -786,10 +786,8 @@ function stopAllRenderers() {
 // Volume state of the active source, kept by source_ctl.py watch for the REST API and the MQTT bridge
 // MPD and Input: the knob follows the volume MPD clients set
 function chkRendererWatch() {
-	$renderers = array('btactive' => 'bluetooth', 'aplactive' => 'airplay', 'qbzactive' => 'qobuz',
-		'slactive' => 'squeezelite', 'solactive' => 'soloist', '' => 'mpd', 'inpactive' => 'mpd');
-	$flag = getActiveRenderer();
-	$renderer = isset($renderers[$flag]) ? $renderers[$flag] : '';
+	$source = getActiveSource();
+	$renderer = isControllableRenderer($source) ? $source : ($source == 'mpd' || $source == 'input' ? 'mpd' : '');
 	if ($renderer != $GLOBALS['renderer_watch']) {
 		stopRendererWatch();
 		if ($renderer != '') {
@@ -806,13 +804,11 @@ function stopRendererWatch() {
 
 // Active source, as named by the REST API
 function getActiveSource() {
-	$sources = array('' => 'mpd', 'inpactive' => 'input', 'btactive' => 'bluetooth',
-		'aplactive' => 'airplay', 'spotactive' => 'spotify', 'solactive' => 'soloist', 'qbzactive' => 'qobuz',
-		'slactive' => 'squeezelite', 'paactive' => 'plexamp', 'rbactive' => 'roonbridge');
-	return $sources[getActiveRenderer()];
+	$flag = getActiveRenderer();
+	return $flag == '' ? 'mpd' : SOURCE_FLAGS[$flag];
 }
 function isControllableRenderer($source) {
-	return in_array($source, array('bluetooth', 'airplay', 'qobuz', 'squeezelite', 'soloist'));
+	return in_array($source, CONTROLLABLE_SOURCES);
 }
 function getSourceLabel($source) {
 	$labels = array('airplay' => 'AirPlay', 'roonbridge' => 'RoonBridge');
