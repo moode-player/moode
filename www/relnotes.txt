@@ -104,6 +104,7 @@ Bug fixes
 - FIX: Portfile updates not serialized, client could be dropped (PR941 @Gjuju)
 - FIX: Renderer overlay not cleared when no source active anymore (PR940 @Gjuju)
 - FIX: Radio station preroll file causes pause instead of stop (PR947 @Gjuju)
+- FIX: Recently Added lists all genres and artists (PR950 @gbh-uk)
 - FIX: Orientation change detection handler
 - FIX: Security property used for WPA3 SAE protocol
 
