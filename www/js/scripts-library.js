@@ -382,9 +382,26 @@ function filterSongsByDate(item) {
     return LIB.currentDate.getTime() - itemDateObj.getTime() <= parseInt(SESSION.json['library_recently_added']);
 }
 
+// In Recently Added mode only list the genres and artists that have recently added tracks
+function filterGenres() {
+	filteredGenres = allGenres;
+	if (LIB.recentlyAddedClicked) {
+		var recentGenres = {};
+		allSongs.filter(filterSongsByDate).forEach(function(song) {
+			song.genre.forEach(function(g) {recentGenres[g.toLowerCase()] = true;});
+		});
+		filteredGenres = allGenres.filter(function(g) {return recentGenres[g.toLowerCase()];});
+		// Drop selected genres that are not in the list
+		LIB.filters.genres = LIB.filters.genres.filter(function(g) {return filteredGenres.indexOf(g) >= 0;});
+	}
+}
+
 function filterArtists() {
-	// Filter artists by genre
+	// Filter artists by recently added and genre
 	var songsfilteredByGenre = allSongs;
+	if (LIB.recentlyAddedClicked) {
+		songsfilteredByGenre = songsfilteredByGenre.filter(filterSongsByDate);
+	}
 	if (LIB.filters.genres.length) {
 		songsfilteredByGenre = songsfilteredByGenre.filter(filterByGenre);
 	}
@@ -400,6 +417,11 @@ function filterArtists() {
 	filteredArtists.sort(function(a, b) {
 		return collator.compare(removeArticles(a).toLowerCase(), removeArticles(b).toLowerCase());
 	});
+
+	if (LIB.recentlyAddedClicked) {
+		// Drop selected artists that are not in the list
+		LIB.filters.artists = LIB.filters.artists.filter(function(a) {return filteredArtists.indexOf(a) >= 0;});
+	}
 }
 
 function filterAlbums() {
@@ -468,6 +490,10 @@ function filterSongs() {
 
 function filterLib() {
 	filteredSongsDisc.length = 0;
+	if (LIB.recentlyAddedClicked) {
+		LIB.currentDate = new Date();
+	}
+	filterGenres();
 	filterArtists();
 	filterAlbums();
 	filterSongs();
@@ -549,10 +575,10 @@ function clickedLibItem(event, item, currentFilter, renderFunc) {
 var renderGenres = function() {
 	var output = '';
 
-	for (var i = 0; i < allGenres.length; i++) {
+	for (var i = 0; i < filteredGenres.length; i++) {
 		output += '<li class="lib-entry'
-			+ (LIB.filters.genres.indexOf(allGenres[i]) >= 0 ? ' active' : '')
-			+ '">' + allGenres[i] + '</li>';
+			+ (LIB.filters.genres.indexOf(filteredGenres[i]) >= 0 ? ' active' : '')
+			+ '">' + filteredGenres[i] + '</li>';
 	}
 
 	var element = document.getElementById('genresList');
@@ -926,6 +952,77 @@ var renderSongs = function(albumPos) {
 	}
 }
 
+// Switching between All Music and Recently Added keeps the selected genre, artist, album and track
+// where they are still in the list (otherwise they would be dropped, or lost on the way back)
+function captureLibSelection() {
+	var idx = $('#songsList .lib-track').index($('#songsList .lib-track.active'));
+	return {
+		genres: LIB.filters.genres.slice(),
+		artists: LIB.filters.artists.slice(),
+		albums: LIB.filters.albums.slice(),
+		file: (idx >= 0 && filteredSongs[idx]) ? filteredSongs[idx].file : null
+	};
+}
+
+function restoreLibSelection(sel) {
+	LIB.filters.genres = sel.genres.slice();
+	LIB.filters.artists = sel.artists.slice();
+	// The album is selected again below, after the lists are rendered
+	LIB.filters.albums.length = 0;
+	LIB.artistClicked = LIB.filters.artists.length > 0;
+	LIB.albumClicked = false;
+	UI.libPos.fill(sel.albums.length ? -1 : -2);
+
+	filterLib();
+	renderGenres();
+	setLibMenuAndHeader();
+
+	try {
+		// Bring the selected genres and artists into view
+		$('#genresList .lib-entry.active').first().each(function() {
+			customScroll('genres', $(this).index(), 200);
+		});
+		$('#artistsList .lib-entry.active').first().each(function() {
+			customScroll('artists', $(this).index(), 200);
+		});
+
+		if (sel.albums.length) {
+			var albumPos = filteredAlbums.map(function(e) {return e.key;}).indexOf(sel.albums[0]);
+			var coverPos = filteredAlbumCovers.map(function(e) {return e.key;}).indexOf(sel.albums[0]);
+			if (albumPos >= 0) {
+				// Click the album (as a user would) to select it and list its tracks
+				if (currentView == 'tag') {
+					$('#albumsList .lib-entry').eq(albumPos).click();
+					customScroll('albums', albumPos, 200);
+				}
+				else {
+					$('#albumcovers .lib-entry').eq(coverPos).click();
+					customScroll('albumcovers', coverPos, 200);
+				}
+				// Select the track again
+				if (sel.file) {
+					var songPos = filteredSongs.map(function(e) {return e.file;}).indexOf(sel.file);
+					if (songPos >= 0) {
+						$('#songsList .lib-track').eq(songPos).click();
+					}
+				}
+			}
+		}
+	}
+	catch (err) {
+		console.error('restoreLibSelection:', err);
+	}
+	storeLibPos(UI.libPos);
+	setLibMenuAndHeader();
+}
+
+function setRecentsScope(on) {
+	var sel = captureLibSelection();
+	GLOBAL.musicScope = on ? 'recent' : 'all';
+	LIB.recentlyAddedClicked = on;
+	restoreLibSelection(sel);
+}
+
 // Click genre header or menu header (reset all)
 $('#genreheader, #library-header').on('click', function(e) {
     if (SESSION.json['library_flatlist_filter'] != 'full_lib' && $(e.target).parent('#genreheader').length == 0 && GLOBAL.musicScope == 'all') {
@@ -946,7 +1043,8 @@ $('#genreheader, #library-header').on('click', function(e) {
         else {
             $("#search-reset-library").hide();
         }
-		if (GLOBAL.musicScope == 'recent') {
+		// The menu header leaves Recently Added. The Genres header only clears the selection.
+		if (GLOBAL.musicScope == 'recent' && $(this).is('#library-header')) {
 			GLOBAL.musicScope = 'all';
 		}
 		if (currentView == 'album') {
@@ -1007,7 +1105,7 @@ $('#genresList').on('click', '.lib-entry', function(e) {
     UI.libPos[2] = -1;
     UI.libPos[3] = pos;
 	storeLibPos(UI.libPos);
-	clickedLibItem(e, allGenres[pos], LIB.filters.genres, renderGenres);
+	clickedLibItem(e, filteredGenres[pos], LIB.filters.genres, renderGenres);
     setLibMenuAndHeader();
 });
 
