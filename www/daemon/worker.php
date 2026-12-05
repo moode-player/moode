@@ -252,6 +252,12 @@ if (file_exists(ALSA_PLUGIN_PATH . '/peppy.conf') && file_exists(ALSA_PLUGIN_PAT
 	}
 }
 
+// CamillaDSP volume state file
+if (!file_exists(CDSP_VOLUME_STATE_FILE)) {
+	file_put_contents(CDSP_VOLUME_STATE_FILE, CDSP_VOLUME_STATE_DATA);
+	sysCmd('chown mpd:audio ' . CDSP_VOLUME_STATE_FILE);
+}
+
 // Moode-player package should set these but "file not found" errors occur so lets set them here
 sysCmd('chmod 0644 ' . ETC_MACHINE_INFO);
 sysCmd('chmod 0644 ' . '/etc/systemd/system/bluealsa.service');

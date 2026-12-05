@@ -331,6 +331,25 @@ const ALSA_OUTPUT_MODE_NAME = array('plughw' => 'Default', 'hw' => 'Direct', 'ie
 const ALSA_IEC958_DEVICE = 'default:vc4hdmi';
 const ALSA_IEC958_FORMAT = 'IEC958_SUBFRAME_LE';
 
+// CamillaDSP initial volume state
+const CDSP_VOLUME_STATE_FILE = '/var/lib/cdsp/statefile.yml'; // owner = mpd:audio
+const CDSP_VOLUME_STATE_DATA = <<<EOT
+config_path: /usr/share/camilladsp/working_config.yml
+mute:
+- false
+- false
+- false
+- false
+- false
+volume:
+- -120.0
+- -6.0
+- -6.0
+- -6.0
+- -6.0
+
+EOT;
+
 // Friendly name to display in Output device field in Audio Config
 const TRX_SENDER_NAME = 'Multiroom sender';
 
