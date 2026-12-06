@@ -11,13 +11,13 @@
 
 ################################################################################
 #
-# 2026-12-05 moOde 10.3.8 (Trixie)
+# 2026-12-06 moOde 10.3.8 (Trixie)
 #
 ################################################################################
 
 New features
 - NEW: Spotify Soloist renderer: Lossless to 24/44.1 (PR837 and related @Gjuju)
-- NEW: MQTT bridge for supporting Home Automation systems (PR34/PR806 @Gjuju)
+- NEW: MQTT bridge for Home Automation systems (PR34/PR806 @Gjuju)
 
 Packages
 - UPD: linux-image: 1:6.18.65-1+rpt1
@@ -53,16 +53,16 @@ Radio stations (@fdealexa and @gbh_uk)
 
 Updates
 - UPD: Add performance optimizations (PR40/PR848-PR859/PR870/PR878/PR897 @Gjuju)
-- UPD: Add stop command to REST API (PR843 @Gjuju)
 - UPD: Add volume curve and metadata options to Peppymeter (PR841/PR886/PR887 @Gjuju)
 - UPD: Add auto-configure Output device on USB audio hot-plug (PR838 @Gjuju)
-- UPD: Add REST API play and pause commands (PR842 @Gjuju)
-- UPD: Add REST API get_audioinfo to return contents of WebUI Audio info
-- UPD: Add a renderer volume watch for the REST API (PR875 @Gjuju)
-- UPD: Add a volume slider to the renderer overlays (PR876 @Gjuju)
+- UPD: Add REST API Single endpoint and updated documentation (PR834, PR22 @Gjuju)
+- UPD: Add REST API play/pause/stop/get_audioinfo (PR842/PR843 @Gjuju, @moodeaudio)
+- UPD: Add REST API renderer volume watch (PR875 @Gjuju)
+- UPD: Add a volume slider option for the renderer overlays (PR876 @Gjuju)
 - UPD: Add Pi Headphone jack enabled w/KMS driver (based on PR845 @Perjan-smul)
 - UPD: Add genre and performer tags to metadata file (currentsong.txt)
-- UPD: Improve REST API: Single endpoint, updated doc (PR834, PR22 @Gjuju)
+- UPD: Add X-Moode-Server and X-Moode-Server-Ver response headers (PR934 @Gjuju)
+- UPD: Add volume normalization option to Spotify Soloist (PR945 @Gjuju)
 - UPD: Improve Dashboard: Disable player tile if offline
 - UPD: Improve input patterns and URL-encode playlist names (PR905 @Gjuju)
 - UPD: Improve string quoting, escaping and parsing bugs (PR912-PR920, PR922-PR926 @Gjuju)
@@ -70,9 +70,7 @@ Updates
 - UPD: Bind engine-cmd to 127.0.0.1 instead of 0.0.0.0 all (PR879 @Gjuju)
 - UPD: Escape metadata in the renderer overlay (PR902 @Gjuju)
 - UPD: Reduce pm.process_idle_timeout from default 10s to 3s (PR907 @Gjuju)
-- UPD: Add X-Moode-Server and X-Moode-Server-Ver response headers (PR934 @Gjuju)
 - UPD: Render the animated equalizer now-playing icon as WebP low CPU (PR946 @Gjuju)
-- UPD: Add volume normalization option to Spotify Soloist (PR945 @Gjuju)
 - UPD: Draw renderer overlay from active flags, replace only changes (PR944 @Gjuju)
 - UPD: Don't send Qbz metadata to front-end while Qobuz not active (PR943 @Gjuju)
 - UPD: Hand the audio device over cleanly when the source changes (PR942 @Gjuju)
@@ -97,7 +95,7 @@ Bug fixes
 - FIX: Mediainfo file arg not being escaped (PR901 @Gjuju)
 - FIX: Saved search file permissions and name parsing (PR906 @Gjuju)
 - FIX: Default duration in uiNotify not multiplied by 1000 (PR911 @Gjuju)
-- FIX: Playbar hidden under browser toolbar on phones (PR904 @slutsteg)
+- FIX: Playbar hidden under in-browser toolbar on phones (PR904 @slutsteg)
 - FIX: Remove upgradeConfigFile(), left without caller by PR815 (PR931 @Gjuju)
 - FIX: Never probe a radio stream with mediainfo (PR930 @Gjuju)
 - FIX: Volume fixes and updates (PR928/PR929/PR933/PR935/PR936 @Gjuju)
