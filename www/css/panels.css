@@ -206,9 +206,10 @@ body.rmwide #renderer-oformat {
     font-weight:500!important;
 }
 body.rmwide #renderer-oformat.ss-npicon:before {
-	content: var(--npicon);
+	content: "";
 	display: inline-block;
 	width: 1.25em;
+	height: 1em;
 	margin-right: .25em;
 	color: transparent !important;
 	background: var(--npicon) no-repeat 100%;
