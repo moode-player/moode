@@ -19,10 +19,13 @@ Security
 - UPD:
 
 Updates
-- UPD:
+- UPD: Add program version info to (i) help in Renderer Config
 
 Bug fixes
-- FIX:
+- FIX: System info shows "Not installed" for pibuz
+- FIX: After restore, Soloist is ON but no API key
+- FIX: Recently Added typeerror when no tracks (PR952 @gbh_uk)
+
 
 ################################################################################
 #
