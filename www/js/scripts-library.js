@@ -875,7 +875,7 @@ var renderSongs = function(albumPos) {
     // - if more than 1 album for clicked artist
     // - if first song musicbrainz_albumid != '0'
 	if ((filteredAlbums.length > 1 && LIB.artistClicked == true && LIB.albumClicked == false) ||
-        filteredSongs[0].mb_albumid != '0') {
+        (filteredSongs.length && filteredSongs[0].mb_albumid != '0')) {
 		$('.lib-album-heading').css('display', 'block');
 	}
 
@@ -960,6 +960,7 @@ function captureLibSelection() {
 		genres: LIB.filters.genres.slice(),
 		artists: LIB.filters.artists.slice(),
 		albums: LIB.filters.albums.slice(),
+		tracksShown: $('#bottom-row').css('display') == 'flex', // Album view
 		file: (idx >= 0 && filteredSongs[idx]) ? filteredSongs[idx].file : null
 	};
 }
@@ -996,8 +997,19 @@ function restoreLibSelection(sel) {
 					customScroll('albums', albumPos, 200);
 				}
 				else {
-					$('#albumcovers .lib-entry').eq(coverPos).click();
-					customScroll('albumcovers', coverPos, 200);
+					// Not a simulated click: a cover click also runs the one-touch action, which may start playback
+					LIB.albumClicked = true;
+					UI.libPos[0] = albumPos;
+					UI.libPos[1] = coverPos;
+					$('#albumcovers .lib-entry').eq(coverPos).addClass('active');
+					$('#tracklist-toggle').show();
+					clickedLibItem({}, sel.albums[0], LIB.filters.albums, renderSongs);
+					if (sel.tracksShown) {
+						showHideTracks(true); // Also scrolls to the selected album
+					}
+					else {
+						customScroll('albumcovers', coverPos, 200);
+					}
 				}
 				// Select the track again
 				if (sel.file) {
@@ -1011,6 +1023,10 @@ function restoreLibSelection(sel) {
 	}
 	catch (err) {
 		console.error('restoreLibSelection:', err);
+	}
+	// Album view: close the track list if there is no selected album to show tracks for
+	if (currentView == 'album' && LIB.filters.albums.length == 0 && $('#bottom-row').css('display') == 'flex') {
+		showHideTracks(false);
 	}
 	storeLibPos(UI.libPos);
 	setLibMenuAndHeader();
