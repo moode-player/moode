@@ -371,7 +371,7 @@ RENDERER_SETTINGS() {
 	fi
 
 	if [ $(($feat_bitmask & $FEAT_QOBUZ)) -ne 0 ]; then
-		if [ -f /usr/local/bin/pibuz ]; then
+		if [ -f /usr/bin/pibuz ]; then
 			QBZVER="$(pibuz --version | awk -F" " '{print $2}')"
 		else
 			QBZVER="Pibuz is not installed"
@@ -405,6 +405,7 @@ RENDERER_SETTINGS() {
 		fi
 		echo -e "S P O T I F Y   S O L O I S T"
 		echo -e "\nVersion\t\t\t= $SOLVER\c"
+		echo -e "\nExpires\t\t\t= $SOLEXPIRE\c"
 		echo -e "\nFriendly name\t\t= $soloistname\c"
 		echo -e "\nResume MPD\t\t= $rsmaftersol\c"
 		echo -e "\nInitial volume\t\t= $sol_initial_volume\n"
