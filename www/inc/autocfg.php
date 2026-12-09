@@ -466,7 +466,7 @@ function autoConfigSettings() {
 		}],
 		['requires' => ['rsmafterqbz'], 'handler' => 'setSessVarSql'],
 		['requires' => ['soloistsvc'], 'handler' => function($values) {
-			$value = isSoloistInstalled() === true ? $values['soloistsvc'] : '0';
+			$value = (isSoloistInstalled() === true && getSoloistApiKey() !== false) ? $values['soloistsvc'] : '0';
 			phpSession('write', 'soloistsvc', $value);
 		}],
 		['requires' => ['rsmaftersol'], 'handler' => 'setSessVarSql'],
