@@ -266,6 +266,7 @@ phpSession('close');
 
 // Bluetooth
 $_feat_bluetooth = $_SESSION['feat_bitmask'] & FEAT_BLUETOOTH ? '' : 'hide';
+$_bluetooth_version = sysCmd('bluetoothd -v')[0];
 if ($_SESSION['btsvc'] == '1') {
 	$_bt_btn_disable = '';
 	$_bt_link_disable = '';
@@ -313,6 +314,7 @@ $_select['rsmafterbt_off']  .= "<input type=\"radio\" name=\"rsmafterbt\" id=\"t
 // AirPlay
 // NOTE: Starting with shairport-sync 5.6.2-3 (AirPlay 1/2) the source and deb are part of Debian
 $_feat_airplay = $_SESSION['feat_bitmask'] & FEAT_AIRPLAY ? '' : 'hide';
+$_airplay_version = sysCmd("shairport-sync -V | cut -f 1 -d '-'")[0];
 /*if (isAirPlayInstalled() === true) {
 	$_airplay_installed_version = sysCmd('dpkg-query --showformat=\'${Version}\n\' --show shairport-sync | grep moode')[0];
 	if (isAirPlayUpgradable() === true) {
@@ -419,6 +421,7 @@ if (file_exists(SOLOIST_CACHE_DIR . '/cache')) {
 
 // Qobuz Connect
 $_feat_qobuz = $_SESSION['feat_bitmask'] & FEAT_QOBUZ ? '' : 'hide';
+$_qobuz_version = sysCmd("pibuz --version | awk -F\" \" '{print $2}'")[0];
 if (isQobuzInstalled() === true) {
 	$_qobuz_installed_version = sysCmd('dpkg-query --showformat=\'${Version}\n\' --show pibuz | grep moode')[0];
 	if (isQobuzUpgradable() === true) {
@@ -450,6 +453,7 @@ $_select['rsmafterqbz_off']  .= "<input type=\"radio\" name=\"rsmafterqbz\" id=\
 
 // UPnP client for MPD
 $_feat_upmpdcli = $_SESSION['feat_bitmask'] & FEAT_UPMPDCLI ? '' : 'hide';
+$_upnp_version = sysCmd('upmpdcli -v | cut -d" " -f2')[0];
 $_SESSION['upnpsvc'] == '1' ? $_upnp_btn_disable = '' : $_upnp_btn_disable = 'disabled';
 $_SESSION['upnpsvc'] == '1' ? $_upnp_link_disable = '' : $_upnp_link_disable = 'onclick="return false;"';
 $_SESSION['dlnasvc'] == '1' ? $_dlna_btn_disable = '' : $_dlna_btn_disable = 'disabled';
@@ -461,6 +465,7 @@ $_select['upnpname'] = $_SESSION['upnpname'];
 
 // Squeezelite
 $_feat_squeezelite = $_SESSION['feat_bitmask'] & FEAT_SQUEEZELITE ? '' : 'hide';
+$_squeezelite_version = sysCmd("squeezelite -? | grep \"Squeezelite\" | awk '{print $2}' | cut -d \",\" -f1")[0];
 $_SESSION['slsvc'] == '1' ? $_sl_btn_disable = '' : $_sl_btn_disable = 'disabled';
 $_SESSION['slsvc'] == '1' ? $_sl_link_disable = '' : $_sl_link_disable = 'onclick="return false;"';
 $autoClick = " onchange=\"autoClick('#btn-set-slsvc');\"";
