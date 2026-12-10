@@ -1754,6 +1754,7 @@ $clkradio_start_time = substr($_SESSION['clkradio_start'], 0, 8); // Parse out t
 $clkradio_stop_time = substr($_SESSION['clkradio_stop'], 0, 8);
 $clkradio_start_days = explode(',', substr($_SESSION['clkradio_start'], 9)); // Parse out the days (M,T,W,T,F,S,S)
 $clkradio_stop_days = explode(',', substr($_SESSION['clkradio_stop'], 9));
+$clkradio_last_check = time();
 
 // Renderer active
 $aplactive = '0';
@@ -2064,14 +2065,16 @@ while (true) {
 	}
 
 	// Clock radio
+	$clkradio_now = time();
  	if ($_SESSION['clkradio_mode'] == 'Clock Radio') {
 		//debugLog('** chkClockRadio');
-		chkClockRadio();
+		chkClockRadio($clkradio_last_check, $clkradio_now);
 	}
  	if ($_SESSION['clkradio_mode'] == 'Sleep Timer') {
 		//debugLog('** chkSleepTimer');
-		chkSleepTimer();
+		chkSleepTimer($clkradio_last_check, $clkradio_now);
 	}
+	$clkradio_last_check = $clkradio_now;
 
 	// Metadata file (now playing)
 	// NOTE: This function calls enhanceMetadata() and will reopen the session if it detects
@@ -2574,14 +2577,26 @@ function chkLibraryRegen() {
 
 // CLOCK RADIO / SLEEP TIMER
 
+// Event time crossed since the last check (epoch based, so DST changes neither skip nor repeat it)
+function clkRadioEventDue($eventTime, $eventDays, $lastCheck, $now) {
+	if ($now <= $lastCheck || $now - $lastCheck > 300) {
+		return false; // Clock stepped backward or far forward
+	}
+	$hhmmap = str_replace(',', ':', substr($eventTime, 0, 5)) . ' ' . substr($eventTime, 6, 2);
+	foreach (array_unique(array(date('Y-m-d', $lastCheck), date('Y-m-d', $now))) as $day) {
+		$eventTs = strtotime($day . ' ' . $hhmmap);
+		if ($eventTs > $lastCheck && $eventTs <= $now && $eventDays[date('N', $eventTs) - 1] == '1') {
+			return true;
+		}
+	}
+	return false;
+}
+
 // Clock radio
-function chkClockRadio() {
-	$currentTime = date('h,i,A'); // HH,MM,AP
-	$currentDay = date('N') - 1; // 0-6 where 0 = Monday
+function chkClockRadio($lastCheck, $now) {
 	$retryStopCmd = 2;
 
-	if ($currentTime == $GLOBALS['clkradio_start_time'] && $GLOBALS['clkradio_start_days'][$currentDay] == '1') {
-		$GLOBALS['clkradio_start_time'] = ''; // Reset so this section is only done once
+	if (clkRadioEventDue($GLOBALS['clkradio_start_time'], $GLOBALS['clkradio_start_days'], $lastCheck, $now)) {
 		if (false === ($sock = openMpdSock('localhost', 6600))) {
 			workerLog('worker: CRITICAL ERROR: chkClockRadio(): Connection to MPD failed');
 		} else {
@@ -2605,9 +2620,8 @@ function chkClockRadio() {
 			$resp = readMpdResp($sock);
 			closeMpdSock($sock);
 		}
-	} else if ($currentTime == $GLOBALS['clkradio_stop_time'] && $GLOBALS['clkradio_stop_days'][$currentDay] == '1') {
+	} else if (clkRadioEventDue($GLOBALS['clkradio_stop_time'], $GLOBALS['clkradio_stop_days'], $lastCheck, $now)) {
 		//workerLog('chkClockRadio(): stoptime=(' . $GLOBALS['clkradio_stop_time'] . ')');
-		$GLOBALS['clkradio_stop_time'] = '';  // Reset so this section is only done once
 		if (false === ($sock = openMpdSock('localhost', 6600))) {
 			workerLog('worker: CRITICAL ERROR: chkClockRadio(): Connection to MPD failed');
 		} else {
@@ -2638,27 +2652,13 @@ function chkClockRadio() {
 			}
 		}
 	}
-
-	// Reload start/stop time globals
-	if ($currentTime != substr($_SESSION['clkradio_start'], 0, 8) && $GLOBALS['clkradio_start_time'] == '') {
-		$GLOBALS['clkradio_start_time'] = substr($_SESSION['clkradio_start'], 0, 8);
-		//workerLog('chkClockRadio(): starttime global reloaded');
-	}
-
-	if ($currentTime != substr($_SESSION['clkradio_stop'], 0, 8) && $GLOBALS['clkradio_stop_time'] == '') {
-		$GLOBALS['clkradio_stop_time'] = substr($_SESSION['clkradio_stop'], 0, 8);
-		//workerLog('chkClockRadio(): stoptime global reloaded');
-	}
 }
 // Sleep timer
-function chkSleepTimer() {
-	$currentTime = date('h,i,A'); // HH,MM,AP
-	$currentDay = date('N') - 1; // 0-6 where 0 = Monday
+function chkSleepTimer($lastCheck, $now) {
 	$retryStopCmd = 2;
 
-	if ($currentTime == $GLOBALS['clkradio_stop_time'] && $GLOBALS['clkradio_stop_days'][$currentDay] == '1') {
+	if (clkRadioEventDue($GLOBALS['clkradio_stop_time'], $GLOBALS['clkradio_stop_days'], $lastCheck, $now)) {
 		//workerLog('chkSleepTimer(): stoptime=(' . $GLOBALS['clkradio_stop_time'] . ')');
-		$GLOBALS['clkradio_stop_time'] = '';  // Reset so this section is only done once
 		if (false === ($sock = openMpdSock('localhost', 6600))) {
 			workerLog('worker: CRITICAL ERROR: chkSleepTimer(): Connection to MPD failed');
 		} else {
@@ -2691,12 +2691,6 @@ function chkSleepTimer() {
 				}
 			}
 		}
-	}
-
-	// Reload stop time global
-	if ($currentTime != substr($_SESSION['clkradio_stop'], 0, 8) && $GLOBALS['clkradio_stop_time'] == '') {
-		$GLOBALS['clkradio_stop_time'] = substr($_SESSION['clkradio_stop'], 0, 8);
-		//workerLog('chkSleepTimer(): stoptime global reloaded');
 	}
 }
 
