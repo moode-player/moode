@@ -599,6 +599,9 @@ class CamillaDsp {
         $defOptions = $this->DEFAULT_OPTIONS;
         if (key_exists(lcfirst($config), $defOptions)) {
         	$description = $defOptions[lcfirst($config)];
+        	if (lcfirst($config) == 'custom') {
+        		$description .= '. ' . $this->getWorkingConfigInfo();
+        	}
         } else {
             $ext = substr($config, -4) != '.yml' ? '.yml' : '';
         	$parsedConfig = yaml_parse_file($this->CAMILLA_CONFIG_DIR . '/configs/' . $config . $ext);
@@ -609,6 +612,19 @@ class CamillaDsp {
 			}
         }
         return $description;
+    }
+
+    // What the Custom setting plays: working_config.yml is left as it is
+    function getWorkingConfigInfo() {
+        $workingConfig = $this->CAMILLAGUI_WORKING_CONGIG;
+        if (is_link($workingConfig)) {
+            return file_exists($workingConfig) ?
+                'Currently uses: ' . basename(readlink($workingConfig), '.yml') :
+                'working_config.yml points to a missing file';
+        } else if (is_file($workingConfig)) {
+            return 'Currently uses: its own working_config.yml';
+        }
+        return 'working_config.yml is missing, select a configuration first';
     }
 
     function updCDSPConfig($newMode, $currentMode, $cdsp) {

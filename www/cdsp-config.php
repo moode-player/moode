@@ -121,24 +121,13 @@ else if (isset($_POST['camillaguistatus']) && isset($_POST['update_camillagui'])
 	$selectedConfig = $configFileBaseName;
 	$_SESSION['notify']['title'] = NOTIFY_TITLE_INFO;
 	$_SESSION['notify']['msg'] = 'Upload completed.';
-} else if ($selectedConfig && isset($_POST['check']) && $_POST['check'] == '1') {
-	// Check
-	$checkResult = $cdsp->checkConfigFile($selectedConfig);
-	$selectedConfigLabel = str_replace('.yml', '', $cdsp->getConfigLabel($selectedConfig));
-	if($checkResult['valid'] == true) {
-		$_SESSION['notify']['title'] = NOTIFY_TITLE_INFO;
-		$_SESSION['notify']['msg'] = 'Configuration is valid.';
-	} else {
-		$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
-		$_SESSION['notify']['msg'] = 'Configuration has errors.';
-	}
 // CONVOLUTION
 } else if ($selectedCoeff && isset($_POST['remove']) && $_POST['remove'] == '1') {
 	// Remove
 	$configFileName = $cdsp->getCoeffsLocation() . $selectedCoeff;
 	unlink($configFileName);
 	$_SESSION['notify']['title'] = NOTIFY_TITLE_INFO;
-	$_SESSION['notify']['msg'] = 'Configuration removed';
+	$_SESSION['notify']['msg'] = 'Convolution file removed.';
 	$selectedCoeff = null;
 } else if ($selectedCoeff && isset($_POST['export']) && $_POST['export'] == '1') {
 	// Download
@@ -156,7 +145,8 @@ else if (isset($_POST['camillaguistatus']) && isset($_POST['update_camillagui'])
 	$_SESSION['notify']['msg'] = 'Upload complete.';
 	$selectedCoeff = $_FILES["coeffs_file"]["name"];
 } else if ($selectedCoeff && isset($_POST['info']) && $_POST['info'] == '1') {
-	// Placeholder, no implementation required
+	// Info: shown under the file's row
+	$showCoeffInfo = $selectedCoeff;
 }
 
 phpSession('close');
@@ -188,15 +178,29 @@ foreach ($configs as $configFile => $configName) {
 	$_select['cdsp_mode'] .= sprintf("<option value='%s' %s>%s</option>\n", $configFile, $selected, ucfirst($configName));
 }
 $_config_description = $cdsp->getConfigDescription($_SESSION['camilladsp']);
-$configs = $cdsp->getAvailableConfigsRaw();
-$_selected_config = null;
-foreach ($configs as $configFile => $configName) {
-	$selected = (($selectedConfig == $configFile || ($selectedConfig == null) && $_selected_config == null)) ? 'selected' : '';
-	$_select['cdsp_config'] .= sprintf("<option value='%s' %s>%s</option>\n", $configFile, $selected, ucfirst($configName));
-	if ($selected == 'selected') {
-		$_selected_config = $configName;
-		$selectedConfig = $configFile;
+$_quickconv_hide = $cdsp->isQuickConvolutionActive() ? '' : 'hide';
+// Pipeline configuration files
+$_pipeline_rows = '';
+foreach ($cdsp->getAvailableConfigsRaw() as $configFile => $configName) {
+	$active = $_SESSION['camilladsp'] == $configFile;
+	$name = htmlspecialchars($configName, ENT_QUOTES);
+	$checkResult = $cdsp->checkConfigFile($configFile);
+	$valid = $checkResult['valid'] == CDSP_CHECK_VALID;
+	$description = htmlspecialchars($cdsp->getConfigDescription($configFile), ENT_QUOTES);
+	if (!$valid) {
+		$description .= '<br><span class="cdsp-file-error">' . htmlspecialchars(implode(' ', $checkResult['msg']), ENT_QUOTES) . '</span>';
 	}
+	$_pipeline_rows .= '<tr' . ($active ? ' class="cdsp-file-active"' : '') . '>' .
+		'<td>' . $name . ($active ? ' <span class="cdsp-file-tag">(active)</span>' : '') . '</td>' .
+		'<td class="cdsp-file-desc">' . $description . '</td>' .
+		'<td class="cdsp-file-narrow">' . ($valid ? "<span style='color: green'>&check;</span>" : "<span style='color: red'>&#10007;</span>") . '</td>' .
+		'<td class="cdsp-file-actions"><form method="post" action="#pipelines">' .
+			'<input type="hidden" name="csrf_token" value="' . $_csrf_token . '">' .
+			'<input type="hidden" name="cdsp_config" value="' . htmlspecialchars($configFile, ENT_QUOTES) . '">' .
+			'<button class="btn btn-small btn-primary" type="submit" name="export" value="1" title="Download" aria-label="Download"><i class="fa-solid fa-sharp fa-download"></i></button>' .
+			'<a data-toggle="modal" href="#copy-pipeline" class="btn btn-small btn-primary cdsp-modal-btn" data-file="' . $name . '" title="Copy" aria-label="Copy"><i class="fa-solid fa-sharp fa-copy"></i></a>' .
+			($active ? '' : '<a data-toggle="modal" href="#remove-pipeline" class="btn btn-small btn-primary cdsp-modal-btn" data-file="' . $name . '" title="Remove" aria-label="Remove"><i class="fa-solid fa-sharp fa-trash"></i></a>') .
+		'</form></td></tr>' . "\n";
 }
 // Audio device
 $_select['cdsp_use_default_device_on'] .= "<input type=\"radio\" name=\"cdsp_use_default_device\" id=\"toggle-cdsp-use-default-device-1\" value=\"1\" " . (($_SESSION['cdsp_fix_playback'] == 'Yes') ? "checked=\"checked\"" : "") . ">\n";
@@ -216,21 +220,25 @@ $_cdsp_log_level .= "<option value=\"verbose\" " . (($cdsp_log_level == 'verbose
 // CONVOLUTION
 
 $configs = $cdsp->getAvailableCoeffs();
-$_selected_coeff = null;
+$_coeff_rows = '';
 foreach ($configs as $configFile => $configName) {
-	$selected = ($selectedCoeff == $configFile || ($selectedCoeff == null && $_selected_coeff == null)) ? 'selected' : '';
-	$_select['cdsp_coeffs'] .= sprintf("<option value='%s' %s>%s</option>\n", $configFile, $selected, ucfirst($configFile));
-	if ($selected == 'selected') {
-		$_selected_coeff = $configFile;
+	$name = htmlspecialchars($configFile, ENT_QUOTES);
+	$size = sprintf('%.1f kB', filesize($cdsp->getCoeffsLocation() . $configFile) / 1024.0);
+	$coeffInfoHtml = '';
+	if (isset($showCoeffInfo) && $showCoeffInfo == $configFile) {
+		foreach ($cdsp->coeffInfo($configFile) as $param => $value) {
+			$coeffInfoHtml .= '<tr><td>' . ucfirst($param) . '</td><td>' . htmlspecialchars($value, ENT_QUOTES) . '</td></tr>';
+		}
+		$coeffInfoHtml = '<table class="cdsp-help-table cdsp-file-info">' . $coeffInfoHtml . '</table>';
 	}
-}
-$btn_conv_style = 'style="display: none;"';
-if ($_selected_coeff) {
-	$coeffInfo = $cdsp->coeffInfo($_selected_coeff);
-	$_coeff_info_html = '';
-	foreach ($coeffInfo as $param => $value) {
-		$_coeff_info_html .= '<tr><td>' . ucfirst($param) . '</td><td>' . $value . '</td></tr>';
-	}
+	$_coeff_rows .= '<tr><td>' . $name . $coeffInfoHtml . '</td><td class="cdsp-file-narrow">' . $size . '</td>' .
+		'<td class="cdsp-file-actions"><form method="post" action="#conv-file">' .
+			'<input type="hidden" name="csrf_token" value="' . $_csrf_token . '">' .
+			'<input type="hidden" name="cdsp_coeffs" value="' . $name . '">' .
+			'<button class="btn btn-small btn-primary btn-submit" type="submit" name="info" value="1" title="Info" aria-label="Info"><i class="fa-solid fa-sharp fa-info"></i></button>' .
+			'<button class="btn btn-small btn-primary" type="submit" name="export" value="1" title="Download" aria-label="Download"><i class="fa-solid fa-sharp fa-download"></i></button>' .
+			'<a data-toggle="modal" href="#remove-coeff" class="btn btn-small btn-primary cdsp-modal-btn" data-file="' . $name . '" title="Remove" aria-label="Remove"><i class="fa-solid fa-sharp fa-trash"></i></a>' .
+		'</form></td></tr>' . "\n";
 }
 if ($_SESSION['camilladsp_quickconv']) {
 	$quickConvConfig =$cdsp->stringToQuickConvolutionConfig($_SESSION['camilladsp_quickconv']);
@@ -265,34 +273,10 @@ $_open_camillagui_disabled = $camillaGuiStatus == CGUI_CHECK_ACTIVE ? '' : 'disa
 $_camillagui_notfound_show = $camillaGuiStatus == CGUI_CHECK_NOTFOUND ? '' : 'hide';
 $_camillagui_status_problems = $camillaGuiStatus == CGUI_CHECK_ACTIVE || $camillaGuiStatus == CGUI_CHECK_INACTIVE || $camillaGuiStatus == CGUI_CHECK_NOTFOUND? 'hide' : '';
 
-/* DELETE: (does not appear to be used anywhere)
-// Extract settings needed to show camilladsp configuration template:
-// Get current output hardware device
-$current_sound_device_number = $_SESSION['cardnum'];
-$alsa_to_camilla_sample_formats = $cdsp->alsaToCamillaSampleFormatLut();
-// Get best available output sample format
-$supported_soundformats = $cdsp->detectSupportedSoundFormats();
-$sound_device_supported_sample_formats = '';
-foreach ($supported_soundformats as $cdsp_format) {
-	$sound_device_supported_sample_formats .= $cdsp_format . ' ';
-}
-if (count($supported_soundformats) >= 1) {
-	$sound_device_sample_format = $supported_soundformats[0];
-	$sound_device_type = 'hw';
-}
-*/
-
 // FILE MANAGEMENT
 
-// Auto-check config and convolution files
-$_check_msg_config = '';
+// Check the quick convolution file
 $_check_msg_quick_convolution = '';
-if ($selectedConfig) {
-	if (!isset($checkResult)) {
-		$checkResult = $cdsp->checkConfigFile($selectedConfig);
-	}
-	$_check_msg_config = checkResultToHtml($checkResult);
-}
 if ($cdsp->isQuickConvolutionActive()) {
 	$_check_msg_quick_convolution =
 		'<span class="config-help-static">' .
