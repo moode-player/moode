@@ -20,12 +20,13 @@ Security
 
 Updates
 - UPD: Add program version info to (i) help in Renderer Config
+- UPD: Rework CamillaDSP file management into tables (PR957 @Gjuju)
 
 Bug fixes
 - FIX: System info shows "Not installed" for pibuz
 - FIX: After restore, Soloist is ON but no API key
 - FIX: Recently Added typeerror when no tracks (PR952 @gbh_uk)
-
+- FIX: Clock Radio events are skipped when DST occurs (PR956 @Gjuju)
 
 ################################################################################
 #
