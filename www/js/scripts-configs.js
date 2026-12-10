@@ -359,6 +359,13 @@ jQuery(document).ready(function($){ 'use strict';
         $.getJSON('command/camilla.php?cmd=cdsp_get_config_desc&selected_config=' + selectedConfig, function(data) {
             $('#cdsp-config-description').text(data);
         });
+        $('#cdsp-quickconv').toggleClass('hide', $('#cdsp-mode').val() != '__quick_convolution__.yml');
+    });
+    // CamillaDSP file tables: pass the row's file to the modal
+    $('.cdsp-modal-btn').click(function(e) {
+        var modal = $(this).attr('href');
+        $(modal + ' .cdsp-modal-file').val($(this).attr('data-file'));
+        $(modal + ' .cdsp-modal-file-txt').text($(this).attr('data-file'));
     });
 
     // Format NVMe drive screen

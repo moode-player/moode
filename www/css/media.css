@@ -28,6 +28,7 @@ body {
 // Mobile Portrait
 */
 @media (max-width:479px) and (orientation:portrait) {
+	.cdsp-file-desc {display:none;}
 	/* General */
 	body {padding-left:0px;padding-right:0px;height:initial;}
 	.container2 {padding:2em .5em;padding:calc(2em + env(safe-area-inset-top)) .5em calc(2em + env(safe-area-inset-bottom)) .5em;}
