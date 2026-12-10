@@ -1156,6 +1156,7 @@ function parseDir($path) {
 	return $result;
 }
 
+// Escape for use inside a quoted MPD argument (backslash as well as double quote)
 function escapeDblQuotes($path) {
-	return str_replace('"', '\"', $path);
+	return addcslashes($path, '"\\');
 }
