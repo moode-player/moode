@@ -128,7 +128,17 @@ disconnect () {
 	fi
 
 	if [[ $RSMAFTERSOL == "Yes" ]]; then
-		/usr/bin/mpc play > /dev/null
+		counter=0
+		while [ $counter -lt 3 ]; do
+			ALSA_OUTPUT=$(/usr/local/bin/moodeutl --hwparams | grep "closed")
+			if [[ $ALSA_OUTPUT == "closed" ]]; then
+				debug_log "Resume MPD"
+				/usr/bin/mpc play > /dev/null
+				break
+			fi
+			((counter++))
+			sleep 1
+		done
 	fi
 }
 
@@ -175,59 +185,59 @@ JQ_FILTER='
 
 # Reconnect while the daemon runs (the WebSocket may come up after this script)
 while pgrep -x soloist > /dev/null; do
-while read -r TIMESTAMP EVENT_JSON; do
-	IFS=$'\x1f' read -r TYPE IS_ACTIVE STATUS ITEM_TITLE ITEM_ARTIST ITEM_ALBUM ITEM_DURATION ITEM_COVER \
-		< <(echo "$EVENT_JSON" | jq -r "$JQ_FILTER" 2>/dev/null)
-	if [[ $TYPE == "" || $TYPE == "position_sync" || $TYPE == "queue_changed" ]]; then
-		continue
-	fi
-	debug_log "Event: $TYPE active=$IS_ACTIVE status=$STATUS"
-
-	get_cfg
-	if [[ $INPACTIVE == '1' ]]; then
-		continue
-	fi
-
-	# Connect/disconnect follow the active device, not the login: the stored
-	# session stays logged in when the app moves playback to another device
-	if [[ $IS_ACTIVE == "true" && $ACTIVE == 0 ]]; then
-		connect
-		# Playback transferred while playing: its last state came before activation
+	while read -r TIMESTAMP EVENT_JSON; do
 		IFS=$'\x1f' read -r TYPE IS_ACTIVE STATUS ITEM_TITLE ITEM_ARTIST ITEM_ALBUM ITEM_DURATION ITEM_COVER \
-			< <($SOLOIST_CTL now --json 2>/dev/null | jq -r "$JQ_FILTER" 2>/dev/null)
-		debug_log "- Current state: $TYPE status=$STATUS"
-	elif [[ $IS_ACTIVE == "false" && $ACTIVE == 1 ]]; then
-		disconnect
-		continue
-	fi
-	# An inactive device still reports the state of the remote session
-	if [[ $ACTIVE == 0 ]]; then
-		continue
-	fi
-
-	# Track
-	if [[ $ITEM_TITLE != "" ]]; then
-		TITLE=$ITEM_TITLE
-		ARTIST=$ITEM_ARTIST
-		ALBUM=$ITEM_ALBUM
-		DURATION_MS=$ITEM_DURATION
-		COVER=$ITEM_COVER
-	fi
-	# Playstate
-	if [[ $STATUS == "playing" ]]; then
-		PLAYSTATE="Resume"
-		if [[ $PENDING_0DB == 1 ]]; then
-			PENDING_0DB=0
-			set_0db
+			< <(echo "$EVENT_JSON" | jq -r "$JQ_FILTER" 2>/dev/null)
+		if [[ $TYPE == "" || $TYPE == "position_sync" || $TYPE == "queue_changed" ]]; then
+			continue
 		fi
-	elif [[ $STATUS == "paused" || $STATUS == "idle" ]]; then
-		PLAYSTATE="Pause"
-	fi
+		debug_log "Event: $TYPE active=$IS_ACTIVE status=$STATUS"
 
-	# playback_state follows each playback_changed with the full state
-	if [[ $TYPE == "track_changed" || $TYPE == "playback_state" ]]; then
-		send_meta
-	fi
-done < <($SOLOIST_CTL trace 2>/dev/null)
+		get_cfg
+		if [[ $INPACTIVE == '1' ]]; then
+			continue
+		fi
+
+		# Connect/disconnect follow the active device, not the login: the stored
+		# session stays logged in when the app moves playback to another device
+		if [[ $IS_ACTIVE == "true" && $ACTIVE == 0 ]]; then
+			connect
+			# Playback transferred while playing: its last state came before activation
+			IFS=$'\x1f' read -r TYPE IS_ACTIVE STATUS ITEM_TITLE ITEM_ARTIST ITEM_ALBUM ITEM_DURATION ITEM_COVER \
+				< <($SOLOIST_CTL now --json 2>/dev/null | jq -r "$JQ_FILTER" 2>/dev/null)
+			debug_log "- Current state: $TYPE status=$STATUS"
+		elif [[ $IS_ACTIVE == "false" && $ACTIVE == 1 ]]; then
+			disconnect
+			continue
+		fi
+		# An inactive device still reports the state of the remote session
+		if [[ $ACTIVE == 0 ]]; then
+			continue
+		fi
+
+		# Track
+		if [[ $ITEM_TITLE != "" ]]; then
+			TITLE=$ITEM_TITLE
+			ARTIST=$ITEM_ARTIST
+			ALBUM=$ITEM_ALBUM
+			DURATION_MS=$ITEM_DURATION
+			COVER=$ITEM_COVER
+		fi
+		# Playstate
+		if [[ $STATUS == "playing" ]]; then
+			PLAYSTATE="Resume"
+			if [[ $PENDING_0DB == 1 ]]; then
+				PENDING_0DB=0
+				set_0db
+			fi
+		elif [[ $STATUS == "paused" || $STATUS == "idle" ]]; then
+			PLAYSTATE="Pause"
+		fi
+
+		# playback_state follows each playback_changed with the full state
+		if [[ $TYPE == "track_changed" || $TYPE == "playback_state" ]]; then
+			send_meta
+		fi
+	done < <($SOLOIST_CTL trace 2>/dev/null)
 sleep 1
 done

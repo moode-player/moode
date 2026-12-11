@@ -65,5 +65,15 @@ if [[ $MULTIROOM_TX == "On" ]]; then
 fi
 
 if [[ $RSMAFTERAPL == "Yes" ]]; then
-	/usr/bin/mpc play > /dev/null
+	counter=0
+	while [ $counter -lt 3 ]; do
+		ALSA_OUTPUT=$(/usr/local/bin/moodeutl --hwparams | grep "closed")
+		if [[ $ALSA_OUTPUT == "closed" ]]; then
+			debug_log "Resume MPD"
+			/usr/bin/mpc play > /dev/null
+			break
+		fi
+		((counter++))
+		sleep 1
+	done
 fi

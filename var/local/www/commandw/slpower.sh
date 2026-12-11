@@ -70,8 +70,17 @@ else
 		fi
 
 		if [[ $RSMAFTERSL == "Yes" ]]; then
-			debug_log "Resume MPD"
-			/usr/bin/mpc play > /dev/null
+			counter=0
+			while [ $counter -lt 3 ]; do
+				ALSA_OUTPUT=$(/usr/local/bin/moodeutl --hwparams | grep "closed")
+				if [[ $ALSA_OUTPUT == "closed" ]]; then
+					debug_log "Resume MPD"
+					/usr/bin/mpc play > /dev/null
+					break
+				fi
+				((counter++))
+				sleep 1
+			done
 		fi
 	elif [[ $1 == "1" ]]; then
 		debug_log "Event: Power on"
