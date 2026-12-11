@@ -116,6 +116,15 @@ class CamillaDsp {
         $this->configFile = $configName;
     }
 
+    // Link the config, set its devices when Default device is on, then reload it or change the volume type
+    function activateConfig($newMode, $currentMode) {
+        $this->selectConfig($newMode);
+        if ($_SESSION['cdsp_fix_playback'] == 'Yes') {
+            $this->setPlaybackDevice($_SESSION['cardnum'], $_SESSION['alsa_output_mode']);
+        }
+        $this->updCDSPConfig($newMode, $currentMode, $this);
+    }
+
     function reloadConfig() {
         if ($this->configFile != 'off') {
             sysCmd('killall -s SIGHUP camilladsp');
