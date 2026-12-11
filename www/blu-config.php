@@ -29,6 +29,9 @@ chkVariables($_POST);
 // Commands
 if (isset($_POST['run_btcmd']) && $_POST['run_btcmd'] == '1') {
 	$cmd = $_POST['btcmd'];
+	if (!in_array($cmd, array('-s', '-p', '-c', '-l', '-D', '-R', '-H'), true)) {
+		$cmd = '-H';
+	}
 	sleep(1);
 
 	if ($cmd == '-R') {
@@ -193,7 +196,10 @@ if (in_array($cmd, $cmd_array)) {
 	for ($i = 0; $i < count($result); $i++) {
 		$token = explode(' ', $result[$i], 3);
 		if (strpos($token[1], ':') !== false) {
-			$_device[$type] .= "<option value=\"" . $token[1] . "\">" . $token[2] . "</option>\n";
+			$_device[$type] .= "<option value=\"" .
+				htmlEsc($token[1]) . "\">" .
+				htmlEsc($token[2]) .
+				"</option>\n";
 		}
 	}
 	// Hide/unhide controls
