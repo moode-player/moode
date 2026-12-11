@@ -172,7 +172,38 @@ foreach ($configs as $configFile => $configName) {
 }
 $_config_description = $cdsp->getConfigDescription($_SESSION['camilladsp']);
 $_quickconv_hide = $cdsp->isQuickConvolutionActive() ? '' : 'hide';
-// Pipeline configuration files
+
+// Audio device
+$_select['cdsp_use_default_device_on'] .= "<input type=\"radio\" name=\"cdsp_use_default_device\" id=\"toggle-cdsp-use-default-device-1\" value=\"1\" " . (($_SESSION['cdsp_fix_playback'] == 'Yes') ? "checked=\"checked\"" : "") . ">\n";
+$_select['cdsp_use_default_device_off']  .= "<input type=\"radio\" name=\"cdsp_use_default_device\" id=\"toggle-cdsp-use-default-device-2\" value=\"0\" " . (($_SESSION['cdsp_fix_playback'] == 'No') ? "checked=\"checked\"" : "") . ">\n";
+if ($_SESSION['cdsp_fix_playback'] == 'No') {
+	$_alsa_output_mode = '(Defined in Pipeline editor)';
+} else if ($_SESSION['pi_modelnum'] >= 3 && isHDMIDevice($_SESSION['adevname'])) {
+	$_alsa_output_mode = $_SESSION['alsa_output_mode'];
+} else {
+	$_alsa_output_mode = $_SESSION['alsa_output_mode'] . ':' . $_SESSION['cardnum'] . ',0';
+}
+// Log level
+$cdsp_log_level = $cdsp->getLogLevel();
+$_cdsp_log_level .= "<option value=\"default\" " . (($cdsp_log_level == 'default') ? "selected" : "") . " >Default</option>\n";
+$_cdsp_log_level .= "<option value=\"verbose\" " . (($cdsp_log_level == 'verbose') ? "selected" : "") . " >Verbose</option>\n";
+
+// PIPELINE EDITOR
+
+$camillaGuiStatus = $cdsp->getCamillaGuiStatus();
+$camillaGuiClickHandler = " onchange=\"autoClick('#btn-update-camilla-gui');\"";
+$camillaGuiExpertClickHandler = " onchange=\"autoClick('#btn-update-camilla-gui-expert');\"";
+$_select['camillagui_on'] .= "<input type=\"radio\" name=\"camillaguistatus\" id=\"toggle-camillagui-1\" value=\"1\" " . (($camillaGuiStatus == CGUI_CHECK_ACTIVE) ? "checked=\"checked\"" : $camillaGuiClickHandler) . " >\n";
+$_select['camillagui_off'] .= "<input type=\"radio\" name=\"camillaguistatus\" id=\"toggle-camillagui-2\" value=\"0\" " . (($camillaGuiStatus != CGUI_CHECK_ACTIVE) ? "checked=\"checked\"" : $camillaGuiClickHandler) . " >\n";
+$_select['camillaguiexpert_on'] .= "<input type=\"radio\" name=\"camillaguiexpertstatus\" id=\"toggle-camillaguiexpert-1\" value=\"1\" " . (($cdsp->getGuiExpertMode() == true) ? "checked=\"checked\"" : $camillaGuiExpertClickHandler) . " >\n";
+$_select['camillaguiexpert_off'] .= "<input type=\"radio\" name=\"camillaguiexpertstatus\" id=\"toggle-camillaguiexpert-2\" value=\"0\" " . (($cdsp->getGuiExpertMode() != true) ? "checked=\"checked\"" : $camillaGuiExpertClickHandler) . " >\n";
+$_open_camillagui_disabled = $camillaGuiStatus == CGUI_CHECK_ACTIVE ? '' : 'disabled';
+$_camillagui_notfound_show = $camillaGuiStatus == CGUI_CHECK_NOTFOUND ? '' : 'hide';
+$_camillagui_status_problems = $camillaGuiStatus == CGUI_CHECK_ACTIVE || $camillaGuiStatus == CGUI_CHECK_INACTIVE || $camillaGuiStatus == CGUI_CHECK_NOTFOUND? 'hide' : '';
+
+// FILE MANAGEMENT
+
+// Configuration files
 $_pipeline_rows = '';
 foreach ($cdsp->getAvailableConfigsRaw() as $configFile => $configName) {
 	$active = $_SESSION['camilladsp'] == $configFile;
@@ -195,23 +226,7 @@ foreach ($cdsp->getAvailableConfigsRaw() as $configFile => $configName) {
 			($active ? '' : '<a data-toggle="modal" href="#remove-pipeline" class="btn btn-small btn-primary cdsp-modal-btn" data-file="' . $name . '" title="Remove" aria-label="Remove"><i class="fa-solid fa-sharp fa-trash"></i></a>') .
 		'</form></td></tr>' . "\n";
 }
-// Audio device
-$_select['cdsp_use_default_device_on'] .= "<input type=\"radio\" name=\"cdsp_use_default_device\" id=\"toggle-cdsp-use-default-device-1\" value=\"1\" " . (($_SESSION['cdsp_fix_playback'] == 'Yes') ? "checked=\"checked\"" : "") . ">\n";
-$_select['cdsp_use_default_device_off']  .= "<input type=\"radio\" name=\"cdsp_use_default_device\" id=\"toggle-cdsp-use-default-device-2\" value=\"0\" " . (($_SESSION['cdsp_fix_playback'] == 'No') ? "checked=\"checked\"" : "") . ">\n";
-if ($_SESSION['cdsp_fix_playback'] == 'No') {
-	$_alsa_output_mode = '(Defined in Pipeline editor)';
-} else if ($_SESSION['pi_modelnum'] >= 3 && isHDMIDevice($_SESSION['adevname'])) {
-	$_alsa_output_mode = $_SESSION['alsa_output_mode'];
-} else {
-	$_alsa_output_mode = $_SESSION['alsa_output_mode'] . ':' . $_SESSION['cardnum'] . ',0';
-}
-// Logging level
-$cdsp_log_level = $cdsp->getLogLevel();
-$_cdsp_log_level .= "<option value=\"default\" " . (($cdsp_log_level == 'default') ? "selected" : "") . " >Default</option>\n";
-$_cdsp_log_level .= "<option value=\"verbose\" " . (($cdsp_log_level == 'verbose') ? "selected" : "") . " >Verbose</option>\n";
-
-// CONVOLUTION
-
+// Convolution files
 $configs = $cdsp->getAvailableCoeffs();
 $_coeff_rows = '';
 foreach ($configs as $configFile => $configName) {
@@ -252,22 +267,6 @@ foreach ($cdsp->impulseResponseType() as $irType) {
 	$selected = ($quickConvIRType == $irType) ? 'selected' : '';
 	$_select['cdsp_qc_ir_type'] .= sprintf("<option value='%s' %s>%s</option>\n", $irType, $selected, $irType);
 }
-
-// PIPELINE EDITOR
-
-$camillaGuiStatus = $cdsp->getCamillaGuiStatus();
-$camillaGuiClickHandler = " onchange=\"autoClick('#btn-update-camilla-gui');\"";
-$camillaGuiExpertClickHandler = " onchange=\"autoClick('#btn-update-camilla-gui-expert');\"";
-$_select['camillagui_on'] .= "<input type=\"radio\" name=\"camillaguistatus\" id=\"toggle-camillagui-1\" value=\"1\" " . (($camillaGuiStatus == CGUI_CHECK_ACTIVE) ? "checked=\"checked\"" : $camillaGuiClickHandler) . " >\n";
-$_select['camillagui_off'] .= "<input type=\"radio\" name=\"camillaguistatus\" id=\"toggle-camillagui-2\" value=\"0\" " . (($camillaGuiStatus != CGUI_CHECK_ACTIVE) ? "checked=\"checked\"" : $camillaGuiClickHandler) . " >\n";
-$_select['camillaguiexpert_on'] .= "<input type=\"radio\" name=\"camillaguiexpertstatus\" id=\"toggle-camillaguiexpert-1\" value=\"1\" " . (($cdsp->getGuiExpertMode() == true) ? "checked=\"checked\"" : $camillaGuiExpertClickHandler) . " >\n";
-$_select['camillaguiexpert_off'] .= "<input type=\"radio\" name=\"camillaguiexpertstatus\" id=\"toggle-camillaguiexpert-2\" value=\"0\" " . (($cdsp->getGuiExpertMode() != true) ? "checked=\"checked\"" : $camillaGuiExpertClickHandler) . " >\n";
-$_open_camillagui_disabled = $camillaGuiStatus == CGUI_CHECK_ACTIVE ? '' : 'disabled';
-$_camillagui_notfound_show = $camillaGuiStatus == CGUI_CHECK_NOTFOUND ? '' : 'hide';
-$_camillagui_status_problems = $camillaGuiStatus == CGUI_CHECK_ACTIVE || $camillaGuiStatus == CGUI_CHECK_INACTIVE || $camillaGuiStatus == CGUI_CHECK_NOTFOUND? 'hide' : '';
-
-// FILE MANAGEMENT
-
 // Check the quick convolution file
 $_check_msg_quick_convolution = '';
 if ($cdsp->isQuickConvolutionActive()) {
