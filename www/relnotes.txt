@@ -16,7 +16,7 @@
 ################################################################################
 
 Security
-- UPD:
+- UPD: Validate btcmd parameter and HTML escape command output
 
 Updates
 - UPD: Add program version info to (i) help in Renderer Config
