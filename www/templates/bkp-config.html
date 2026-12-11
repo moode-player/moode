@@ -22,20 +22,6 @@
 		</p>
 
 		<div class="control-group">
-			<label class="control-label">Add script</label>
-			<div class="controls">
-				<label for="backup-scriptfile" id="choose-backup-scriptfile" class="btn btn-primary btn-medium config-btn">Select</label>
-				<input type="file" id="backup-scriptfile" accept=".sh,.py" name="backup_scriptfile" style="display:none" onchange="$('#btn-import-scriptfile').click();">
-				<button id="btn-import-scriptfile" class="btn btn-medium btn-primary btn-submit" type="submit" name="import_scriptfile" value="1"  style="display:none"></button>
-				<a aria-label="Help" class="config-info-toggle" data-cmd="info-backup-scriptfile" href="#notarget"><i class="fa-regular fa-sharp fa-info-circle"></i></a>
-				<span class="config-help-static">
-					$_imported_scriptfile
-				</span>
-				<span id="info-backup-scriptfile" class="config-help-info">
-					Add a script file that performs custom actions during the restore process.
-				</span>
-			</div>
-
 			<label class="control-label">Config and Prefs</label>
 			<div class="controls">
 				$_togglebtn_backup_system
@@ -100,18 +86,6 @@
 				</span>
 			</div>
 
-			<!--
-			label class="control-label" for="wlan0pwd">WiFi password</label>
-			<div class="controls">
-				<input class="config-input-large" type="password" pattern=".{8,64}" id="backup-wlan0pwd" name="backup_wlan0pwd" value="$_wlan0pwd" >
-				<a aria-label="Help" class="config-info-toggle" data-cmd="info-backup-wlan0pwd" href="#notarget"><i class="fa-regular fa-sharp fa-info-circle"></i></a>
-				<a class="show-hide-password" href="#notarget" data-id="backup_wlan0pwd"><i class="fa-regular fa-sharp fa-eye"></i></a>
-				<span id="info-backup-wlan0pwd" class="config-help-info">
-					Length 8-63 chars. The password will be converted to a pre-shared key (PSK) after saving.
-				</span>
-			</div>
-			-->
-
 			<div class="controls">
 				<button id="backup-create" class="btn btn-medium btn-primary config-btn" type="submit" name="backup_create" form="backup" value="1">Create Backup</button>
 				<span class="config-help-static">
@@ -130,7 +104,7 @@
 
 		<p class="sub-legend">
 			Specify which parts of the system will be restored.
-			The on/off option buttons are automatically set based on the contents of the selected backup zip file. If a script file was added to the backup it will be run during moOde startup as part of restoring Config and Prefs.
+			The on/off option buttons are automatically set based on the contents of the selected backup zip file.
 		</p>
 
 		<div class="control-group">

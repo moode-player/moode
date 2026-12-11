@@ -957,23 +957,6 @@ function autoConfig($cfgFile) {
 			}
 		}
 
-		$scriptKey = 'script';
-		if (array_key_exists($scriptKey, $autoCfgIni)) {
-			autoCfgLog('autocfg: ' . $scriptKey . ':' . $script);
-			$script = $autoCfgIni[$scriptKey];
-
-			if (file_exists($script)) {
-				sysCmd('chmod +x "' . $script . '"');
-				$output = sysCmd($script);
-				foreach ($output as $line) {
-					autoCfgLog($line);
-				}
-			} else {
-				autoCfgLog('autocfg: Error script not found!');
-			}
-			unset($autoCfgIni[$scriptKey]);
-		}
-
 		// Check for unused but supplied autocfg settings
 		if (empty($availableConfigs)) {
 			foreach ($availableConfigs as $configName) {

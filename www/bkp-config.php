@@ -11,7 +11,6 @@ require_once __DIR__ . '/inc/session.php';
 const TMP_BACKUP_ZIP = '/tmp/backup.zip';
 const TMP_MOODECFG_INI = '/tmp/moodecfg.ini';
 const TMP_RESTORE_ZIP = '/tmp/restore.zip';
-const TMP_SCRIPT_FILE = '/tmp/script';
 const BACKUP_FILE_PREFIX = 'backup';
 const CAMILLADSP_BASE_DIR = '/usr/share/camilladsp/';
 
@@ -62,10 +61,6 @@ if (isset($_POST['backup_create']) && $_POST['backup_create'] == '1') {
 	} else {
 		$userID = getUserID();
 		$backupOptions = '--what ' . $backupOptions . ' ';
-		if (file_exists(TMP_SCRIPT_FILE)) {
-			$backupOptions .= '--script ' . TMP_SCRIPT_FILE . ' ';
-			sysCmd('chown ' . $userID . ':' . $userID . ' ' . TMP_SCRIPT_FILE);
-		}
 		// Generate backup zip
 		sysCmd('/var/www/util/backup_manager.py ' . $backupOptions . '--backup ' . TMP_BACKUP_ZIP);
 		sysCmd('chown ' . $userID . ':' . $userID . ' ' . TMP_BACKUP_ZIP);
@@ -161,13 +156,7 @@ if (isset($_POST['backup_create']) && $_POST['backup_create'] == '1') {
 	$_restore_disable = '';
 	// NOTE: File stat is 0600/-rw-------, www-data:www-data
 	//workerLog('Imported backup: ' . print_r($_FILES['restore_backupfile'], true));
-} else if (isset($_POST['import_scriptfile'])) {
-	$_imported_scriptfile = 'Uploaded: <b>' . $_FILES['backup_scriptfile']['name'] . '</b>';
-	rename($_FILES['backup_scriptfile']['tmp_name'], TMP_SCRIPT_FILE);
-	// NOTE: File stat is 0600/-rw-------, www-data:www-data
-	//workerLog('Imported script: ' . print_r($_FILES['backup_scriptfile'], true));
 } else if (isset($_POST['reset_options'])) {
-	sysCmd('rm /tmp/backup.zip /tmp/moodecfg.ini /tmp/restore.zip /tmp/py.log /tmp/script');
 	$_imported_backupfile = 'No file uploadad';
 	phpSession('open');
 	$_SESSION['notify']['title'] = NOTIFY_TITLE_INFO;
@@ -175,7 +164,6 @@ if (isset($_POST['backup_create']) && $_POST['backup_create'] == '1') {
 	phpSession('close');
 } else {
 	$_imported_backupfile = 'No file uploaded';
-	$_imported_scriptfile = 'No file uploaded';
 }
 
  // Helper method to generate html code for toggle button
