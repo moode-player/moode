@@ -573,8 +573,6 @@ function storeBackLink($section, $tpl) {
 		'bkp-config.html'	=> '/sys-config.php',
 		'cdsp-config.html' 	=> '/snd-config.php',
 		'cdsp-configeditor.html' => '/cdsp-config.php',
-		'eqg-config.html'	=> '/snd-config.php',
-		'eqp-config.html'	=> '/snd-config.php',
 		'eq-config.html'	=> '/snd-config.php',
 		'gpio-config.html'	=> '/per-config.php',
 		'mqtt-config.html'	=> '/sys-config.php',

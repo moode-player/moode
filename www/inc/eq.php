@@ -34,8 +34,7 @@ class Eq {
 			return false;
 		}
 		return !CamillaDsp::isSupported() || allowDspInAlsaChain() == false || $_SESSION['camilladsp'] != 'off' ||
-			$_SESSION['invert_polarity'] != '0' || $_SESSION['crossfeed'] != 'Off' ||
-			$_SESSION['eqfa12p'] != 'Off' || $_SESSION['alsaequal'] != 'Off';
+			$_SESSION['invert_polarity'] != '0' || $_SESSION['crossfeed'] != 'Off';
 	}
 
 	// Turn the Equalizer on with a curve, or off with 0 (session open)
@@ -99,6 +98,42 @@ class Eq {
 
 	function removeCurve($id) {
 		sqlQuery('DELETE FROM cfg_eq WHERE id=' . intval($id), $this->dbh);
+	}
+
+	// Backup (autocfg): a curve as text without quotes, "gain;type,freq,q,gain;..."
+	function export() {
+		$format = "eq_%s[%d] = \"%s\"\n";
+		$str = '';
+		$i = 0;
+		foreach ($this->getCurves() as $id => $name) {
+			$curve = $this->getCurve($id);
+			$text = $curve['gain'];
+			foreach ($curve['bands'] as $band) {
+				$text .= ';' . implode(',', array($band['type'], $band['freq'], $band['q'], $band['gain']));
+			}
+			$str .= sprintf($format, 'curve_name', $i, $name);
+			$str .= sprintf($format, 'curve_settings', $i, $text);
+			$str .= sprintf($format, 'curve_active', $i, $id == $this->getActiveId() ? '1' : '0');
+			$i++;
+		}
+		return $str;
+	}
+
+	// Restore (autocfg): replaces all the curves
+	function import($values) {
+		sqlQuery('DELETE FROM cfg_eq', $this->dbh);
+		foreach ($values['eq_curve_name'] as $i => $name) {
+			$parts = explode(';', $values['eq_curve_settings'][$i]);
+			$settings = array('gain' => array_shift($parts), 'bands' => array());
+			foreach ($parts as $part) {
+				$band = explode(',', $part);
+				$settings['bands'][] = array('type' => $band[0], 'freq' => $band[1] ?? 1000, 'q' => $band[2] ?? 1, 'gain' => $band[3] ?? 0);
+			}
+			$id = $this->newCurve($name, $settings);
+			if (($values['eq_curve_active'][$i] ?? '0') == '1') {
+				$this->setActive($id);
+			}
+		}
 	}
 
 	// Keep only known band types and numeric values

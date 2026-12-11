@@ -150,8 +150,6 @@ $_select['version'] = str_replace('CamillaDSP', '', $cdsp->version());
 
 if ($_SESSION['invert_polarity'] != '0' ||
  	$_SESSION['crossfeed'] != 'Off' ||
- 	$_SESSION['eqfa12p'] != 'Off' ||
- 	$_SESSION['alsaequal'] != 'Off' ||
 	$_SESSION['multiroom_tx'] == 'On' ||
 	$_SESSION['multiroom_rx'] == 'On' ||
 	Eq::isActive())

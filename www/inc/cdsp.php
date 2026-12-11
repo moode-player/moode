@@ -35,6 +35,7 @@ class CamillaDsp {
     	'__quick_convolution__.yml' => 'Use the selection in "Quick convolution filter" below to provide basic convolution with gain.'
     );
     private $cardNum = null;
+    private $device = null;
     private $configFile = null;
     private $quickConvolutionConfig = ',,,';
 

@@ -121,38 +121,6 @@ jQuery(document).ready(function($){ 'use strict';
         $('.' + $(this).attr('id').slice(0, -2)).css('opacity', '.5');
     });
 
-	// EQ configs
-	$('#eqp-curve-name').change(function() {
-		//console.log('http://' + location.host + 'eqp-config.php?curve=' + $(this).val());
-		location.assign('http://' + location.host + location.pathname +'?curve=' + $(this).val());
-	});
-	$('#eqg-curve-name').change(function() {
-		//console.log('http://' + location.host + 'eqg-config.php?curve=' + $(this).val());
-		location.assign('http://' + location.host + '/eqg-config.php?curve=' + $(this).val());
-	});
-    $('#master-gain-up, #master-gain-dn').on('mousedown mouseup click', function(e) {
-        //e.stopPropagation();
-        e.preventDefault();
-
-    	if (e.type == 'mousedown') {
-    		var selector = $(this).attr('id');
-    	    eqGainUpdInterval = setInterval(function() {
-    			updEqpMasterGainSlider(selector);
-    	    },50); // ms
-    	}
-    	else if (e.type == 'mouseup') {
-    		clearInterval(eqGainUpdInterval);
-    	}
-    	else if (e.type == 'click') {
-    		updEqpMasterGainSlider($(this).attr('id'));
-    	}
-    });
-    $('#new-curvename').on('shown.bs.modal', function() {
-        setTimeout(function() {
-            $('#new-curvename-input').focus();
-        }, DEFAULT_TIMEOUT);
-	});
-
 	// Network config
     // Ethernet
 	if ($('#eth0method').length && $('#eth0method').val() == 'static') {

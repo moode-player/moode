@@ -11,7 +11,6 @@ require_once __DIR__ . '/../inc/alsa.php';
 require_once __DIR__ . '/../inc/audio.php';
 require_once __DIR__ . '/../inc/autocfg.php';
 require_once __DIR__ . '/../inc/cdsp.php';
-require_once __DIR__ . '/../inc/eqp.php';
 require_once __DIR__ . '/../inc/mpd.php';
 require_once __DIR__ . '/../inc/mqtt.php';
 require_once __DIR__ . '/../inc/multiroom.php';
@@ -676,10 +675,6 @@ if (!isset($_SESSION['invert_polarity'])) {
 // Crossfeed
 if (!isset($_SESSION['crossfeed'])) {
 	$_SESSION['crossfeed'] = 'Off';
-}
-// Parametric EQ
-if (!isset($_SESSION['eqfa12p'])) {
-	$_SESSION['eqfa12p'] = 'Off';
 }
 
 // Cards
@@ -3302,28 +3297,15 @@ function runQueuedJob() {
 			$cmd = $_SESSION['w_queueargs'] == '1' ? 'enable' : 'disable';
 			sysCmd('mpc ' . $cmd . ' "' . ALSA_DEFAULT . '"');
 			break;
-		// Equalizers/DSP
-		case 'alsaequal':
+		// DSP
 		case 'camilladsp':
 		case 'crossfeed':
-		case 'eqfa12p':
 		case 'invpolarity':
 			// Save play state
 			$playing = sysCmd('mpc status | grep "\[playing\]"');
 			sysCmd('mpc stop');
 			// Switch to selected DSP
 			switch ($_SESSION['w_queue']) {
-				case 'alsaequal':
-					$queueArgs = explode(',', $_SESSION['w_queueargs']); // Split out old,new curve names
-					if ($_SESSION['alsaequal'] != 'Off') {
-						$result = sqlQuery("SELECT curve_values FROM cfg_eqalsa WHERE curve_name='" . $queueArgs[1] . "'", $GLOBALS['dbh']);
-						$curve = explode(',', $result[0]['curve_values']);
-						foreach ($curve as $key => $value) {
-							sysCmd('amixer -D alsaequal cset numid=' . ($key + 1) . ' ' . $value);
-						}
-					}
-					updAudioOutAndBtOutConfs($_SESSION['cardnum'], $_SESSION['alsa_output_mode']);
-					break;
 				case 'camilladsp':
 					$queueArgs = explode(',', $_SESSION['w_queueargs']);
 					updAudioOutAndBtOutConfs($_SESSION['cardnum'], $_SESSION['alsa_output_mode']);
@@ -3363,17 +3345,6 @@ function runQueuedJob() {
 					if ($_SESSION['w_queueargs'] != 'Off') {
 						sysCmd('sed -i "/controls/c\controls [ ' . $_SESSION['w_queueargs'] . ' ]" ' . ALSA_PLUGIN_PATH . '/crossfeed.conf');
 					}
-					break;
-				case 'eqfa12p':
-					$queueArgs = explode(',', $_SESSION['w_queueargs']); // Split out old,new curve names
-					if ($_SESSION['eqfa12p'] != 'Off') {
-						$curr = intval($queueArgs[1]);
-						$eqfa12p = Eqp12(sqlConnect());
-						$config = $eqfa12p->getpreset($curr);
-						$eqfa12p->applyConfig($config);
-						unset($eqfa12p);
-					}
-					updAudioOutAndBtOutConfs($_SESSION['cardnum'], $_SESSION['alsa_output_mode']);
 					break;
 				case 'invpolarity':
 					updAudioOutAndBtOutConfs($_SESSION['cardnum'], $_SESSION['alsa_output_mode']);

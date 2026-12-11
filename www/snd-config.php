@@ -137,10 +137,9 @@ if (isset($_POST['update_alsavolume_max'])) {
 // Output mode
 if (isset($_POST['update_alsa_output_mode'])) {
 	if (isset($_POST['alsa_output_mode']) && $_POST['alsa_output_mode'] != $_SESSION['alsa_output_mode']) {
-		if ($_POST['alsa_output_mode'] == 'plughw' && $_SESSION['peppy_display'] == '1' &&
-			($_SESSION['crossfeed'] != 'Off' || $_SESSION['alsaequal'] != 'Off' || $_SESSION['eqfa12p'] != 'Off')) {
+		if ($_POST['alsa_output_mode'] == 'plughw' && $_SESSION['peppy_display'] == '1' && $_SESSION['crossfeed'] != 'Off') {
 			$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
-			$_SESSION['notify']['msg'] = 'To run Peppy when Crossfeed, Graphic or Parametric EQ is on, set ALSA output mode to Direct or IEC958.';
+			$_SESSION['notify']['msg'] = 'To run Peppy when Crossfeed is on, set ALSA output mode to Direct or IEC958.';
 		} else {
 			phpSession('write', 'alsa_output_mode', $_POST['alsa_output_mode']);
 			submitJob('alsa_output_mode', $_POST['alsa_output_mode']);
@@ -501,12 +500,10 @@ $_select['volume_db_display_off'] .= "<input type=\"radio\" name=\"volume_db_dis
 if ($_SESSION['multiroom_tx'] == 'Off' &&
 	$_SESSION['multiroom_rx'] != 'On') { // Off or Disabled
 	// Only one DSP can be on
-	$_invpolarity_ctl_disabled = ($_SESSION['crossfeed'] != 'Off'     || $_SESSION['eqfa12p'] != 'Off' || $_SESSION['alsaequal'] != 'Off' || $_SESSION['camilladsp'] != 'off') ? 'disabled' : '';
-	$_crossfeed_ctl_disabled =   ($_SESSION['invert_polarity'] != '0' || $_SESSION['eqfa12p'] != 'Off' || $_SESSION['alsaequal'] != 'Off' || $_SESSION['camilladsp'] != 'off') ? 'disabled' : '';
-	$_eqfa12p_ctl_disabled =     (allowDspInAlsaChain() == false || $_SESSION['alsaequal'] != 'Off' || $_SESSION['invert_polarity'] != '0' || $_SESSION['crossfeed'] != 'Off' || $_SESSION['camilladsp'] != 'off') ? 'disabled' : '';
-	$_alsaequal_ctl_disabled =   (allowDspInAlsaChain() == false || $_SESSION['eqfa12p'] != 'Off'   || $_SESSION['invert_polarity'] != '0' || $_SESSION['crossfeed'] != 'Off' || $_SESSION['camilladsp'] != 'off') ? 'disabled' : '';
+	$_invpolarity_ctl_disabled = ($_SESSION['crossfeed'] != 'Off'     || $_SESSION['camilladsp'] != 'off') ? 'disabled' : '';
+	$_crossfeed_ctl_disabled =   ($_SESSION['invert_polarity'] != '0' || $_SESSION['camilladsp'] != 'off') ? 'disabled' : '';
 	if (CamillaDsp::isSupported()) {
-		$_cdsp_mode_ctl_disabled = ($_SESSION['invert_polarity'] != '0' || $_SESSION['crossfeed'] != 'Off' || $_SESSION['eqfa12p'] != 'Off' || $_SESSION['alsaequal'] != 'Off') ? 'disabled' : '';
+		$_cdsp_mode_ctl_disabled = ($_SESSION['invert_polarity'] != '0' || $_SESSION['crossfeed'] != 'Off') ? 'disabled' : '';
 	} else {
 		$_cdsp_mode_ctl_disabled = 'disabled';
 	}
@@ -518,8 +515,6 @@ if ($_SESSION['multiroom_tx'] == 'Off' &&
 	// Don't allow any DSP to be set for:
 	$_invpolarity_ctl_disabled = 'disabled';
 	$_crossfeed_ctl_disabled = 'disabled';
-	$_eqfa12p_ctl_disabled = 'disabled';
-	$_alsaequal_ctl_disabled = 'disabled';
 	$_cdsp_mode_ctl_disabled = 'disabled';
 	$_eq_ctl_disabled = 'disabled';
 }

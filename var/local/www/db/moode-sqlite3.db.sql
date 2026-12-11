@@ -108,22 +108,6 @@ INSERT INTO cfg_audiodev (id, name, alt_name, dacchip, chipoptions, iface, list,
 INSERT INTO cfg_audiodev (id, name, alt_name, dacchip, chipoptions, iface, list, driver, drvoptions) VALUES (301, 'DAC8STEREO', 'okto research dac8 Stereo', 'ESS Sabre ES9028PRO', '', 'USB', 'yes', '', '');
 INSERT INTO cfg_audiodev (id, name, alt_name, dacchip, chipoptions, iface, list, driver, drvoptions) VALUES (400, 'III', 'Topping D50 III', 'ESS Sabre ES9039Q2M', '', 'USB', 'yes', '', '');
 
--- Table: cfg_eqalsa
-CREATE TABLE cfg_eqalsa (id INTEGER PRIMARY KEY, curve_name CHAR (32), curve_values CHAR (32));
-INSERT INTO cfg_eqalsa (id, curve_name, curve_values) VALUES (1, 'Flat', '60,60,60,60,60,60,60,60,60,60');
-INSERT INTO cfg_eqalsa (id, curve_name, curve_values) VALUES (2, 'Lo Boost', '60,72,60,60,60,60,60,60,60,60');
-INSERT INTO cfg_eqalsa (id, curve_name, curve_values) VALUES (3, 'Lo Boost Plus', '68,78,68,60,60,60,60,60,60,60');
-INSERT INTO cfg_eqalsa (id, curve_name, curve_values) VALUES (4, 'Hi Boost', '60,60,60,60,60,60,60,60,72,60');
-INSERT INTO cfg_eqalsa (id, curve_name, curve_values) VALUES (5, 'Hi Boost Plus', '60,60,60,60,60,60,60,68,78,68');
-INSERT INTO cfg_eqalsa (id, curve_name, curve_values) VALUES (6, 'Hi-Lo Boost', '60,72,60,60,60,60,60,60,72,60');
-INSERT INTO cfg_eqalsa (id, curve_name, curve_values) VALUES (7, 'Hi-Lo Boost Plus', '68,78,68,60,60,60,60,68,78,68');
-INSERT INTO cfg_eqalsa (id, curve_name, curve_values) VALUES (8, 'Midrange Suppress', '60,60,60,60,39,39,60,60,60,60');
-INSERT INTO cfg_eqalsa (id, curve_name, curve_values) VALUES (9, 'Shallow V', '60,68,60,54,44,44,54,60,68,60');
-INSERT INTO cfg_eqalsa (id, curve_name, curve_values) VALUES (10, 'Classic V', '60,72,60,60,39,39,60,60,72,60');
-INSERT INTO cfg_eqalsa (id, curve_name, curve_values) VALUES (11, 'Classic V Plus', '68,78,68,60,39,39,60,68,78,68');
-INSERT INTO cfg_eqalsa (id, curve_name, curve_values) VALUES (12, 'Vinyl Touch', '60,66,62,61,60,60,60,54,48,68');
-INSERT INTO cfg_eqalsa (id, curve_name, curve_values) VALUES (13, 'Vinyl Touch Plus', '60,68,64,60,60,60,60,46,41,68');
-
 -- Table: cfg_eq
 CREATE TABLE cfg_eq (id INTEGER PRIMARY KEY, curve_name CHAR (32), settings TEXT, active BOOLEAN);
 INSERT INTO cfg_eq (id, curve_name, settings, active) VALUES (1, 'Flat', '{"gain":-4.8,"bands":[{"type":"Peaking","freq":31,"q":1.41,"gain":0.0},{"type":"Peaking","freq":63,"q":1.41,"gain":0.0},{"type":"Peaking","freq":125,"q":1.41,"gain":0.0},{"type":"Peaking","freq":250,"q":1.41,"gain":0.0},{"type":"Peaking","freq":500,"q":1.41,"gain":0.0},{"type":"Peaking","freq":1000,"q":1.41,"gain":0.0},{"type":"Peaking","freq":2000,"q":1.41,"gain":0.0},{"type":"Peaking","freq":4000,"q":1.41,"gain":0.0},{"type":"Peaking","freq":8000,"q":1.41,"gain":0.0},{"type":"Peaking","freq":16000,"q":1.41,"gain":0.0}]}', 0);
@@ -139,10 +123,6 @@ INSERT INTO cfg_eq (id, curve_name, settings, active) VALUES (10, 'Classic V', '
 INSERT INTO cfg_eq (id, curve_name, settings, active) VALUES (11, 'Classic V Plus', '{"gain":-4.8,"bands":[{"type":"Peaking","freq":31,"q":1.41,"gain":5.76},{"type":"Peaking","freq":63,"q":1.41,"gain":12.96},{"type":"Peaking","freq":125,"q":1.41,"gain":5.76},{"type":"Peaking","freq":250,"q":1.41,"gain":0.0},{"type":"Peaking","freq":500,"q":1.41,"gain":-15.12},{"type":"Peaking","freq":1000,"q":1.41,"gain":-15.12},{"type":"Peaking","freq":2000,"q":1.41,"gain":0.0},{"type":"Peaking","freq":4000,"q":1.41,"gain":5.76},{"type":"Peaking","freq":8000,"q":1.41,"gain":12.96},{"type":"Peaking","freq":16000,"q":1.41,"gain":5.76}]}', 0);
 INSERT INTO cfg_eq (id, curve_name, settings, active) VALUES (12, 'Vinyl Touch', '{"gain":-4.8,"bands":[{"type":"Peaking","freq":31,"q":1.41,"gain":0.0},{"type":"Peaking","freq":63,"q":1.41,"gain":4.32},{"type":"Peaking","freq":125,"q":1.41,"gain":1.44},{"type":"Peaking","freq":250,"q":1.41,"gain":0.72},{"type":"Peaking","freq":500,"q":1.41,"gain":0.0},{"type":"Peaking","freq":1000,"q":1.41,"gain":0.0},{"type":"Peaking","freq":2000,"q":1.41,"gain":0.0},{"type":"Peaking","freq":4000,"q":1.41,"gain":-4.32},{"type":"Peaking","freq":8000,"q":1.41,"gain":-8.64},{"type":"Peaking","freq":16000,"q":1.41,"gain":5.76}]}', 0);
 INSERT INTO cfg_eq (id, curve_name, settings, active) VALUES (13, 'Vinyl Touch Plus', '{"gain":-4.8,"bands":[{"type":"Peaking","freq":31,"q":1.41,"gain":0.0},{"type":"Peaking","freq":63,"q":1.41,"gain":5.76},{"type":"Peaking","freq":125,"q":1.41,"gain":2.88},{"type":"Peaking","freq":250,"q":1.41,"gain":0.0},{"type":"Peaking","freq":500,"q":1.41,"gain":0.0},{"type":"Peaking","freq":1000,"q":1.41,"gain":0.0},{"type":"Peaking","freq":2000,"q":1.41,"gain":0.0},{"type":"Peaking","freq":4000,"q":1.41,"gain":-10.08},{"type":"Peaking","freq":8000,"q":1.41,"gain":-13.68},{"type":"Peaking","freq":16000,"q":1.41,"gain":5.76}]}', 0);
-
--- Table: cfg_eqp12
-CREATE TABLE cfg_eqp12 (id INTEGER PRIMARY KEY, curve_name CHAR (32), settings TEXT, active BOOLEAN, bands INTEGER);
-INSERT INTO cfg_eqp12 (id, curve_name, settings, active, bands) VALUES (1, 'Default curve', '0 20 1 0  0 20 1 0  0 20 1 0  0 20 1 0  0 20 1 0  0 20 1 0  0 20 1 0  0 20 1 0  0 20 1 0  0 20 1 0  0 20 1 0  0 20 1 0  0', 0, NULL);
 
 -- Table: cfg_gpio
 CREATE TABLE cfg_gpio (id INTEGER PRIMARY KEY, pin CHAR (2), enabled CHAR (1), pull CHAR (32), command CHAR (64), param CHAR (32), value CHAR (32));
@@ -965,7 +945,7 @@ INSERT INTO cfg_system (id, param, value) VALUES (69, 'peppy_scn_blank_active', 
 INSERT INTO cfg_system (id, param, value) VALUES (70, 'rsmafterbt', '0');
 INSERT INTO cfg_system (id, param, value) VALUES (71, 'rotenc_params', '100 2 3 23 24');
 INSERT INTO cfg_system (id, param, value) VALUES (72, 'moodefiles_ignore', '0');
-INSERT INTO cfg_system (id, param, value) VALUES (73, 'alsaequal', 'Off');
+INSERT INTO cfg_system (id, param, value) VALUES (73, 'RESERVED_73', '');
 INSERT INTO cfg_system (id, param, value) VALUES (74, 'peppy_display_type', 'meter');
 INSERT INTO cfg_system (id, param, value) VALUES (75, 'p3wifi', '1');
 INSERT INTO cfg_system (id, param, value) VALUES (76, 'p3bt', '1');
