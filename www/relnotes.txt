@@ -16,7 +16,8 @@
 ################################################################################
 
 Security
-- UPD: Validate btcmd parameter and HTML escape command output
+- UPD: Validate btcmd parameter and HTML escape the command output
+- UPD: Remove backup/restore user supplied script option (inherently dangerous)
 
 Updates
 - UPD: Add program version info to (i) help in Renderer Config
