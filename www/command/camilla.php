@@ -29,6 +29,20 @@ switch ($_GET['cmd']) {
 			workerLog('camilla.php: Error: $_POST[cdspconfig] missing or empty');
 		}
 		break;
+	case 'eq_preview':
+		// Hear the curve being edited without saving it
+		if (isset($_POST['curve_id']) && isset($_POST['settings'])) {
+			phpSession('open_ro');
+			$eq = new Eq(sqlConnect());
+			if (Eq::isActive() && intval($_POST['curve_id']) == $eq->getActiveId()) {
+				$curve = $eq->sanitize(json_decode($_POST['settings'], true));
+				$curve['name'] = $eq->getCurves()[$eq->getActiveId()];
+				$cdsp = new CamillaDsp($_SESSION['camilladsp'], $_SESSION['cardnum'], $_SESSION['camilladsp_quickconv']);
+				$cdsp->previewEqualizer($curve);
+				unset($cdsp);
+			}
+		}
+		break;
 	case 'cdsp_get_config_desc':
 		phpSession('open_ro');
 		$cdsp = new CamillaDsp($_SESSION['camilladsp'], $_SESSION['cardnum'], $_SESSION['camilladsp_quickconv']);
