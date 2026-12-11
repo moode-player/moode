@@ -445,6 +445,7 @@ if ($optionArg == '-json') {
 		'selective_resample' => $_selective_resample,
 		'polarity_inv' => $_polarity_inv,
 		'crossfade' => $_crossfade,
+		'crossfeed' => $_crossfeed,
 		'peq' => $_peq,
 		'geq' => $_geq,
 		'camilladsp' => $_camilladsp,
