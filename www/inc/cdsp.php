@@ -140,11 +140,14 @@ class CamillaDsp {
         if ($quickConvConfig) {
             $parts = explode(',', $quickConvConfig);
             if (count($parts) == 4) {
+                // IR format names stored before CamillaDSP 3
+                $legacyIRTypes = array('S16LE' => 'S16_LE', 'S24LE' => 'S24_4_RJ_LE', 'S24LE3' => 'S24_3_LE',
+                    'S32LE' => 'S32_LE', 'FLOAT32LE' => 'F32_LE', 'FLOAT64LE' => 'F64_LE');
                 $config = array(
                     'gain' => $parts[0],
                     'irl' => $parts[1],
                     'irr' => $parts[2],
-                    'irtype' => $parts[3]);
+                    'irtype' => $legacyIRTypes[$parts[3]] ?? $parts[3]);
             }
         }
         return $config;
