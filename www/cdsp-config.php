@@ -28,20 +28,12 @@ $selectedCoeff = isset($_POST['cdsp_coeffs']) ? $_POST['cdsp_coeffs'] : null;
 // CONFIGURATION
 
 if (isset($_POST['save']) && $_POST['save'] == '1') {
-	// Signal processing
-	if (isset($_POST['cdsp_mode'])) {
-		$currentMode = $_SESSION['camilladsp'];
-		$newMode = $_POST['cdsp_mode'];
-		phpSession('write', 'camilladsp', $_POST['cdsp_mode']);
-		$cdsp->selectConfig($_POST['cdsp_mode']);
-	}
+	$currentMode = $_SESSION['camilladsp'];
+	$newMode = isset($_POST['cdsp_mode']) ? $_POST['cdsp_mode'] : $currentMode;
 	// Audio device
 	if (isset($_POST['cdsp_use_default_device'])) {
 		$useDefaultDevice = $_POST['cdsp_use_default_device'];
 		phpSession('write', 'cdsp_fix_playback', $useDefaultDevice == "1" ? "Yes" : "No");
-	}
-	if ($_SESSION['cdsp_fix_playback'] == 'Yes') {
-		$cdsp->setPlaybackDevice($_SESSION['cardnum'], $_SESSION['alsa_output_mode']);
 	}
 	// Log level
 	if ($_POST['log_level'] != $cdsp->getLogLevel()) {
@@ -58,8 +50,9 @@ if (isset($_POST['save']) && $_POST['save'] == '1') {
 		phpSession('write', 'camilladsp_quickconv', $cfg);
 	}
 
-	// Update the configuration
-	$cdsp->updCDSPConfig($newMode, $currentMode, $cdsp);
+	// Signal processing
+	phpSession('write', 'camilladsp', $newMode);
+	$cdsp->activateConfig($newMode, $currentMode);
 }
 
 // PIPELINE EDITOR

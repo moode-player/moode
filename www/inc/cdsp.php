@@ -116,6 +116,15 @@ class CamillaDsp {
         $this->configFile = $configName;
     }
 
+    // Link the config, set its devices when Default device is on, then reload it or change the volume type
+    function activateConfig($newMode, $currentMode) {
+        $this->selectConfig($newMode);
+        if ($_SESSION['cdsp_fix_playback'] == 'Yes') {
+            $this->setPlaybackDevice($_SESSION['cardnum'], $_SESSION['alsa_output_mode']);
+        }
+        $this->updCDSPConfig($newMode, $currentMode, $this);
+    }
+
     function reloadConfig() {
         if ($this->configFile != 'off') {
             sysCmd('killall -s SIGHUP camilladsp');
@@ -131,11 +140,14 @@ class CamillaDsp {
         if ($quickConvConfig) {
             $parts = explode(',', $quickConvConfig);
             if (count($parts) == 4) {
+                // IR format names stored before CamillaDSP 3
+                $legacyIRTypes = array('S16LE' => 'S16_LE', 'S24LE' => 'S24_4_RJ_LE', 'S24LE3' => 'S24_3_LE',
+                    'S32LE' => 'S32_LE', 'FLOAT32LE' => 'F32_LE', 'FLOAT64LE' => 'F64_LE');
                 $config = array(
                     'gain' => $parts[0],
                     'irl' => $parts[1],
                     'irr' => $parts[2],
-                    'irtype' => $parts[3]);
+                    'irtype' => $legacyIRTypes[$parts[3]] ?? $parts[3]);
             }
         }
         return $config;

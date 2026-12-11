@@ -22,13 +22,7 @@ switch ($_GET['cmd']) {
 			phpSession('write', 'camilladsp', $newMode);
 			phpSession('close');
 
-			$cdsp->selectConfig($newMode);
-
-			if ($_SESSION['cdsp_fix_playback'] == 'Yes') {
-				$cdsp->setPlaybackDevice($_SESSION['cardnum'], $_SESSION['alsa_output_mode']);
-			}
-
-			$cdsp->updCDSPConfig($newMode, $currentMode, $cdsp);
+			$cdsp->activateConfig($newMode, $currentMode);
 			unset($cdsp);
 		} else {
 			sendFECmd('cdsp_config_update_failed');

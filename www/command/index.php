@@ -215,8 +215,7 @@ switch ($cmd[0]) {
 			if ($validConfigName) {
 				$newConfig = strtolower($newConfig) == 'off' ? 'off' : $newConfig . '.yml';
 				phpSession('write', 'camilladsp', $newConfig);
-				$cdsp->selectConfig($newConfig);
-				$cdsp->updCDSPConfig($newConfig, $currentConfig, $cdsp);
+				$cdsp->activateConfig($newConfig, $currentConfig);
 				phpSession('close');
 				echo json_encode(array('config' => $_SESSION['camilladsp']));
 			} else {

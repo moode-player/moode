@@ -315,14 +315,8 @@ if (isset($_POST['update_mpd_httpd_local_audio']) && $_POST['mpd_httpd_local_aud
 if (isset($_POST['update_cdsp_mode']) && $_POST['cdsp_mode'] != $_SESSION['camilladsp']) {
 	$currentMode = $_SESSION['camilladsp'];
 	$newMode = $_POST['cdsp_mode'];
-	phpSession('write', 'camilladsp', $_POST['cdsp_mode']);
-	$cdsp->selectConfig($_POST['cdsp_mode']);
-
-	if ($_SESSION['cdsp_fix_playback'] == 'Yes' ) {
-		$cdsp->setPlaybackDevice($_SESSION['cardnum'], $_SESSION['alsa_output_mode']);
-	}
-
-	$cdsp->updCDSPConfig($newMode, $currentMode, $cdsp);
+	phpSession('write', 'camilladsp', $newMode);
+	$cdsp->activateConfig($newMode, $currentMode);
 }
 // Parametric eq
 // NOTE: Requires ALSA hw mode if Peppy is on
