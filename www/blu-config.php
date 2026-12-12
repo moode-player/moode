@@ -164,9 +164,9 @@ if ($cmd == '-H') {
 	for ($i = 2; $i < count($result); $i++) {
 		if ($result[$i] != '**') {
 			if (stripos($result[$i], 'Trust expires') !== false) {
-				$_cmd_output .= $result[$i] . '<br>**<br>';
+				$_cmd_output .= htmlEsc($result[$i]) . '<br>**<br>';
 			} else {
-				$_cmd_output .= '** ' . substr($result[$i], 21) . '<br>';
+				$_cmd_output .= '** ' . htmlEsc(substr($result[$i], 21)) . '<br>';
 			}
 		}
 	}
