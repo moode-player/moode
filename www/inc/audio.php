@@ -210,14 +210,10 @@ function setAudioOut($output) {
 function updAudioOutAndBtOutConfs($cardNum, $outputMode) {
 	// $outputMode: plughw | hw | iec98
 	// With DSP
-	if ($_SESSION['alsaequal'] != 'Off') {
-		$alsaDevice = 'alsaequal';
-	} else if ($_SESSION['camilladsp'] != 'off') {
+	if ($_SESSION['camilladsp'] != 'off') {
 		$alsaDevice = 'camilladsp';
 	} else if ($_SESSION['crossfeed'] != 'Off') {
 		$alsaDevice = 'crossfeed';
-	} else if ($_SESSION['eqfa12p'] != 'Off') {
-		$alsaDevice = 'eqfa12p';
 	} else if ($_SESSION['invert_polarity'] != '0') {
 		$alsaDevice = 'invpolarity';
 	// No DSP
@@ -248,7 +244,7 @@ function updDspAndBtInConfs($cardNum, $outputMode) {
 		$alsaDevice2 = 'peppy';
 	} else {
 		if ($_SESSION['audioout'] == 'Local') {
-			// Alsaequal, crossfeed and eqfa12p: plughw is required when not HDMI device
+			// Crossfeed: plughw is required when not HDMI device
 			$alsaDevice1 = $outputMode == 'iec958' ? getAlsaIEC958Device() : 'plughw' . ':' . $cardNum . ',0';
 			// Invpolarity: can use any ALSA output mode
 			$alsaDevice2 = $outputMode == 'iec958' ? getAlsaIEC958Device() : $outputMode . ':' . $cardNum . ',0';
@@ -260,9 +256,7 @@ function updDspAndBtInConfs($cardNum, $outputMode) {
 	}
 
 	// Update configs
-	sysCmd("sed -i 's/.*#device.*/slave.pcm \"" . $alsaDevice1 . "\" #device/' " . ALSA_PLUGIN_PATH . '/alsaequal.conf');
 	sysCmd("sed -i 's/.*#device.*/slave.pcm \"" . $alsaDevice1 . "\" #device/' " . ALSA_PLUGIN_PATH . '/crossfeed.conf');
-	sysCmd("sed -i 's/.*#device.*/slave.pcm \"" . $alsaDevice1 . "\" #device/' " . ALSA_PLUGIN_PATH . '/eqfa12p.conf');
 	sysCmd("sed -i 's/.*#device.*/pcm \"" . $alsaDevice2 . "\" #device/' " . ALSA_PLUGIN_PATH . '/invpolarity.conf');
 
 	// CamillaDSP: can use any ALSA output mode, getAlsaIEC958Device() is called in function setPlaybackDevice()
@@ -278,15 +272,11 @@ function updDspAndBtInConfs($cardNum, $outputMode) {
 		} else {
 			$alsaDevice = 'peppy';
 		}
-	// LADSPA heads (alsaequal/crossfeed/eqfa12p) can't be opened via plug:_audioout; open directly
-	} else if ($_SESSION['alsaequal'] != 'Off') {
-		$alsaDevice = 'alsaequal';
+	// The crossfeed LADSPA head can't be opened via plug:_audioout; open directly
 	} else if ($_SESSION['camilladsp'] != 'off') {
 		$alsaDevice = 'plug:_audioout';
 	} else if ($_SESSION['crossfeed'] != 'Off') {
 		$alsaDevice = 'crossfeed';
-	} else if ($_SESSION['eqfa12p'] != 'Off') {
-		$alsaDevice = 'eqfa12p';
 	} else {
 		// A2DP sink: convert the fixed-format decoded PCM at the top of the chain
 		$alsaDevice = 'plug:_audioout';

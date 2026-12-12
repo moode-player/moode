@@ -167,8 +167,6 @@ AUDIO_PARAMETERS() {
 	echo -e "\nPolarity inversion\t= $invert_polarity\c"
 	echo -e "\nCrossfeed\t\t= $crossfeed\c"
 	echo -e "\nCrossfade\t\t= $mpdcrossfade\c"
-	echo -e "\nParametric EQ\t\t= $eqfa12p\c"
-	echo -e "\nGraphic EQ\t\t= $alsaequal\c"
 	echo -e "\nCamillaDSP\t\t= $camilladsp\c"
 	echo -e "\nCamillaDSP volsync\t= $camilladsp_volume_sync\c"
 	echo -e "\nMPD httpd\t\t= $mpd_httpd\c"
@@ -862,8 +860,6 @@ peppy_scn_blank_active=${arr[68]}
 [[ "${arr[69]}" = "1" ]] && rsmafterbt="Yes" || rsmafterbt="No"
 rotenc_params=${arr[70]}
 [[ "${arr[71]}" = "1" ]] && moodefiles_ignore="Yes" || moodefiles_ignore="No"
-alsaequal=${arr[72]}
-eqfa12p=${arr[73]}
 model=$(echo $HDWRREV | cut -c 4)
 # TODO: Add code for Pi-5
 if [[ $model == "3" || $model == "4" || $model == "5" || $model == "Z" ]]; then

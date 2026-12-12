@@ -8,7 +8,7 @@ require_once __DIR__ . '/inc/common.php';
 require_once __DIR__ . '/inc/alsa.php';
 require_once __DIR__ . '/inc/audio.php';
 require_once __DIR__ . '/inc/cdsp.php';
-require_once __DIR__ . '/inc/eqp.php';
+require_once __DIR__ . '/inc/eq.php';
 require_once __DIR__ . '/inc/mpd.php';
 require_once __DIR__ . '/inc/peripheral.php';
 require_once __DIR__ . '/inc/session.php';
@@ -137,10 +137,9 @@ if (isset($_POST['update_alsavolume_max'])) {
 // Output mode
 if (isset($_POST['update_alsa_output_mode'])) {
 	if (isset($_POST['alsa_output_mode']) && $_POST['alsa_output_mode'] != $_SESSION['alsa_output_mode']) {
-		if ($_POST['alsa_output_mode'] == 'plughw' && $_SESSION['peppy_display'] == '1' &&
-			($_SESSION['crossfeed'] != 'Off' || $_SESSION['alsaequal'] != 'Off' || $_SESSION['eqfa12p'] != 'Off')) {
+		if ($_POST['alsa_output_mode'] == 'plughw' && $_SESSION['peppy_display'] == '1' && $_SESSION['crossfeed'] != 'Off') {
 			$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
-			$_SESSION['notify']['msg'] = 'To run Peppy when Crossfeed, Graphic or Parametric EQ is on, set ALSA output mode to Direct or IEC958.';
+			$_SESSION['notify']['msg'] = 'To run Peppy when Crossfeed is on, set ALSA output mode to Direct or IEC958.';
 		} else {
 			phpSession('write', 'alsa_output_mode', $_POST['alsa_output_mode']);
 			submitJob('alsa_output_mode', $_POST['alsa_output_mode']);
@@ -318,34 +317,10 @@ if (isset($_POST['update_cdsp_mode']) && $_POST['cdsp_mode'] != $_SESSION['camil
 	phpSession('write', 'camilladsp', $newMode);
 	$cdsp->activateConfig($newMode, $currentMode);
 }
-// Parametric eq
-// NOTE: Requires ALSA hw mode if Peppy is on
-$eqfa12p = Eqp12($dbh);
-if (isset($_POST['update_eqfa12p']) && ((intval($_POST['eqfa12p']) ? "On" : "Off") != $_SESSION['eqfa12p'] || intval($_POST['eqfa12p']) != $eqfa12p->getActivePresetIndex())) {
-	if (intval($_POST['eqfa12p']) != 0 && $_SESSION['peppy_display'] == '1' && $_SESSION['alsa_output_mode'] == 'plughw') {
-		$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
-		$_SESSION['notify']['msg'] = 'When Peppy is on, ALSA output mode cannot be "Default".';
-	} else {
-		// Pass old,new curve name to worker job
-		$currentActive = $eqfa12p->getActivePresetIndex();
-		$newActive = intval($_POST['eqfa12p']);
-		$eqfa12p->setActivePresetIndex($newActive);
-		$_SESSION['eqfa12p'] = $newActive == 0 ? "Off" : "On";
-		submitJob('eqfa12p', $currentActive . ',' . $newActive);
-	}
-}
-unset($eqfa12p);
-// Graphic eq
-// NOTE: Requires ALSA hw mode if Peppy is on
-if (isset($_POST['update_alsaequal']) && $_POST['alsaequal'] != $_SESSION['alsaequal']) {
-	if ($_POST['alsaequal'] != 'Off' && $_SESSION['peppy_display'] == '1' && $_SESSION['alsa_output_mode'] == 'plughw') {
-		$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
-		$_SESSION['notify']['msg'] = 'When Peppy is on, ALSA output mode cannot be "Default".';
-	} else {
-		// Pass old,new curve name to worker job
-		phpSession('write', 'alsaequal', $_POST['alsaequal']);
-		submitJob('alsaequal', $_SESSION['alsaequal'] . ',' . $_POST['alsaequal']);
-	}
+// Equalizer
+$eq = new Eq($dbh);
+if (isset($_POST['update_eq'])) {
+	$eq->selectCurve(intval($_POST['eq']), $cdsp);
 }
 
 phpSession('close');
@@ -525,28 +500,23 @@ $_select['volume_db_display_off'] .= "<input type=\"radio\" name=\"volume_db_dis
 if ($_SESSION['multiroom_tx'] == 'Off' &&
 	$_SESSION['multiroom_rx'] != 'On') { // Off or Disabled
 	// Only one DSP can be on
-	$_invpolarity_ctl_disabled = ($_SESSION['crossfeed'] != 'Off'     || $_SESSION['eqfa12p'] != 'Off' || $_SESSION['alsaequal'] != 'Off' || $_SESSION['camilladsp'] != 'off') ? 'disabled' : '';
-	$_crossfeed_ctl_disabled =   ($_SESSION['invert_polarity'] != '0' || $_SESSION['eqfa12p'] != 'Off' || $_SESSION['alsaequal'] != 'Off' || $_SESSION['camilladsp'] != 'off') ? 'disabled' : '';
-	$_eqfa12p_ctl_disabled =     (allowDspInAlsaChain() == false || $_SESSION['alsaequal'] != 'Off' || $_SESSION['invert_polarity'] != '0' || $_SESSION['crossfeed'] != 'Off' || $_SESSION['camilladsp'] != 'off') ? 'disabled' : '';
-	$_alsaequal_ctl_disabled =   (allowDspInAlsaChain() == false || $_SESSION['eqfa12p'] != 'Off'   || $_SESSION['invert_polarity'] != '0' || $_SESSION['crossfeed'] != 'Off' || $_SESSION['camilladsp'] != 'off') ? 'disabled' : '';
-	// CamillaDSP can only be used on 64-bit capable ARM7
-	if (
-		$_SESSION['pi_modelnum'] > 2 ||
-		$_SESSION['pi_type'] == 'Zero 2 W' ||
-		$_SESSION['hdwrrev'] == 'Allo USBridge SIG [CM3+ Lite 1GB v1.0]' ||
-		$_SESSION['hdwrrev'] == 'Pi-2B 1.2 1GB'
-	) {
-		$_cdsp_mode_ctl_disabled = ($_SESSION['invert_polarity'] != '0' || $_SESSION['crossfeed'] != 'Off' || $_SESSION['eqfa12p'] != 'Off' || $_SESSION['alsaequal'] != 'Off') ? 'disabled' : '';
+	$_invpolarity_ctl_disabled = ($_SESSION['crossfeed'] != 'Off'     || $_SESSION['camilladsp'] != 'off') ? 'disabled' : '';
+	$_crossfeed_ctl_disabled =   ($_SESSION['invert_polarity'] != '0' || $_SESSION['camilladsp'] != 'off') ? 'disabled' : '';
+	if (CamillaDsp::isSupported()) {
+		$_cdsp_mode_ctl_disabled = ($_SESSION['invert_polarity'] != '0' || $_SESSION['crossfeed'] != 'Off') ? 'disabled' : '';
 	} else {
+		$_cdsp_mode_ctl_disabled = 'disabled';
+	}
+	$_eq_ctl_disabled = Eq::ctlDisabled() ? 'disabled' : '';
+	if (Eq::isActive()) {
 		$_cdsp_mode_ctl_disabled = 'disabled';
 	}
 } else {
 	// Don't allow any DSP to be set for:
 	$_invpolarity_ctl_disabled = 'disabled';
 	$_crossfeed_ctl_disabled = 'disabled';
-	$_eqfa12p_ctl_disabled = 'disabled';
-	$_alsaequal_ctl_disabled = 'disabled';
 	$_cdsp_mode_ctl_disabled = 'disabled';
+	$_eq_ctl_disabled = 'disabled';
 }
 
 // MPD Crossfade
@@ -587,6 +557,9 @@ foreach ($configs as $config_file=>$config_name) {
 	$selected = ($_SESSION['camilladsp'] == $config_file) ? 'selected' : '';
 	$_select['cdsp_mode'] .= sprintf("<option value='%s' %s>%s</option>\n", $config_file, $selected, ucfirst($config_name));
 }
+if (Eq::isActive()) {
+	$_select['cdsp_mode'] .= "<option value='" . Eq::CONFIG_FILE . "' selected>Equalizer</option>\n";
+}
 // CamillaDSP 2 config description
 $_config_description = $cdsp->getConfigDescription($_SESSION['camilladsp']);
 
@@ -602,27 +575,12 @@ if ($_SESSION['camilladsp'] != 'off' && $_SESSION['camilladsp'] != 'custom') {
 		$_config_check = '<span><span style="color: red">&#10007;</span> ' . $msg . '</span>';
 	}
 }
-// Parametric equalizer
-$eqfa12p = Eqp12($dbh);
-$presets = $eqfa12p->getPresets();
-$array = array();
-$array[0] = 'Off';
-$curveList = $_eqfa12p_ctl_disabled == '' ? array_replace($array, $presets) : $array;
-$curve_selected_id = $eqfa12p->getActivePresetIndex();
-foreach ($curveList as $key=>$curveName) {
-	$selected = ($key == $curve_selected_id) ? 'selected' : '';
-	$_select['eqfa12p'] .= sprintf('<option value="%s" %s>%s</option>\n', $key, $selected, $curveName);
-}
-unset($eqfa12p);
-// Graphic equalizer
-$result = sqlQuery('SELECT curve_name FROM cfg_eqalsa', $dbh);
-$array = array();
-$array[0]['curve_name'] = 'Off';
-$curveList = $_alsaequal_ctl_disabled == '' ? array_merge($array, $result) : $array;
-foreach ($curveList as $curve) {
-	$curveName = $curve['curve_name'];
-	$selected = ($_SESSION['alsaequal'] == $curve['curve_name']) ? 'selected' : '';
-	$_select['alsaequal'] .= sprintf('<option value="%s" %s>%s</option>\n', $curve['curve_name'], $selected, $curveName);
+// Equalizer
+$curveId = Eq::isActive() ? $eq->getActiveId() : 0;
+$curveList = ($_eq_ctl_disabled == '' ? array(0 => 'Off') + $eq->getCurves() : array(0 => 'Off'));
+foreach ($curveList as $id => $curveName) {
+	$selected = ($id == $curveId) ? 'selected' : '';
+	$_select['eq'] .= sprintf("<option value=\"%s\" %s>%s</option>\n", $id, $selected, htmlspecialchars($curveName));
 }
 
 waitWorker('snd-config');

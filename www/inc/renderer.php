@@ -401,8 +401,6 @@ function downloadQbzLogs($dbh) {
 	$report[] = 'Audio output     ' . $_SESSION['audioout'];
 	$report[] = 'ALSA device      ' . $_SESSION['alsa_output_mode'];
 	$report[] = 'DSP              CamillaDSP=' . $_SESSION['camilladsp'] .
-		' GraphicEQ=' . $_SESSION['alsaequal'] .
-		' ParametricEQ=' . $_SESSION['eqfa12p'] .
 		' PolarityInv=' . $_SESSION['invert_polarity'] .
 		' Crossfeed=' . $_SESSION['crossfeed'];
 	$report[] = 'Other            PeppyALSA=' . ($_SESSION['enable_peppyalsa'] == '1' ? 'On' : 'Off');

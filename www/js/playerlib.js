@@ -4542,22 +4542,6 @@ function setColors() {
 	}
 }
 
-// Graphic EQ
-function updEqgFreq(selector, value) {
-    $(selector).html(value);
-}
-// Parametric EQ
-function updEqpMasterGain(selector, value) {
-    $(selector).html(value + ' dB');
-}
-function updEqpMasterGainSlider(selector) {
-    var step = selector == 'master-gain-up' ? 0.1 : -0.1;
-    var new_val = (parseFloat($('#master-gain-slider').val()) + step).toFixed(1);
-    new_val = new_val > 24 ? 24 : (new_val < -24 ? -24 : new_val);
-    $('#master-gain-slider').val(new_val);
-    $('#master-gain').html(new_val + ' dB');
-}
-
 // Manages Playbar when scrolling
 $(window).on('scroll', function(e) {
     if (UI.mobile && GLOBAL.scriptSection == 'panels' && currentView.indexOf('playback') != -1) {

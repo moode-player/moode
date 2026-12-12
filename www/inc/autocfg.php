@@ -410,39 +410,15 @@ function autoConfigSettings() {
 			phpSession('write', 'camilladsp_quickconv', $values['camilladsp_quickconv']);
 		}],
 		['requires' => ['cdsp_fix_playback'], 'handler' => 'setSessVarSql'],
-		'Parametric EQ',
-		['requires' => ['eqfa12p'], 'handler' => 'setSessVarOnly'],
-		['requires' => ['eqp12_curve_name', 'eqp12_settings', 'eqp12_active'], 'handler' => function($values) {
-			require_once __DIR__ . '/eqp.php';
-			$eqp = Eqp12(sqlConnect());
-			$eqp->import($values);
+		'Equalizer',
+		['requires' => ['eq_curve_name', 'eq_curve_settings', 'eq_curve_active'], 'handler' => function($values) {
+			require_once __DIR__ . '/eq.php';
+			$eq = new Eq(sqlConnect());
+			$eq->import($values);
 		}, 'custom_write' => function($values) {
-			require_once __DIR__ . '/eqp.php';
-			$eqp = Eqp12(sqlConnect());
-			$str = $eqp->export();
-			return $str;
-		}],
-		'Graphic EQ',
-		['requires' => ['alsaequal'], 'handler' => 'setSessVarSql'],
-		['requires' => ['eqg_curve_name', 'eqg_curve_values'], 'handler' => function($values) {
-			$dbh = sqlConnect();
-			$result = sqlQuery('delete from cfg_eqalsa', $dbh);
-			$count = count($values['eqg_curve_name']);
-			for ($i = 0; $i < $count; $i++) {
-				$curveName = $values['eqg_curve_name'][$i];
-				$curveValues = $values['eqg_curve_values'][$i];
-				$query = "INSERT INTO cfg_eqalsa (curve_name, curve_values) VALUES ('" . $curveName . "', '" . $curveValues . "')";
-				$result = sqlQuery($query, $dbh);
-			}
-		}, 'custom_write' => function($values) {
-			$result = sqlRead('cfg_eqalsa', sqlConnect());
-			$format = "eqg_%s[%d] = \"%s\"\n";
-			$str = '';
-			foreach ($result as $i => $row) {
-				$str .= sprintf($format, 'curve_name', $i, $row['curve_name']);
-				$str .= sprintf($format, 'curve_values', $i, $row['curve_values']);
-			}
-			return $str;
+			require_once __DIR__ . '/eq.php';
+			$eq = new Eq(sqlConnect());
+			return $eq->export();
 		}],
 		//
 		// Audio renderers

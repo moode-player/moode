@@ -473,48 +473,28 @@
 			</div>
 		</div>
 
-		<div class="config-horiz-rule">ALSA Equalizers</div>
+		<div class="config-horiz-rule">Equalizers</div>
 		<p class="sub-legend">
-			Note: Peppy display cannot be turned on if playing to a Bluetooth speaker with Graphic or Parametric EQ on.
+			Note: Peppy display cannot be turned on if playing to a Bluetooth speaker with the Equalizer on.
 		</p>
 
-		<label class="control-label" for="alsaequal">Graphic EQ</label>
-		<div class="controls">
-			<select id="alsaequal" class="config-select-large" name="alsaequal" onchange="autoClick('#btn-set-alsaequal');" $_alsaequal_ctl_disabled>
-				$_select[alsaequal]
-			</select>
-			<button id="btn-set-alsaequal" class="hide btn btn-primary btn-small config-btn-set btn-submit" type="submit" name="update_alsaequal" value="novalue" $_alsaequal_ctl_disabled><i class="fa fa-solid fa-sharp fa-arrow-turn-down-left"></i></button>
-			<a aria-label="Help" class="config-info-toggle" data-cmd="info-alsaequal" href="#notarget"><i class="fa-regular fa-sharp fa-info-circle"></i></a>
-			<span id="info-alsaequal" class="config-help-info">
-				A classic octave-band, constant-Q, second-order filter design.
-				Frequency bands centered above Nyquist are automatically disabled.
-				This EQ uses the Eq10X2 component of the C Audio Plugin Suite (CAPS) suite of DSP programs written by Tim Goetze.
-			</span>
-		</div>
-
-		<div class="controls">
-			<a href="eqg-config.php"><button class="btn btn-medium btn-primary config-btn">Edit</button></a>
-			<span class="config-btn-after">EQ curve</span>
-		</div>
-
 		<div class="control-group">
-			<label class="control-label" for="eqfa12p">Parametric EQ</label>
+			<label class="control-label" for="eq">Equalizer</label>
 			<div class="controls">
-				<select id="eqfa12p" class="config-select-large" name="eqfa12p" onchange="autoClick('#btn-set-eqfa12p');" $_eqfa12p_ctl_disabled>
-					$_select[eqfa12p]
+				<select id="eq" class="config-select-large" name="eq" onchange="autoClick('#btn-set-eq');" $_eq_ctl_disabled>
+					$_select[eq]
 				</select>
-				<button id="btn-set-eqfa12p" class="hide btn btn-primary btn-small config-btn-set btn-submit" type="submit" name="update_eqfa12p" value="novalue" $_eqfa12p_ctl_disabled><i class="fa fa-solid fa-sharp fa-arrow-turn-down-left"></i></button>
-				<a aria-label="Help" class="config-info-toggle" data-cmd="info-eqp" href="#notarget"><i class="fa-regular fa-sharp fa-info-circle"></i></a>
-				<span id="info-eqp" class="config-help-info">
-					Twelve Mitra-Regalia peaking equaliser filters in series; a vector arithmetic re-implementation of Fons Adriaensens "Parametric1" equaliser[fafil] with minor differences. 
-					Parallelisation of the serial filter organisation causes the output to lag by three samples.
-					This EQ uses the @bitlab eqfa12p plugin based on the eqfa4p plugin in the C Audio Plugin Suite (CAPS) suite of DSP programs written by Tim Goetze.
-                </span>
+				<button id="btn-set-eq" class="hide btn btn-primary btn-small config-btn-set btn-submit" type="submit" name="update_eq" value="novalue" $_eq_ctl_disabled><i class="fa fa-solid fa-sharp fa-arrow-turn-down-left"></i></button>
+				<a aria-label="Help" class="config-info-toggle" data-cmd="info-eq" href="#notarget"><i class="fa-regular fa-sharp fa-info-circle"></i></a>
+				<span id="info-eq" class="config-help-info">
+					Graphic and parametric equalizer run by CamillaDSP, with peaking, shelf and tilt filters.
+					Turning it on sets the volume type to CamillaDSP and takes the place of the CamillaDSP configuration.
+				</span>
 			</div>
 
 			<div class="controls">
-				<a href="eqp-config.php"><button class="btn btn-medium btn-primary config-btn">Edit</button></a>
-				<span class="config-btn-after">EQ curve</span>
+				<a href="eq-config.php"><button class="btn btn-medium btn-primary config-btn">Edit</button></a>
+				<span class="config-btn-after">EQ curves</span>
 			</div>
 		</div>
 	</form>
