@@ -66,8 +66,7 @@ function autoConfigSettings() {
 	function setCfgMpdParams($values) {
 		$dbh = sqlConnect();
 		foreach ($values as $key => $value) {
-			$query = sprintf("UPDATE cfg_mpd SET value='%s' WHERE param='%s'", $value, $key);
-			$result = sqlQuery($query, $dbh);
+			sqlUpdate('cfg_mpd', $dbh, $key, $value);
 		}
 	}
 	// Get cfg_mpd params
@@ -126,7 +125,7 @@ function autoConfigSettings() {
 		['requires' => ['squeezelitename'], 'handler' => function($values) {
 			$dbh = sqlConnect();
 			$currentName= sqlQuery("select value from cfg_sl where param='PLAYERNAME'", $dbh)[0]['value'];
-			$result = sqlQuery('update cfg_sl set value=' . "'" . $values['squeezelitename'] . "'" . ' where param=' . "'PLAYERNAME'", $dbh);
+			sqlUpdate('cfg_sl', $dbh, 'PLAYERNAME', $values['squeezelitename']);
 			sysCmd('/var/www/util/sysutil.sh chg-name squeezelite ' . escapeshellarg($currentName) . ' ' . escapeshellarg($values['squeezelitename']));
 		}, 'custom_write' => function($values) {
 			$result = sqlQuery("select value from cfg_sl where param='PLAYERNAME'", sqlConnect());
@@ -462,7 +461,7 @@ function autoConfigSettings() {
 			for ($i = 0; $i < $count; $i++) {
 				$curveName = $values['eqg_curve_name'][$i];
 				$curveValues = $values['eqg_curve_values'][$i];
-				$query = "INSERT INTO cfg_eqalsa (curve_name, curve_values) VALUES ('" . $curveName . "', '" . $curveValues . "')";
+				$query = "INSERT INTO cfg_eqalsa (curve_name, curve_values) VALUES ('" . SQLite3::escapeString($curveName) . "', '" . SQLite3::escapeString($curveValues) . "')";
 				$result = sqlQuery($query, $dbh);
 			}
 		}, 'custom_write' => function($values) {
@@ -857,19 +856,19 @@ function autoConfigSettings() {
 			for ($i = 1; $i <= 8; $i++) {
 				$val = explode('|', $values['gpio_button'][$i]);
 				$query = "update cfg_gpio set " .
-					"pin='" . $val[0] . "'," .
-					"enabled='" . $val[1] . "'," .
-					"command='" . $val[2] . "'," .
-					"param='" . $val[3] . "'," .
-					"value='" . $val[4] . "' " .
+					"pin='" . SQLite3::escapeString($val[0]) . "'," .
+					"enabled='" . SQLite3::escapeString($val[1]) . "'," .
+					"command='" . SQLite3::escapeString($val[2]) . "'," .
+					"param='" . SQLite3::escapeString($val[3]) . "'," .
+					"value='" . SQLite3::escapeString($val[4]) . "' " .
 					"where id='" . $i . "'";
 				$result = sqlQuery($query, $dbh);
 			}
 			// Bounce time: id 99
 			$val = explode('|', $values['gpio_button'][99]);
 			$query = "update cfg_gpio set " .
-				"param='" . $val[3] . "'," .
-				"value='" . $val[4] . "' " .
+				"param='" . SQLite3::escapeString($val[3]) . "'," .
+				"value='" . SQLite3::escapeString($val[4]) . "' " .
 				"where id='99'";
 			$result = sqlQuery($query, $dbh);
 		}, 'custom_write' => function($values) {
