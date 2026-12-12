@@ -23,8 +23,10 @@
 import argparse
 import logging
 import datetime
+import fnmatch
 import glob
 import os
+import sqlite3
 import subprocess
 from zipfile import ZipFile
 from station_manager import StationManager
@@ -58,6 +60,15 @@ class BackupManager(StationManager):
 
 	def __init__(self, db_file, backup_file):
 		super().__init__(db_file, backup_file)
+
+	# Archive entries in the layout do_backup writes: <prefix><file name>
+	def archive_names(self, backup, prefix, pattern = '*'):
+		names = []
+		for name in backup.namelist():
+			file = name[len(prefix):]
+			if name.startswith(prefix) and file != '' and '/' not in file and fnmatch.fnmatch(file, pattern):
+				names.append(name)
+		return names
 
 	def do_backup(self, what, script_file, wlanpwd):
 
@@ -174,7 +185,7 @@ class BackupManager(StationManager):
 
 			# Restore CamillaDSP configs and IR files
 			if BackupManager.OPT_CDSP in what:
-				names = [ name  for name in backup.namelist() if 'camilladsp/' in name]
+				names = self.archive_names(backup, 'camilladsp/configs/') + self.archive_names(backup, 'camilladsp/coeffs/')
 				if len(names) > 0:
 					print('Restore CamillaDSP configurations and IR files')
 					backup.extractall (BackupManager.CDSPCFG_RESTORE_BASE, names)
@@ -182,18 +193,18 @@ class BackupManager(StationManager):
 			# Restore playlists and covers
 			if BackupManager.OPT_PL in what:
 				#names = [ name  for name in backup.namelist() if 'playlists/' in name  and not 'Default Playlist.m3u' in name ]
-				plNames = [ name  for name in backup.namelist() if 'playlists/' in name ]
+				plNames = self.archive_names(backup, 'playlists/')
 				if len(plNames) > 0:
 					print('Restore playlists')
 					backup.extractall (BackupManager.PLAYLIST_PATH, plNames)
-				plCoverNames = [ name  for name in backup.namelist() if 'playlist-covers/' in name ]
+				plCoverNames = self.archive_names(backup, 'playlist-covers/')
 				if len(plCoverNames) > 0:
 					print('Restore playlist covers')
 					backup.extractall (BackupManager.PLAYLIST_COVERS_PATH, plCoverNames)
 
 			# Restore saved searches
 			if BackupManager.OPT_SEARCHES in what:
-				searchNames = [name for name in backup.namelist() if 'www/' in name]
+				searchNames = self.archive_names(backup, 'www/', BackupManager.SEARCHES_PATTERN)
 				if len(searchNames) > 0:
 					print('Restore saved searches')
 					backup.extractall (BackupManager.SEARCHES_RESTORE_BASE, searchNames)
@@ -202,17 +213,24 @@ class BackupManager(StationManager):
 			if BackupManager.OPT_RADIOCOVERS in what:
 				print('Restore radio cover URL cache')
 				try:
-					backup.extract('cfg_rcucache.sql', '/tmp/')
+					dump = backup.read('cfg_rcucache.sql').decode('utf-8', 'replace')
 				except KeyError:
+					dump = None
 					print('Backup does not contain a cfg_rcucache.sql file')
-				if os.path.isfile('/tmp/cfg_rcucache.sql'):
-					os.system('moodeutl -q "DELETE FROM cfg_rcucache"')
-					os.system('cat /tmp/cfg_rcucache.sql | grep "INSERT INTO cfg_rcucache" | sqlite3 /var/local/www/db/moode-sqlite3.db')
-					os.system('rm /tmp/cfg_rcucache.sql')
+				if dump is not None:
+					cursor = self.conn.cursor()
+					cursor.execute('DELETE FROM cfg_rcucache')
+					for line in dump.splitlines():
+						if line.startswith('INSERT INTO cfg_rcucache VALUES('):
+							try:
+								cursor.execute(line)
+							except sqlite3.Error as e:
+								print('Error on radio cover URL cache entry: {}'.format(e))
+					self.conn.commit()
 
 			# Restore renderer plugins
 			if BackupManager.OPT_PLUGINS in what:
-				searchNames = [name for name in backup.namelist() if 'plugins/' in name]
+				searchNames = self.archive_names(backup, 'plugins/', BackupManager.PLUGINS_PATTERN)
 				if len(searchNames) > 0:
 					print('Restore renderer plugins')
 					backup.extractall ('/tmp', searchNames)
@@ -247,13 +265,13 @@ class BackupManager(StationManager):
 				except KeyError:
 					pass
 
-				names = [ name  for name in backup.namelist() if 'camilladsp/' in name]
+				names = self.archive_names(backup, 'camilladsp/configs/') + self.archive_names(backup, 'camilladsp/coeffs/')
 				cdspPresent = len( names) >= 1
 
-				names = [ name  for name in backup.namelist() if 'playlists/' in name]
+				names = self.archive_names(backup, 'playlists/')
 				playlistsPresent = len( names) >= 1
 
-				names = [ name  for name in backup.namelist() if 'www/' in name]
+				names = self.archive_names(backup, 'www/', BackupManager.SEARCHES_PATTERN)
 				searchesPresent = len( names) >= 1
 
 				try:
@@ -262,7 +280,7 @@ class BackupManager(StationManager):
 				except KeyError:
 					pass
 
-				names = [ name  for name in backup.namelist() if 'plugins/' in name]
+				names = self.archive_names(backup, 'plugins/', BackupManager.PLUGINS_PATTERN)
 				pluginsPresent = len( names) >= 1
 
 		content = []
