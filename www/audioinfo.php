@@ -453,6 +453,7 @@ if ($optionArg == '-json') {
 	$array = str_replace('&rarr;', '->', $array);
 	echo json_encode($array, JSON_FORCE_OBJECT);
 } else {
+	$_eq = htmlspecialchars($_eq, ENT_QUOTES);
 	$tpl = 'audioinfo.html';
 	eval('echoTemplate("' . getTemplate("templates/$tpl") . '");');
 }

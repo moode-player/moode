@@ -14,6 +14,7 @@ require_once __DIR__ . '/sql.php';
 class Eq {
 	const CONFIG_FILE = '__equalizer__.yml';
 	const BAND_TYPES = array('Peaking', 'Lowshelf', 'Highshelf', 'LowshelfFO', 'HighshelfFO', 'Tilt');
+	const MAX_BANDS = 32;
 
 	private $dbh;
 
@@ -136,15 +137,21 @@ class Eq {
 		}
 	}
 
-	// Keep only known band types and numeric values
+	// Keep only known band types and values within the page limits
 	function sanitize($settings) {
-		$clean = array('gain' => floatval($settings['gain'] ?? 0), 'bands' => array());
-		foreach ($settings['bands'] ?? array() as $band) {
+		$clean = array('gain' => self::limit($settings['gain'] ?? 0, -48, 24, 0), 'bands' => array());
+		$bands = is_array($settings['bands'] ?? null) ? array_slice($settings['bands'], 0, self::MAX_BANDS) : array();
+		foreach ($bands as $band) {
 			$type = in_array($band['type'] ?? '', self::BAND_TYPES) ? $band['type'] : 'Peaking';
-			$clean['bands'][] = array('type' => $type, 'freq' => floatval($band['freq'] ?? 1000),
-				'q' => floatval($band['q'] ?? 1), 'gain' => floatval($band['gain'] ?? 0));
+			$clean['bands'][] = array('type' => $type, 'freq' => self::limit($band['freq'] ?? 1000, 10, 20000, 1000),
+				'q' => self::limit($band['q'] ?? 1, 0.1, 10, 1), 'gain' => self::limit($band['gain'] ?? 0, -24, 24, 0));
 		}
 		return $clean;
+	}
+
+	private static function limit($value, $min, $max, $default) {
+		$value = is_numeric($value) ? floatval($value) : $default;
+		return is_finite($value) ? max($min, min($max, $value)) : $default;
 	}
 
 	// CamillaDSP filter of a band (Tilt is a BiquadCombo)

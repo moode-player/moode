@@ -532,6 +532,7 @@ jQuery(document).ready(function($){ 'use strict';
 			$('.eq-band-only, #btn-eq-reset-band, #btn-eq-remove-band').toggleClass('hide', !band);
 			$('.eq-out-only').toggleClass('hide', !out);
 			$('.eq-band-actions').toggleClass('hide', out);
+			$('#btn-eq-add-band').prop('disabled', eqDraft.bands.length >= 32);
 			if (out) {
 				$('#eq-out-gain').val(eqDraft.gain);
 			}
