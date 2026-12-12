@@ -106,8 +106,8 @@ function autoConfigSettings() {
 		//
 		'Names',
 		['requires' => ['browsertitle'], 'handler' => 'setSessVarSql'],
-		['requires' => ['hostname'], 'handler' => 'setSessVarSqlSysCmd', 'cmd' => 'chg-name host "' . $_SESSION['hostname'] . '" "%s"'],
-		['requires' => ['btname'], 'handler' => 'setSessVarSqlSysCmd', 'cmd' => 'chg-name bluetooth "' . $_SESSION['btname'] . '" "%s"'],
+		['requires' => ['hostname'], 'handler' => 'setSessVarSqlSysCmd', 'cmd' => 'chg-name host ' . escapeshellarg($_SESSION['hostname']) . ' %s'],
+		['requires' => ['btname'], 'handler' => 'setSessVarSqlSysCmd', 'cmd' => 'chg-name bluetooth ' . escapeshellarg($_SESSION['btname']) . ' %s'],
 		['requires' => ['airplayname'], 'handler' => 'setSessVarSql'],
 		['requires' => ['spotifyname'], 'handler' => 'setSessVarSql'],
 		['requires' => ['qobuzname'], 'handler' => 'setSessVarSql'],
@@ -121,8 +121,8 @@ function autoConfigSettings() {
 			$result = sqlQuery("select value from cfg_sl where param='PLAYERNAME'", sqlConnect());
 			return "squeezelitename = \"" . $result[0]['value'] . "\"\n";
 		}],
-		['requires' => ['upnpname'], 'handler' => 'setSessVarSqlSysCmd', 'cmd' => 'chg-name upnp "' . $_SESSION['upnpname'] . '" "%s"'],
-		['requires' => ['dlnaname'], 'handler' => 'setSessVarSqlSysCmd', 'cmd' => 'chg-name dlna "' . $_SESSION['dlnaname'] . '" "%s"'],
+		['requires' => ['upnpname'], 'handler' => 'setSessVarSqlSysCmd', 'cmd' => 'chg-name upnp ' . escapeshellarg($_SESSION['upnpname']) . ' %s'],
+		['requires' => ['dlnaname'], 'handler' => 'setSessVarSqlSysCmd', 'cmd' => 'chg-name dlna ' . escapeshellarg($_SESSION['dlnaname']) . ' %s'],
 		//
 		// System and Startup options
 		//

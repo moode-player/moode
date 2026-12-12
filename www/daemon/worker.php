@@ -1927,7 +1927,7 @@ if ($_SESSION['ready_script'] == 'on') {
 			workerLog('worker: Ready-script: CRITICAL ERROR: File /mnt/' . READY_CHIME_URI . ' missing');
 		} else {
 			// NOTE: for non-blocking use '2>&1 &' but this will conflict with autoplay
-			sysCmd(READY_SCRIPT . ' "' . READY_CHIME_URI . '" "' . READY_CHIME_TITLE . '" "' . $_SESSION['ready_script_wait'] . '" 2>&1');
+			sysCmd(READY_SCRIPT . ' "' . READY_CHIME_URI . '" "' . READY_CHIME_TITLE . '" ' . (int)$_SESSION['ready_script_wait'] . ' 2>&1');
 			workerLog('worker: Ready-script: finished');
 		}
 	} else {
