@@ -252,8 +252,12 @@ function changeMPDMixer($mixer) {
 	if ($_SESSION['alsavolume'] != 'none' && $mixerType != 'hardware') {
         setALSAVolTo0dB($_SESSION['alsavolume_max']);
 	}
-    if ($_SESSION['camilladsp'] != 'off' && $mixer != 'camilladsp') {
-        CamillaDSP::setCDSPVolTo0dB();
+    if ($_SESSION['camilladsp'] != 'off') {
+        if ($mixer == 'camilladsp') {
+            CamillaDSP::setCDSPVolToKnob();
+        } else {
+            CamillaDSP::setCDSPVolTo0dB();
+        }
     }
 
 	updMpdConf();
