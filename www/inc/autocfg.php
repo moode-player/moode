@@ -51,6 +51,17 @@ function autoConfigSettings() {
 		sysCmd('/var/www/util/sysutil.sh '. sprintf($cmd, $sanitized));
 		phpSession('write', array_key_first($values), $values[array_key_first($values)]);
 	}
+	// Set session var and sql value as an integer
+	function setSessVarSqlInt($values) {
+		phpSession('write', array_key_first($values), (string)(int)$values[array_key_first($values)]);
+	}
+	// True if the value is valid, else log it and the setting is skipped
+	function autoCfgChk($key, $value, $valid) {
+		if (!$valid) {
+			autoCfgLog('autocfg: ERROR: Invalid value for ' . $key . ' (' . $value . ')');
+		}
+		return $valid;
+	}
 	// Set cfg_mpd params
 	function setCfgMpdParams($values) {
 		$dbh = sqlConnect();
@@ -116,7 +127,7 @@ function autoConfigSettings() {
 			$dbh = sqlConnect();
 			$currentName= sqlQuery("select value from cfg_sl where param='PLAYERNAME'", $dbh)[0]['value'];
 			$result = sqlQuery('update cfg_sl set value=' . "'" . $values['squeezelitename'] . "'" . ' where param=' . "'PLAYERNAME'", $dbh);
-			sysCmd('/var/www/util/sysutil.sh chg-name squeezelite "' . $currentName . '" ' . '"' . $values['squeezelitename'] . '"');
+			sysCmd('/var/www/util/sysutil.sh chg-name squeezelite ' . escapeshellarg($currentName) . ' ' . escapeshellarg($values['squeezelitename']));
 		}, 'custom_write' => function($values) {
 			$result = sqlQuery("select value from cfg_sl where param='PLAYERNAME'", sqlConnect());
 			return "squeezelitename = \"" . $result[0]['value'] . "\"\n";
@@ -140,8 +151,12 @@ function autoConfigSettings() {
 		['requires' => ['keyboard'], 'handler' => 'setSessVarOnlySysCmd', 'cmd' => 'set-keyboard %s'],
 		['requires' => ['reduce_notifications'], 'handler' => 'setSessVarOnly'],
 		['requires' => ['cpugov'], 'handler' => function($values) {
-			phpSession('write', 'cpugov', $values['cpugov']);
-			sysCmd('sh -c ' . "'" . 'echo "' . $values['cpugov'] . '" | tee /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor' . "'");
+			$availGovs = trim(@file_get_contents('/sys/devices/system/cpu/cpu0/cpufreq/scaling_available_governors'));
+			$govList = $availGovs !== '' ? preg_split('/\s+/', $availGovs) : array('performance');
+			if (autoCfgChk('cpugov', $values['cpugov'], in_array($values['cpugov'], $govList, true))) {
+				phpSession('write', 'cpugov', $values['cpugov']);
+				sysCmd('sh -c ' . "'" . 'echo "' . $values['cpugov'] . '" | tee /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor' . "'");
+			}
 		}],
 		['requires' => ['pci_express'], 'handler' => function($values) {
 			$_SESSION['pci_express'] = $values['pci_express'];
@@ -329,7 +344,9 @@ function autoConfigSettings() {
 				'wlancc' => '', 'wlansec' => 'wpa-psk');
 			sqlUpdate('cfg_network', $dbh, 'apd0', $value);
 			sqlUpdate('cfg_system', $dbh, 'ap_network_addr', $values['apdaddr']);
-			$_SESSION['approto'] = $values['approto'];
+			if (autoCfgChk('approto', $values['approto'], in_array($values['approto'], array('rsn', 'wpa'), true))) {
+				$_SESSION['approto'] = $values['approto'];
+			}
 			cfgNetworks();
 		}, 'custom_write' => function($values) {
 			$result = sqlQuery("select * from cfg_network where iface='apd0'", sqlConnect());
@@ -357,10 +374,14 @@ function autoConfigSettings() {
 			cfgI2SDevice($arg);
 		}],
 		'ALSA',
-		['requires' => ['cardnum'], 'handler' => 'setSessVarSql'],
-		['requires' => ['amixname'], 'handler' => 'setSessVarSql'],
+		['requires' => ['cardnum'], 'handler' => 'setSessVarSqlInt'],
+		['requires' => ['amixname'], 'handler' => function($values) {
+			if (autoCfgChk('amixname', $values['amixname'], !preg_match('/["\'$`\\\\\x00-\x1f\x7f]/', $values['amixname']))) {
+				phpSession('write', 'amixname', $values['amixname']);
+			}
+		}],
 		['requires' => ['alsa_output_mode'], 'handler' => 'setSessVarSql'],
-		['requires' => ['alsavolume_max'], 'handler' => 'setSessVarSql'],
+		['requires' => ['alsavolume_max'], 'handler' => 'setSessVarSqlInt'],
 		['requires' => ['alsa_loopback'], 'handler' => function($values) {
 			phpSession('write', 'alsa_loopback', $values['alsa_loopback']);
 			$values['alsa_loopback'] == 'On' ? sysCmd("sed -i '0,/_audioout__ {/s//_audioout {/' /etc/alsa/conf.d/_sndaloop.conf") :
@@ -494,16 +515,24 @@ function autoConfigSettings() {
 			phpSession('write', 'audioout', 'Local'); // Reset to Local
 		}],
 		['requires' => ['bluez_pcm_buffer'], 'handler' => function($values) {
-			phpSession('write', 'bluez_pcm_buffer', $values['bluez_pcm_buffer']);
-			sysCmd("sed -i '/BUFFERTIME/c\BUFFERTIME=" . $values['bluez_pcm_buffer'] . "' /etc/bluealsaaplay.conf");
+			if (autoCfgChk('bluez_pcm_buffer', $values['bluez_pcm_buffer'], ctype_digit($values['bluez_pcm_buffer']))) {
+				phpSession('write', 'bluez_pcm_buffer', $values['bluez_pcm_buffer']);
+				sysCmd("sed -i '/BUFFERTIME/c\BUFFERTIME=" . $values['bluez_pcm_buffer'] . "' /etc/bluealsaaplay.conf");
+			}
 		}],
 		['requires' => ['bluez_sbc_quality'], 'handler' => function($values) {
-			$_SESSION['bluez_sbc_quality'] = $values['bluez_sbc_quality'];
-			sysCmd("sed -i 's/--sbc-quality.*/--sbc-quality=" . $values['bluez_sbc_quality'] . "/' /etc/systemd/system/bluealsa.service");
+			if (autoCfgChk('bluez_sbc_quality', $values['bluez_sbc_quality'],
+				in_array($values['bluez_sbc_quality'], array('low', 'medium', 'high', 'xq', 'xq+'), true))) {
+				$_SESSION['bluez_sbc_quality'] = $values['bluez_sbc_quality'];
+				sysCmd("sed -i 's/--sbc-quality.*/--sbc-quality=" . $values['bluez_sbc_quality'] . "/' /etc/systemd/system/bluealsa.service");
+			}
 		}],
 		['requires' => ['bluez_controller_mode'], 'handler' => function($values) {
-			$_SESSION['bluez_controller_mode'] = $values['bluez_controller_mode'];
-			sysCmd("sed -i 's/ControllerMode.*/ControllerMode = " . $_SESSION['bluez_controller_mode'] . "/' /etc/bluetooth/main.conf");
+			if (autoCfgChk('bluez_controller_mode', $values['bluez_controller_mode'],
+				in_array($values['bluez_controller_mode'], array('dual', 'bredr', 'le'), true))) {
+				$_SESSION['bluez_controller_mode'] = $values['bluez_controller_mode'];
+				sysCmd("sed -i 's/ControllerMode.*/ControllerMode = " . $_SESSION['bluez_controller_mode'] . "/' /etc/bluetooth/main.conf");
+			}
 		}],
 		['requires' => ['bt_auto_disconnect'], 'handler' => 'setSessVarOnly'],
 		'AirPlay',
@@ -533,8 +562,8 @@ function autoConfigSettings() {
 					foreach ($values as $key => $value) {
 						$key = str_replace($prefix, '', $key);
 						sqlUpdate('cfg_airplay', $dbh, $key, $value);
-						$value = is_numeric($value) ? $value : '"' . $value . '"';
-						sysCmd("sed -i 's/^" . $key . " = .*;/" . $key . ' = ' . $value . ";/' /etc/shairport-sync.conf");
+						$value = is_numeric($value) ? $value : '"' . sedEscape($value) . '"';
+						sysCmdSed('s/^' . $key . ' = .*;/' . $key . ' = ' . $value . ';/', '/etc/shairport-sync.conf');
 					}
 				}
 			}, 'custom_write' => function($values) {
@@ -682,7 +711,11 @@ function autoConfigSettings() {
 		//
 		'Radio monitor',
 		['requires' => ['mpd_monitor_svc'], 'handler' => 'setSessVarOnly'],
-		['requires' => ['mpd_monitor_opt'], 'handler' => 'setSessVarOnly'],
+		['requires' => ['mpd_monitor_opt'], 'handler' => function($values) {
+			if (autoCfgChk('mpd_monitor_opt', $values['mpd_monitor_opt'], preg_match('/^[A-Za-z0-9,]*$/', $values['mpd_monitor_opt']) === 1)) {
+				$_SESSION['mpd_monitor_opt'] = $values['mpd_monitor_opt'];
+			}
+		}],
 		//
 		// Multiroom
 		//
@@ -811,8 +844,10 @@ function autoConfigSettings() {
 		'Rotary encoder',
 		['requires' => ['rotaryenc'], 'handler' => 'setSessVarOnly'],
 		['requires' => ['rotenc_params'], 'handler' => function($values) {
-			phpSession('write', 'rotenc_params', $values['rotenc_params']);
-			sysCmd('sed -i "/ExecStart/c\ExecStart=' . '/var/www/daemon/rotenc.py ' . $values['rotenc_params'] . '"' . ' /lib/systemd/system/rotenc.service');
+			if (autoCfgChk('rotenc_params', $values['rotenc_params'], preg_match('/^[0-9 ]+$/', $values['rotenc_params']) === 1)) {
+				phpSession('write', 'rotenc_params', $values['rotenc_params']);
+				sysCmd('sed -i "/ExecStart/c\ExecStart=' . '/var/www/daemon/rotenc.py ' . $values['rotenc_params'] . '"' . ' /lib/systemd/system/rotenc.service');
+			}
 		}],
 		'GPIO Buttons',
 		['requires' => ['gpio_svc'], 'handler' => 'setSessVarOnly'],
