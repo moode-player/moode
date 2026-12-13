@@ -684,6 +684,12 @@ class CamillaDsp {
         sysCmd('/var/www/util/sysutil.sh set-cdspvol ' . $vol . ($live ? ' live' : ''));
     }
 
+    // CamillaDSP volume set to the volume knob: CamillaDSP starts at it when it becomes the volume control
+    static function setCDSPVolToKnob() {
+        $volKnob = sqlRead('cfg_system', sqlConnect(), 'volknob')[0]['value'];
+        self::setCDSPVolTo0dB(round(self::calcMappedDbVol($volKnob, $_SESSION['camilladsp_volume_range']), 1), true);
+    }
+
     static function calcMappedDbVol($volume, $dynamic_range) {
         $x = $volume / 100.0;
         $y = pow(10, $dynamic_range / 20);

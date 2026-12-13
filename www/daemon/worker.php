@@ -3144,6 +3144,9 @@ function runQueuedJob() {
 			$queueArgs = explode(',', $_SESSION['w_queueargs']);
 			$deviceChange = $queueArgs[0];
 			$mixerChange = $queueArgs[1];
+			if ($mixerChange == 'camilladsp' && $_SESSION['camilladsp'] != 'off') {
+				CamillaDSP::setCDSPVolToKnob();
+			}
 
 			// Start Camilla volume sync if indicated
 			$serviceCmd = CamillaDSP::isMPD2CamillaDSPVolSyncEnabled() ? 'start' : 'stop';
