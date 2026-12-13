@@ -15,6 +15,9 @@
 #
 ################################################################################
 
+Packages
+- UPD: MPD 0.25.2
+
 Security
 - UPD: Validate btcmd parameter and HTML escape the command output
 - UPD: Remove backup/restore user supplied script option (inherently dangerous)
