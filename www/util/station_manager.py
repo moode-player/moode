@@ -28,6 +28,7 @@ import sys
 import csv
 import re
 import hashlib
+import subprocess
 
 VERSION = "1.2"
 
@@ -336,6 +337,18 @@ Version=2"""
 			data = json.load(backup.open('station_data.json', 'r'))
 
 		data = self.correct_version_differences(data)
+
+		# Station names become file names: same rule as chkName() in the WebUI
+		for key in ['stations', 'stations_deleted']:
+			if key in data:
+				valid = []
+				for station in data[key]:
+					if re.search(r'[/\x00-\x1f\x7f]', str(station['name'])):
+						print('Skip station with an invalid name: {}'.format(repr(station['name'])))
+					else:
+						valid.append(station)
+				data[key] = valid
+
 		return data
 
 	def do_import(self, scope, how):
@@ -423,9 +436,9 @@ Version=2"""
 			if field in station.keys() and field !='type' and field !='monitor':
 				values.append("{}='{}'".format( field, self.escape(station[field]) if station[field] != "NULL" else ""))
 
-		query = 'UPDATE cfg_radio SET {} WHERE name="{}";'.format(', '.join(values), station['name'] )
+		query = 'UPDATE cfg_radio SET {} WHERE name=?;'.format(', '.join(values))
 		cursor = self.conn.cursor()
-		cursor.execute(query)
+		cursor.execute(query, (station['name'],))
 
 	def generate_station_pls(self, station_name, station_url):
 		with open(os.path.join(StationManager.RADIO_PLS_PATH, '{}.pls'.format(station_name)), 'w') as pls_file:
@@ -441,8 +454,8 @@ Version=2"""
 					image_file.write( backup.read(os.path.join(self.archive_images_location, 'thumbs', '{}.jpg'.format(name)) ) )
 			except KeyError:
 				print("Warning: Missing station logo thumb for '{}', generating one".format(name))
-				os.system('ffmpeg -v 20 -y -i "{}" -s 200x200 "{}"'.format(os.path.join(self.radio_logos_path, '{}.jpg'.format(name))
-																		,os.path.join(self.radio_logos_path, 'thumbs', '{}.jpg'.format(name)) ) )
+				subprocess.run(['ffmpeg', '-v', '20', '-y', '-i', os.path.join(self.radio_logos_path, '{}.jpg'.format(name)),
+					'-s', '200x200', os.path.join(self.radio_logos_path, 'thumbs', '{}.jpg'.format(name))])
 
 			try:
 				with open(os.path.join(self.radio_logos_path, 'thumbs', '{}_sm.jpg'.format(name)), 'wb') as image_file:
@@ -450,8 +463,8 @@ Version=2"""
 			except KeyError:
 				if self.db_ver >= 7:
 					print("Warning: Missing station logo thumb for '{}', generating one".format(name))
-					os.system('ffmpeg -v 20 -y -i "{}" -s 80x80 "{}"'.format(os.path.join(self.radio_logos_path, '{}.jpg'.format(name))
-																		,os.path.join(self.radio_logos_path, 'thumbs', '{}_sm.jpg'.format(name)) ) )
+					subprocess.run(['ffmpeg', '-v', '20', '-y', '-i', os.path.join(self.radio_logos_path, '{}.jpg'.format(name)),
+						'-s', '80x80', os.path.join(self.radio_logos_path, 'thumbs', '{}_sm.jpg'.format(name))])
 
 
 		except KeyError as e:
@@ -485,8 +498,7 @@ Version=2"""
 			if os.path.exists(thumb_file_sm):
 				os.remove(thumb_file_sm)
 			if type(scope) == list:
-				query = 'delete from cfg_radio where name="{}"'.format(station['name'])
-				cursor.execute(query)
+				cursor.execute('delete from cfg_radio where name=?', (station['name'],))
 
 		if type(scope) != list:
 			query = 'delete from cfg_radio where id!=499{}'.format(self.get_scope_selector(scope))
@@ -658,7 +670,7 @@ Version=2"""
 		print('(Re)generated %d stations pls files' %len(stations))
 
 	def escape(self, value):
-		escape_chars = {"'": "''", "\"": "\\\""}
+		escape_chars = {"'": "''"}
 		for ch in escape_chars.keys():
 			if ch in value:
 				value = value.replace(ch, escape_chars[ch])
