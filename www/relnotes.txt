@@ -19,11 +19,17 @@ Security
 - UPD: Validate btcmd parameter and HTML escape the command output
 - UPD: Remove backup/restore user supplied script option (inherently dangerous)
 - UPD: Sanitize ini values in backup/restore autocfg handlers
+- UPD: Check the autocfg values before they reach a shell command or the database (PR967 @Gjuju)
+- UPD: Pass the autocfg names and the ready-script wait as plain shell arguments (PR964 @Gjuju)
+- UPD: Radio Browser: only fetch station logos from public addresses (PR962 @Gjuju)
 
 Updates
 - UPD: Add program version info to (i) help in Renderer Config
 - UPD: Rework CamillaDSP file management into tables (PR957 @Gjuju)
 - UPD: Activate CamillaDSP configs through one method (PR958 @Gjuju)
+- UPD: Escape the Bluetooth controller output shown in blu-config (PR966 @Gjuju)
+- UPD: Check station names read from an import archive (PR965 @Gjuju)
+- UPD: Restore only the entries a backup writes (PR963 @Gjuju)
 
 Bug fixes
 - FIX: Renderer Resume MPD not waiting for ALSA output to close
@@ -31,6 +37,7 @@ Bug fixes
 - FIX: After restore, Soloist is ON but no API key
 - FIX: Recently Added typeerror when no tracks (PR952 @gbh_uk)
 - FIX: Clock Radio events are skipped when DST occurs (PR956 @Gjuju)
+- FIX: Fix loud burst when the volume type switches to CamillaDSP (PR960 @Gjuju)
 
 ################################################################################
 #
