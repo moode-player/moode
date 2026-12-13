@@ -79,6 +79,19 @@
 				</span>
 			</div>
 
+			<label class="control-label">USB audio hotplug</label>
+			<div class="controls">
+				<div class="toggle">
+					<label class="toggle-radio toggle-usb-audio-hotplug" for="toggle-usb-audio-hotplug-2">ON </label>$_select[usb_audio_hotplug_on]
+					<label class="toggle-radio toggle-usb-audio-hotplug" for="toggle-usb-audio-hotplug-1">OFF</label>$_select[usb_audio_hotplug_off]
+				</div>
+				<button id="btn-set-usb-audio-hotplug" class="hide btn btn-primary btn-small config-btn-set btn-submit" type="submit" name="update_usb_audio_hotplug" value="novalue"><i class="fa fa-solid fa-sharp fa-arrow-turn-down-left"></i></button>
+				<a aria-label="Help" class="config-info-toggle" data-cmd="info-usb-audio-hotplug" href="#notarget"><i class="fa-regular fa-sharp fa-info-circle"></i></a>
+				<span id="info-usb-audio-hotplug" class="config-help-info">
+					Automaticly configure the Audio output when a USB audio device is connected.
+				</span>
+			</div>
+
 			<div class="config-horiz-rule"></div>
 
 			<label class="control-label" for="i2sdevice">Named I2S device</label>

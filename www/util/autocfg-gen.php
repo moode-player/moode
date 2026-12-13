@@ -72,6 +72,7 @@ $currentSettings['bt_auto_disconnect'] = $_SESSION['bt_auto_disconnect'];
 $currentSettings['alsavolume_max_pa'] = $_SESSION['alsavolume_max_pa'];
 // Audio: ALSA
 $currentSettings['alsa_empty_retry'] = $_SESSION['alsa_empty_retry'];
+$currentSettings['usb_audio_hotplug'] = $_SESSION['usb_audio_hotplug'];
 // Library
 $currentSettings['lib_scope'] = $_SESSION['lib_scope'];
 $currentSettings['lib_active_search'] = $_SESSION['lib_active_search'];

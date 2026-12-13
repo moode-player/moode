@@ -93,6 +93,13 @@ if (isset($_POST['update_alsa_empty_retry'])) {
 	}
 }
 
+// USB audio hotplug auto-configure
+if (isset($_POST['update_usb_audio_hotplug'])) {
+	if (isset($_POST['usb_audio_hotplug'])) {
+		$_SESSION['usb_audio_hotplug'] = $_POST['usb_audio_hotplug'];
+	}
+}
+
 // I2S AUDIO DEVICE
 
 // Flag that controls what is displayed in the Output device field after changing I2S device or overlay
@@ -422,6 +429,11 @@ if ($_SESSION['camilladsp'] != 'off') {
 $_select['alsa_empty_retry'] .= "<option value=\"12\" " . (($_SESSION['alsa_empty_retry'] == '12') ? "selected" : "") . ">1 min (Default)</option>\n";
 $_select['alsa_empty_retry'] .= "<option value=\"24\" " . (($_SESSION['alsa_empty_retry'] == '24') ? "selected" : "") . ">2 mins</option>\n";
 $_select['alsa_empty_retry'] .= "<option value=\"36\" " . (($_SESSION['alsa_empty_retry'] == '36') ? "selected" : "") . ">3 mins</option>\n";
+// USB audio hotplug auto-configure
+$autoClick = " onchange=\"autoClick('#btn-set-usb-audio-hotplug');\"";
+$_select['usb_audio_hotplug_on']  .= "<input type=\"radio\" name=\"usb_audio_hotplug\" id=\"toggle-usb-audio-hotplug-1\" value=\"1\" " . (($_SESSION['usb_audio_hotplug'] == 1) ? "checked=\"checked\"" : "") . $autoClick . ">\n";
+$_select['usb_audio_hotplug_off'] .= "<input type=\"radio\" name=\"usb_audio_hotplug\" id=\"toggle-usb-audio-hotplug-2\" value=\"0\" " . (($_SESSION['usb_audio_hotplug'] == 0) ? "checked=\"checked\"" : "") . $autoClick . ">\n";
+
 // Named I2S devices
 $result = sqlQuery("SELECT name FROM cfg_audiodev WHERE iface='I2S' AND list='yes'", $dbh);
 sort($result);

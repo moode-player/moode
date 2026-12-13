@@ -372,6 +372,7 @@ function autoConfigSettings() {
 			$arg = ($values['i2sdevice'] == 'None' && $_SESSION['i2soverlay'] == 'None') ? 'autocfg' : '';
 			cfgI2SDevice($arg);
 		}],
+		['requires' => ['usb_audio_hotplug'], 'handler' => 'setSessVarOnly'],
 		'ALSA',
 		['requires' => ['cardnum'], 'handler' => 'setSessVarSqlInt'],
 		['requires' => ['amixname'], 'handler' => function($values) {

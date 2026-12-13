@@ -681,6 +681,10 @@ if (!isset($_SESSION['crossfeed'])) {
 if (!isset($_SESSION['eqfa12p'])) {
 	$_SESSION['eqfa12p'] = 'Off';
 }
+// USB audio hotplug auto-configure
+if (!isset($_SESSION['usb_audio_hotplug'])) {
+	$_SESSION['usb_audio_hotplug'] = '0';
+}
 
 // Cards
 $padLength = 16;
@@ -3121,7 +3125,7 @@ function runQueuedJob() {
 					break;
 				}
 			}
-			workerLog('worker: USB audio hotplug: output device ' . $cardNum . ':' . $deviceName);
+			workerLog('worker: USB audio hotplug: Output device ' . $cardNum . ':' . $deviceName);
 			setOutputDevice($cardNum, $deviceName);
 			$_SESSION['w_queueargs'] = '1,0'; // $deviceChange,$mixerChange
 			// Fall through to mpdcfg
