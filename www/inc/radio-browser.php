@@ -18,7 +18,8 @@ require_once __DIR__ . '/session.php';
 require_once __DIR__ . '/sql.php';
 
 // HTTP GET with moOde's stream-context convention (no curl in core)
-function rbHttpGet($url, $timeout = 10, $acceptJson = false) {
+// $publicOnly: the URL comes from a client, only fetch it (and each redirect) from a public address
+function rbHttpGet($url, $timeout = 10, $acceptJson = false, $publicOnly = false) {
 	$header = "User-Agent: " . RADIOBROWSER_UA . "\r\n";
 	if ($acceptJson) {
 		$header .= "Accept: application/json\r\n";
@@ -28,7 +29,7 @@ function rbHttpGet($url, $timeout = 10, $acceptJson = false) {
 		'protocol_version' => (float)'1.1',
 		'timeout' => (float)$timeout,
 		'header' => $header,
-		'follow_location' => 1,
+		'follow_location' => $publicOnly ? 0 : 1,
 		'max_redirects' => 3
 	));
 	// The context 'timeout' only bounds the READ; the http:// wrapper uses
@@ -36,11 +37,83 @@ function rbHttpGet($url, $timeout = 10, $acceptJson = false) {
 	// dead/silent host hangs up to 60s and search (30 fetches) stalls for minutes.
 	// Cap both so each fetch is capped at ~$timeout, like the plugin's cURL TIMEOUT.
 	$prevSocketTimeout = ini_set('default_socket_timeout', (string)(int)ceil($timeout));
-	$data = @file_get_contents($url, false, stream_context_create($options));
+	$context = stream_context_create($options);
+	$data = false;
+	for ($hop = 0; $hop <= 3; $hop++) {
+		if ($publicOnly && !rbPublicUrl($url)) {
+			$data = false;
+			break;
+		}
+		$data = @file_get_contents($url, false, $context);
+		if (!$publicOnly || $data === false) {
+			break;
+		}
+		$location = rbRedirectLocation($url, http_get_last_response_headers() ?? array());
+		if ($location === '') {
+			break;
+		}
+		$url = $location;
+		$data = false;
+	}
 	if ($prevSocketTimeout !== false) {
 		ini_set('default_socket_timeout', $prevSocketTimeout);
 	}
 	return $data;
+}
+
+// True if the URL is http(s) and every address of its host is a public one
+function rbPublicUrl($url) {
+	$parts = parse_url($url);
+	if ($parts === false || empty($parts['host']) ||
+		!in_array(strtolower($parts['scheme'] ?? ''), array('http', 'https'), true)) {
+		return false;
+	}
+	$host = trim($parts['host'], '[]');
+	if (filter_var($host, FILTER_VALIDATE_IP) !== false) {
+		$addresses = array($host);
+	} else {
+		$addresses = gethostbynamel($host) ?: array();
+		foreach (@dns_get_record($host, DNS_AAAA) ?: array() as $record) {
+			if (($record['type'] ?? '') == 'AAAA') {
+				$addresses[] = $record['ipv6'];
+			}
+		}
+	}
+	if (empty($addresses)) {
+		return false;
+	}
+	foreach ($addresses as $address) {
+		if (filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_GLOBAL_RANGE) === false) {
+			return false;
+		}
+	}
+	return true;
+}
+
+// Absolute URL of a 3xx response's Location header, '' if the response is not a redirect
+function rbRedirectLocation($url, $headers) {
+	if (!preg_match('#^HTTP/\S+\s+3\d\d#', $headers[0] ?? '')) {
+		return '';
+	}
+	$location = '';
+	foreach ($headers as $line) {
+		if (stripos($line, 'Location:') === 0) {
+			$location = trim(substr($line, 9));
+		}
+	}
+	if ($location === '' || preg_match('#^[a-z][a-z0-9+.-]*://#i', $location)) {
+		return $location;
+	}
+	$parts = parse_url($url);
+	$origin = $parts['scheme'] . '://' . $parts['host'] . (isset($parts['port']) ? ':' . $parts['port'] : '');
+	if (str_starts_with($location, '//')) {
+		return $parts['scheme'] . ':' . $location;
+	}
+	if (str_starts_with($location, '/')) {
+		return $origin . $location;
+	}
+	$path = $parts['path'] ?? '/';
+	return $origin . substr($path, 0, strrpos($path, '/') + 1) . $location;
 }
 
 // Discover the current API server list, per radio-browser.info guidance ("get a list
@@ -149,7 +222,7 @@ function rbFetchImageData($favicon) {
 		return false;
 	}
 	if (preg_match('#^https?://#i', $favicon)) {
-		$data = rbHttpGet($favicon, 8);
+		$data = rbHttpGet($favicon, 8, false, true);
 		return ($data !== false && strlen($data) > 100) ? $data : false;
 	}
 	// Local same-origin path (e.g. a cached favicon under imagesw/rb-logos/)
@@ -455,7 +528,7 @@ function rbPruneOrphanStations($keepUrl = '') {
 // Recent both return raw favicon URLs, so every tile's <img> points here — a single
 // render path. The browser loads logos in parallel and a slow/dead host only delays its
 // own tile. Content-Type is set from the bytes (getimagesize), not the cache filename,
-// so JPG/PNG are served correctly; 302s to the default cover on miss.
+// so JPG/PNG are served correctly; 302s to the default cover on miss or non-image bytes.
 function rbServeLogo($url) {
 	if (session_status() === PHP_SESSION_ACTIVE) {
 		session_write_close(); // release the session lock so parallel image requests don't serialise
@@ -465,11 +538,12 @@ function rbServeLogo($url) {
 	if ($url !== '' && preg_match('#^https?://#i', $url) && !str_contains($url, 'encrypted-tbn0.gstatic.com')) {
 		$hash = md5($url);
 		$path = RADIOBROWSER_IMAGE_CACHE . '/' . $hash . '.png';
-		if (file_exists($path) && (time() - filemtime($path) < RADIOBROWSER_CACHE_TTL_STATIC)) {
+		if (file_exists($path) && (time() - filemtime($path) < RADIOBROWSER_CACHE_TTL_STATIC) && @getimagesize($path)) {
 			$file = $path;
 		} else {
-			$data = rbHttpGet($url, 4);
-			if ($data !== false && strlen($data) > RADIOBROWSER_IMAGE_MIN_SIZE && strlen($data) < RADIOBROWSER_IMAGE_MAX_SIZE) {
+			$data = rbHttpGet($url, 4, false, true);
+			if ($data !== false && strlen($data) > RADIOBROWSER_IMAGE_MIN_SIZE && strlen($data) < RADIOBROWSER_IMAGE_MAX_SIZE &&
+				@getimagesizefromstring($data)) {
 				if (@file_put_contents($path, $data)) {
 					$file = $path;
 				}
@@ -481,8 +555,7 @@ function rbServeLogo($url) {
 		exit;
 	}
 	$info = @getimagesize($file);
-	$type = ($info && !empty($info['mime'])) ? $info['mime'] : 'image/png';
-	header('Content-Type: ' . $type);
+	header('Content-Type: ' . $info['mime']);
 	header('Cache-Control: public, max-age=86400');
 	header('Content-Length: ' . filesize($file));
 	readfile($file);
