@@ -11,17 +11,24 @@ jQuery(document).ready(function($) { 'use strict';
 	}
 
 	// Orientation change
-	screen.orientation.addEventListener("change", (event) => {
-		//console.log(`New orientation: ${event.target.type}`);
-		if (event.target.type.includes('portrait')) {
-			setTimeout(function() {
-				window.scrollTo(0,0);
+	if (screen.orientation) {
+		screen.orientation.addEventListener("change", (event) => {
+			//console.log(`New orientation: ${event.target.type}`);
+			if (event.target.type.includes('portrait')) {
+				setTimeout(function() {
+					window.scrollTo(0,0);
+					window.location.reload();
+				}, 250);
+			} else {
 				window.location.reload();
-			}, 250);
-		} else {
+			}
+		});
+	} else {
+		// iOS < 16.4: no screen.orientation
+		window.addEventListener('orientationchange', function() {
 			window.location.reload();
-		}
-	});
+		});
+	}
 
     GLOBAL.scriptSection = 'panels';
 
