@@ -3112,7 +3112,7 @@ function runQueuedJob() {
 				$_SESSION['usb_audio_prev'] = array_slice($prevDevices, -8);
 			} else {
 				// Switch back to the most recent previous device still present if the current one was unplugged
-				if (getAlsaCardNumForDevice($_SESSION['adevname']) != ALSA_EMPTY_CARD) {
+				if ($queueArgs[1] != $_SESSION['cardnum']) {
 					break;
 				}
 				$cardNum = ALSA_EMPTY_CARD;
