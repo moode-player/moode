@@ -31,6 +31,10 @@ Security
 - UPD: Radio Browser: only fetch station logos from public addresses (PR962 @Gjuju)
 - UPD: Escape quoted names sent to MPD (PR971 @gbh-uk, PR973 @Gjuju)
 
+Radio stations
+- NEW: Solar Radio
+- DEL: NME 1 & 2 (not broadcasting)
+
 Updates
 - UPD: Add support for Browsers without screen.orientation (PR970 @Gjuju)
 - UPD: Add program version info to (i) help in Renderer Config
