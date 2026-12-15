@@ -7,6 +7,7 @@
 require_once __DIR__ . '/inc/common.php';
 require_once __DIR__ . '/inc/alsa.php';
 require_once __DIR__ . '/inc/cdsp.php';
+require_once __DIR__ . '/inc/eq.php';
 require_once __DIR__ . '/inc/mpd.php';
 require_once __DIR__ . '/inc/music-library.php';
 require_once __DIR__ . '/inc/session.php';
@@ -224,7 +225,7 @@ if ($_SESSION['invert_polarity'] == '1') {
 	$dsp = 'Graphic EQ &rarr; ';
 	$outputMode = ($_SESSION['peppy_display'] == '1' || $_SESSION['enable_peppyalsa'] == '1') ? $_SESSION['alsa_output_mode'] : 'plughw';
 } else if (getCamillaDspConfigName($_SESSION['camilladsp']) != 'Off') {
-	$dsp = 'CamillaDSP &rarr; ';
+	$dsp = Eq::isActive() ? 'Equalizer &rarr; ' : 'CamillaDSP &rarr; ';
 	$outputMode = $_SESSION['alsa_output_mode'];
 } else {
 	$dsp = '';
@@ -300,10 +301,11 @@ if ($aplActive == '1' || $spotActive == '1' || $qbzActive == '1' || $solActive =
 	if ($aplActive == '1' || $spotActive == '1' || $qbzActive == '1' || $solActive == '1') {
 		$_peq = $_SESSION['eqfa12p'] == 'Off' ? 'off' : $_SESSION['eqfa12p'];
 		$_geq = $_SESSION['alsaequal'] == 'Off' ? 'off' : $_SESSION['alsaequal'];
-        $_camilladsp = getCamillaDspConfigName($_SESSION['camilladsp']);
+		list($_eq, $_camilladsp) = getEqAndCamillaDsp($dbh);
 	} else {
 		$_peq = 'off';
 		$_geq = 'off';
+		$_eq = 'off';
         $_camilladsp = 'off';
 	}
 } else {
@@ -353,7 +355,7 @@ if ($aplActive == '1' || $spotActive == '1' || $qbzActive == '1' || $solActive =
 	// Equalizers
 	$_peq = $_SESSION['eqfa12p'] == 'Off' ? 'off' : $_SESSION['eqfa12p'];
 	$_geq = $_SESSION['alsaequal'] == 'Off' ? 'off' : $_SESSION['alsaequal'];
-    $_camilladsp = getCamillaDspConfigName($_SESSION['camilladsp']);
+	list($_eq, $_camilladsp) = getEqAndCamillaDsp($dbh);
 	// Replaygain and volume normalization
 	$_replaygain = $cfgMPD['replaygain'];
 	$_vol_normalize = $cfgMPD['volume_normalization'] == 'no' ? 'off' : $cfgMPD['volume_normalization'];
@@ -448,6 +450,7 @@ if ($optionArg == '-json') {
 		'crossfeed' => $_crossfeed,
 		'peq' => $_peq,
 		'geq' => $_geq,
+		'eq' => $_eq,
 		'camilladsp' => $_camilladsp,
 		'volume_mixer' => $_volume_mixer,
 		'volume_levels' => $_volume_levels,
@@ -464,8 +467,18 @@ if ($optionArg == '-json') {
 	$array = str_replace('&rarr;', '->', $array);
 	echo json_encode($array, JSON_FORCE_OBJECT);
 } else {
+	$_eq = htmlspecialchars($_eq, ENT_QUOTES);
 	$tpl = 'audioinfo.html';
 	eval('echoTemplate("' . getTemplate("templates/$tpl") . '");');
+}
+
+// The Equalizer is a CamillaDSP config of its own: shown by its curve name
+function getEqAndCamillaDsp($dbh) {
+	if (Eq::isActive()) {
+		$eq = new Eq($dbh);
+		return array($eq->getCurves()[$eq->getActiveId()] ?? 'on', 'off');
+	}
+	return array('off', getCamillaDspConfigName($_SESSION['camilladsp']));
 }
 
 function getCamillaDspConfigName($config) {
