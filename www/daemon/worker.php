@@ -2605,11 +2605,11 @@ function chkClockRadio($lastCheck, $now) {
 			workerLog('worker: CRITICAL ERROR: chkClockRadio(): Connection to MPD failed');
 		} else {
 			// Check the Queue
-			sendMpdCmd($sock, 'playlistfind file ' . '"' . $_SESSION['clkradio_item'] . '"');
+			sendMpdCmd($sock, 'playlistfind file ' . '"' . escapeDblQuotes($_SESSION['clkradio_item']) . '"');
 			$resp = readMpdResp($sock);
 			if (rtrim($resp) == 'OK') {
 				// Not in the Queue so add it to the end
-				sendMpdCmd($sock, 'addid ' . '"' . $_SESSION['clkradio_item'] . '"');
+				sendMpdCmd($sock, 'addid ' . '"' . escapeDblQuotes($_SESSION['clkradio_item']) . '"');
 				$resp = readMpdResp($sock);
 				$mpdCmd = 'playid ' . parseMpdRespAsArray($resp)['Id'];
 			} else {

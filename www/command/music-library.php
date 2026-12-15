@@ -123,7 +123,7 @@ function searchMpdDb($sock, $querytype, $query = '') {
 			}
 		// Search all tags
 		case 'any':
-			sendMpdCmd($sock, 'search any "' . html_entity_decode($query) . '"');
+			sendMpdCmd($sock, 'search any "' . escapeDblQuotes(html_entity_decode($query)) . '"');
 			break;
 		// Search specified tags
 		case 'specific':
