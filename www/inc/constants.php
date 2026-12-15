@@ -247,6 +247,7 @@ const CFG_DISABLE_WIFI = 'disable-wifi';
 const CFG_DISPLAY_AUTODETECT = 'display_auto_detect=1';
 const CFG_PITOUCH_INVERTXY = 'vc4-kms-dsi-7inch,invx,invy';
 const CFG_EXTERNAL_ANTENNA = 'dtparam=ant2';
+const CFG_USB_OTG_MODE = 'dtoverlay=dwc2,dr_mode=peripheral';
 // Boot cmdline.txt managed params
 const CFG_PITOUCH_ROTATE_180 = 'video=DSI-1:800x480@60,rotate=180';
 const CFG_PI_HEADPHONE_JACK_ENABLE = 'snd_bcm2835.enable_headphones=1';

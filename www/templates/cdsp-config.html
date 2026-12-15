@@ -27,7 +27,7 @@
 			To use CamillaDSP turn off all other DSP, EQ and Multiroom options in Audio and Multiroom Config.
 		</p>
 
-		<div class="config-horiz-rule">General</div>
+		<!--div class="config-horiz-rule">General</div-->
 
 		<div class="control-group">
 			<label class="control-label" for="cdsp-mode">Signal processing</label>
@@ -60,9 +60,9 @@
 					ALSA: $_alsa_output_mode
 				</span>
 				<span id="info-cdsp-use-default-device" class="config-help-info">
-					<b>ON:</b> Use the output device and mode defined in Audio Config and a Playback bit depth equal to the highest bit depth reported by the audio device.
+					<b>On:</b> Use the output device and mode defined in Audio Config and a Playback bit depth equal to the highest bit depth reported by the audio device.
 					Apply overwrites the capture and playback devices in the selected configuration file.<br>
-					<b>OFF:</b> Specify device options using the Pipeline editor for example if you want to create a multi-channel crossover or set a specific Playback bit depth.
+					<b>Off:</b> Specify device options using the Pipeline editor for example if you want to create a multi-channel crossover or set a specific Playback bit depth.
 				</span>
 			</div>
 
@@ -135,18 +135,15 @@
 
 		<a id="pipeline-editor"></a>
 
-		<legend>Pipeline editor
-			<a href="cdsp-configeditor.php" target="camillagui"><button class="legend-config btn btn-medium btn-primary" $_open_camillagui_disabled>Open</button></a>
+		<legend>Pipeline
+			<a href="cdsp-configeditor.php" target="camillagui"><button class="legend-config btn btn-medium btn-primary">Open</button></a>
 		</legend>
 
-		<div class="control-group">
-			<span class="config-help-static $_camillagui_notfound_show" >
-				<span style='color: red'>&#10007;</span> Pipeline editor not found or not installed.
-			</span>
-			<span class="config-help-static $_camillagui_status_problems">
-				<span style='color: red'>&#10007;</span> Unknown problem with Pipeline editor.
-			</span>
+		<p class="sub-legend">
+			Pipeline editor is the native control panel for CamillaDSP that provides access to all DSP options.
+		</p>
 
+		<div class="control-group">
 			<label class="control-label">Enable</label>
 			<div class="controls">
 				<div class="toggle">
@@ -171,6 +168,39 @@
 					Show advanced Pipeline Editor options for example Resampling and Playback/Capture device settings.
 				</span>
 				<button id="btn-update-camilla-gui-expert" class="btn btn-medium btn-primary btn-submit" type="submit" name="update_camillagui_expert" value="1" style="display:none"/>
+			</div>
+		</div>
+	</form>
+
+	<!-- HEADBOX DSP CONTROL PANEL -->
+
+	<form class="form-horizontal" action="#headbox" method="post">
+		<input type="hidden" name="csrf_token" value="$_csrf_token">
+
+		<a id="headbox"></a>
+
+		<legend>Headbox
+			<a href="http://$_ip_address:9090" class="legend-config btn btn-medium btn-primary target-blank-link" target="_blank">Open</a>
+		</legend>
+
+		<p class="sub-legend">
+			Headbox is a custom control panel for CamillaDSP that provides a specific set DSP options for both Headphone and Speaker based audio systems.
+		</p>
+
+		<div class="control-group">
+			<label class="control-label">USB OTG mode</label>
+			<div class="controls">
+				<div class="toggle">
+					<label class="toggle-radio toggle-usb-otg-mode" for="toggle-usb-otg-mode-2">ON </label>$_select[usb_otg_mode_on]
+					<label class="toggle-radio toggle-usb-otg-mode" for="toggle-usb-otg-mode-1">OFF</label>$_select[usb_otg_mode_off]
+				</div>
+				<a aria-label="Help" class="config-info-toggle" data-cmd="info-usb-otg-mode" href="#notarget"><i class="fa-regular fa-sharp fa-info-circle"></i></a>
+				<span id="info-usb-otg-mode" class="config-help-info">
+					Enable USB On-The-Go (OTG) mode where the USB-C port is configured as Peripheral mode and accepts data from a USB host.
+					This allows the Raspberry Pi to function as a Sound Card.<br>
+					Note: Only Pi-4/5 support this mode.
+				</span>
+				<button id="btn-update-usb-otg-mode" class="btn btn-medium btn-primary btn-submit" type="submit" name="update_usb_otg_mode" value="1" style="display:none"/>
 			</div>
 		</div>
 	</form>

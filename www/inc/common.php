@@ -939,6 +939,14 @@ function updBootConfigTxt($action, $value) {
 			// $value: '#' or ''
 			sysCmd('sed -i /' . CFG_EXTERNAL_ANTENNA . "/c\\" . $value . CFG_EXTERNAL_ANTENNA . ' ' . BOOT_CONFIG_TXT);
 			break;
+		case 'upd_usb_otg_mode':
+			// Remove
+			sysCmd('sed -i "/' . CFG_USB_OTG_MODE . '/d"'  . ' ' . BOOT_CONFIG_TXT );
+			// Add back if indicated
+			if ($value == '1') {
+				sysCmd('sed -i "/\[all\]/a ' . CFG_USB_OTG_MODE  . '" ' . BOOT_CONFIG_TXT );
+			}
+			break;
 	}
 }
 

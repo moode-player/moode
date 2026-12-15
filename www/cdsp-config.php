@@ -53,15 +53,21 @@ if (isset($_POST['save']) && $_POST['save'] == '1') {
 	// Signal processing
 	phpSession('write', 'camilladsp', $newMode);
 	$cdsp->activateConfig($newMode, $currentMode);
-}
 
 // PIPELINE EDITOR
-else if (isset($_POST['camillaguistatus']) && isset($_POST['update_camillagui']) && $_POST['update_camillagui'] == '1') {
+
+} else if (isset($_POST['camillaguistatus']) && isset($_POST['update_camillagui']) && $_POST['update_camillagui'] == '1') {
 	// Pipeline editor status toggle
  	$cdsp->changeCamillaStatus($_POST['camillaguistatus']);
 } else if (isset($_POST['camillaguiexpertstatus']) && isset($_POST['update_camillagui_expert']) && $_POST['update_camillagui_expert'] == '1') {
 	// Pipeline editor expert mode toggle
 	$cdsp->setGuiExpertMode($_POST['camillaguiexpertstatus'] == '1');
+
+// HEADBOX USB OTG
+
+} else if (isset($_POST['update_usb_otg_mode']) && $_POST['update_usb_otg_mode'] == '1') {
+	$_SESSION['usb_otg_mode'] = $_POST['usb_otg_mode'];
+	submitJob('usb_otg_mode', $_POST['usb_otg_mode'], NOTIFY_TITLE_INFO, NOTIFY_MSG_SYSTEM_RESTART_REQD);
 
 // FILE MANAGEMENT
 
@@ -114,6 +120,7 @@ else if (isset($_POST['camillaguistatus']) && isset($_POST['update_camillagui'])
 	$selectedConfig = $configFileBaseName;
 	$_SESSION['notify']['title'] = NOTIFY_TITLE_INFO;
 	$_SESSION['notify']['msg'] = 'Upload completed.';
+
 // CONVOLUTION
 } else if ($selectedCoeff && isset($_POST['remove']) && $_POST['remove'] == '1') {
 	// Remove
@@ -147,6 +154,7 @@ phpSession('close');
 // HTML TEMPLATE
 
 $_select['version'] = str_replace('CamillaDSP', '', $cdsp->version());
+$_ip_address = $_SESSION['ipaddress'];
 
 if ($_SESSION['invert_polarity'] != '0' ||
  	$_SESSION['crossfeed'] != 'Off' ||
@@ -197,9 +205,12 @@ $_select['camillagui_on'] .= "<input type=\"radio\" name=\"camillaguistatus\" id
 $_select['camillagui_off'] .= "<input type=\"radio\" name=\"camillaguistatus\" id=\"toggle-camillagui-2\" value=\"0\" " . (($camillaGuiStatus != CGUI_CHECK_ACTIVE) ? "checked=\"checked\"" : $camillaGuiClickHandler) . " >\n";
 $_select['camillaguiexpert_on'] .= "<input type=\"radio\" name=\"camillaguiexpertstatus\" id=\"toggle-camillaguiexpert-1\" value=\"1\" " . (($cdsp->getGuiExpertMode() == true) ? "checked=\"checked\"" : $camillaGuiExpertClickHandler) . " >\n";
 $_select['camillaguiexpert_off'] .= "<input type=\"radio\" name=\"camillaguiexpertstatus\" id=\"toggle-camillaguiexpert-2\" value=\"0\" " . (($cdsp->getGuiExpertMode() != true) ? "checked=\"checked\"" : $camillaGuiExpertClickHandler) . " >\n";
-$_open_camillagui_disabled = $camillaGuiStatus == CGUI_CHECK_ACTIVE ? '' : 'disabled';
-$_camillagui_notfound_show = $camillaGuiStatus == CGUI_CHECK_NOTFOUND ? '' : 'hide';
-$_camillagui_status_problems = $camillaGuiStatus == CGUI_CHECK_ACTIVE || $camillaGuiStatus == CGUI_CHECK_INACTIVE || $camillaGuiStatus == CGUI_CHECK_NOTFOUND? 'hide' : '';
+
+// HEADBOX
+
+$usbOtgModeClickHandler = " onchange=\"autoClick('#btn-update-usb-otg-mode');\"";
+$_select['usb_otg_mode_on']  .= "<input type=\"radio\" name=\"usb_otg_mode\" id=\"toggle-usb-otg-mode-1\" value=\"1\" " . (($_SESSION['usb_otg_mode'] == '1') ? "checked=\"checked\"" : "") . $usbOtgModeClickHandler . ">\n";
+$_select['usb_otg_mode_off'] .= "<input type=\"radio\" name=\"usb_otg_mode\" id=\"toggle-usb-otg-mode-2\" value=\"0\" " . (($_SESSION['usb_otg_mode'] == '0') ? "checked=\"checked\"" : "") . $usbOtgModeClickHandler . ">\n";
 
 // FILE MANAGEMENT
 

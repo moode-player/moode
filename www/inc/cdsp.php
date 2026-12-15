@@ -87,12 +87,12 @@ class CamillaDsp {
             if (empty($ymlCfg['pipeline']) || (key_exists('pipeline', $ymlCfg) && count($ymlCfg['pipeline'])) == 0) {
                 unset($ymlCfg['mixers']);
             }
-            
+
             $yaml = yaml_emit($ymlCfg);
             $yaml = preg_replace('/(: )~(\r?\n)/', '$1null$2', $yaml);
             $yaml = preg_replace('/^---\s*\R/', '', $yaml);
             $yaml = preg_replace('/\R\.\.\.\s*$/', "\n", $yaml);
-            file_put_contents($this->getCurrentConfigFileName(), $yaml);             
+            file_put_contents($this->getCurrentConfigFileName(), $yaml);
         }
     }
 
@@ -616,9 +616,12 @@ class CamillaDsp {
         	}
         } else {
             $ext = substr($config, -4) != '.yml' ? '.yml' : '';
+			if (!file_exists($this->CAMILLA_CONFIG_DIR . '/configs/' . $config . $ext)) {
+				$config = lcfirst($config); // UI does ucfirst()
+			}
         	$parsedConfig = yaml_parse_file($this->CAMILLA_CONFIG_DIR . '/configs/' . $config . $ext);
 			if (is_array($parsedConfig) && key_exists('description', $parsedConfig)) {
-				$description = $parsedConfig['description'];
+				$description = explode("\n", $parsedConfig['description'])[0]; // First line only
 			} else {
 				$description = 'No description available';
 			}
