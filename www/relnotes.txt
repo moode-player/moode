@@ -15,8 +15,12 @@
 #
 ################################################################################
 
+New features
+- NEW: Headbox control panel for CamillaDSP
+
 Packages
 - UPD: MPD 0.25.2
+- UPD: pibuz 2.10.0
 
 Security
 - UPD: Validate btcmd parameter and HTML escape the command output
@@ -25,8 +29,10 @@ Security
 - UPD: Check the autocfg values before they reach a shell command or the database (PR967 @Gjuju)
 - UPD: Pass the autocfg names and the ready-script wait as plain shell arguments (PR964 @Gjuju)
 - UPD: Radio Browser: only fetch station logos from public addresses (PR962 @Gjuju)
+- UPD: Escape quoted names sent to MPD (PR971 @gbh-uk, PR973 @Gjuju)
 
 Updates
+- UPD: Add support for Browsers without screen.orientation (PR970 @Gjuju)
 - UPD: Add program version info to (i) help in Renderer Config
 - UPD: Rework CamillaDSP file management into tables (PR957 @Gjuju)
 - UPD: Activate CamillaDSP configs through one method (PR958 @Gjuju)
@@ -41,6 +47,7 @@ Bug fixes
 - FIX: Recently Added typeerror when no tracks (PR952 @gbh_uk)
 - FIX: Clock Radio events are skipped when DST occurs (PR956 @Gjuju)
 - FIX: Fix loud burst when the volume type switches to CamillaDSP (PR960 @Gjuju)
+- FIX: USB audio hotplug remove for two devices of the same name (PR969 @Gjuju)
 
 ################################################################################
 #
