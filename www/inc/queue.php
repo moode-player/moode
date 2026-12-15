@@ -118,7 +118,7 @@ function addGroupToQueue($songs) {
 
 // Find a file or album in the Queue
 function findInQueue($sock, $tag, $search) {
-	sendMpdCmd($sock, 'playlistfind ' . $tag . ' "' . $search . '"');
+	sendMpdCmd($sock, 'playlistfind ' . $tag . ' "' . escapeDblQuotes($search) . '"');
 	$resp = readMpdResp($sock);
 
 	if ($resp == "OK\n") {
