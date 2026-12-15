@@ -441,6 +441,7 @@ function autoConfigSettings() {
 			phpSession('write', 'camilladsp_quickconv', $values['camilladsp_quickconv']);
 		}],
 		['requires' => ['cdsp_fix_playback'], 'handler' => 'setSessVarSql'],
+		['requires' => ['usb_otg_mode'], 'handler' => 'setSessVarOnly'],
 		'Parametric EQ',
 		['requires' => ['eqfa12p'], 'handler' => 'setSessVarOnly'],
 		['requires' => ['eqp12_curve_name', 'eqp12_settings', 'eqp12_active'], 'handler' => function($values) {
