@@ -223,9 +223,9 @@ switch ($_GET['cmd']) {
 		$plMeta = getPlaylistMetadata($plName);
 
 		// Create playlist from queue
-		sendMpdCmd($sock, 'rm "' . $plName . '"');
+		sendMpdCmd($sock, 'rm "' . escapeDblQuotes($plName) . '"');
 		$resp = readMpdResp($sock);
-		sendMpdCmd($sock, 'save "' . $plName . '"');
+		sendMpdCmd($sock, 'save "' . escapeDblQuotes($plName) . '"');
 		echo json_encode(readMpdResp($sock));
 		sysCmd('chmod 0777 ' . escapeshellarg($plFile));
 		sysCmd('chown root:root ' . escapeshellarg($plFile));
@@ -482,7 +482,7 @@ function putPlaylistCover($plName) {
 // Return contents of playlist (Folder view)
 function listPlaylistFv($plName) {
 	$sock = getMpdSock('command/playlist.php');
-	sendMpdCmd($sock, 'listplaylist "' . $plName . '"');
+	sendMpdCmd($sock, 'listplaylist "' . escapeDblQuotes($plName) . '"');
 	$resp = readMpdResp($sock);
 	return formatMpdQueryResults($resp);
 }
