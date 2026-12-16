@@ -418,6 +418,15 @@ jQuery(document).ready(function($){ 'use strict';
         }
     });
 
+	// Open Headbox control panel
+	$('#btn-headbox-open').click(function(e) {
+		window.open(
+			'http://' + SESSION.json['ipaddress'] + ':9090',
+			'popupWindow',
+			'popup=yes,width=1920,height=550,top=100'
+		);
+	});
+
 	// Info button (i) show/hide toggle
     $('.config-info-toggle').click(function(e) {
 		var spanId = '#' + $(this).data('cmd');
