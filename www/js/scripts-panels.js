@@ -443,6 +443,13 @@ jQuery(document).ready(function($) { 'use strict';
         //    // First use welcome notification
         //    notify(NOTIFY_TITLE_WELCOME, 'firstuse_welcome', NOTIFY_MSG_WELCOME, NOTIFY_DURATION_INFINITE);
         }
+
+		// Headbox header icon
+		if (SESSION.json['camilladsp'] == 'headbox.yml' && !UI.mobile) {
+			$('#icon-headbox-open').show();
+		} else {
+			$('#icon-headbox-open').hide();
+		}
     });
 
 	//
@@ -2181,6 +2188,21 @@ jQuery(document).ready(function($) { 'use strict';
 			$.getJSON('command/music-library.php?cmd=get_dbupdate_count', function(count) {
 				notify(NOTIFY_TITLE_INFO, 'dbupdate_status', 'Files updated: ' + count);
 			});
+		}
+	});
+
+	// Open Headbox control panel
+	$('#icon-headbox-open').click(function(e) {
+		if (GLOBAL.headboxWindow === null || GLOBAL.headboxWindow.closed) {
+			console.log('open');
+			GLOBAL.headboxWindow = window.open(
+				'http://' + SESSION.json['ipaddress'] + ':9090',
+				'headboxWindow',
+				'popup=yes,width=1920,height=550,top=100'
+			);
+		} else {
+			console.log('focus');
+			GLOBAL.headboxWindow.focus();
 		}
 	});
 

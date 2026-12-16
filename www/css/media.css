@@ -157,7 +157,7 @@ body {
 	/* Panel header icons and 'm' Menu button */
 	#multiroom-sender {left:50%;top:calc(env(safe-area-inset-top) + .7rem);}
 	#multiroom-sender a {font-size: 1.45rem;}
-	#updater-notification {left:60%;top:calc(env(safe-area-inset-top) + .8rem);}
+	#updater-notification {left:60%!important;top:calc(env(safe-area-inset-top) + .8rem);}
 	#updater-notification i {font-size:1.45rem;}
 	#dropdown-cdsp-btn {right:8.25rem !important;top:calc(env(safe-area-inset-top) + .7rem) !important;}
 	#menu-cdsp {font-size:1.5rem;}
@@ -256,13 +256,14 @@ body {
 	#rb-filter {width:40vw;}
 	.rb-select:not([class*=span]) {width:35vw;}
 
-	/* Menus */
+	/* Header buttons/icons, menus */
 	#panel-header .dropdown-menu,
 	.viewswitch .dropdown-menu {min-width:16rem;font-size:1.3rem;line-height:3.75rem;}
 	#context-menu-playback .dropdown-menu {min-width:15rem;}
 	.dropdown-menu>li>a {font-size:1.3rem;line-height:3.75rem;}
 	.viewswitch .btn {font-size:1em;}
 	#dropdown-cdsp-menu {max-height:calc(100vh - 20rem);min-width:24rem!important;}
+	#icon-headbox-open {display:none!important;}
 
 	/* Modals */
 	.modal {min-width:100vw;font-size:1.2rem;}
@@ -399,13 +400,14 @@ body {
 	#playbar-volume-popup-btn {height:2.4rem!important;}
 	#playbar-mtime {display:none;}
 
-	/* Menu 'm' and CamillaDSP buttons */
+	/* Header buttons/icons, menus */
 	#menu-settings {font-size:2rem;margin-right:.5em;}
 	#menu-cdsp {font-size:1.5rem;}
 	#dropdown-cdsp-btn {right:calc(5.8rem + .5em)!important;}
 	.busy-spinner {
 		right:calc(3.25rem + .85em)
 	}
+	#icon-headbox-open {display:none!important;}
 	#menu-header-player-name {
 		display:none;
 	}

@@ -205,7 +205,8 @@ var GLOBAL = {
     npIcon: '',
     coverViewActive: false,
     userAgent: '',
-    ralbumClickedClearPlay: false
+    ralbumClickedClearPlay: false,
+	headboxWindow: null
 };
 
 // All Library filters

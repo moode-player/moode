@@ -337,6 +337,15 @@ body.rmwide #renderer-oformat.ss-npicon:before {
 #dropdown-cdsp-btn {right:5.8rem!important;top:env(safe-area-inset-top)!important;}
 #dropdown-cdsp-menu {max-height:calc(100vh - 12rem);overflow:scroll;min-width:20rem!important;padding-top:.5em;}
 .cdsp-menu-background {background-image:url(../images/camilladsp.svg);background-repeat:no-repeat;background-position-y:top;background-position-x:50%;background-blend-mode:difference;background-size:5em;background-origin:content-box;}
+#icon-headbox-open {
+	position:absolute;
+	right:8.5rem!important;top:env(safe-area-inset-top)!important;
+	color:var(--adapttext);
+	display:none;
+}
+#icon-headbox-open i {
+	font-size:1.28rem;
+}
 #menu-settings i {color:var(--accentxts);font-size:.65em;}
 .dropdown-cdsp-line {padding-left:1em;}
 #menu-header-player-name {

@@ -172,19 +172,16 @@
 
 	<!-- HEADBOX DSP CONTROL PANEL -->
 
-	<form class="form-horizontal" action="#headbox" method="post">
+	<legend>Headbox
+		<button id="btn-headbox-open" class="legend-config btn btn-medium btn-primary">Open</button>
+	</legend>
+
+	<p class="sub-legend">
+		Headbox is a custom control panel for CamillaDSP that provides a specific set of DSP options for both Headphone and Speaker audio systems.
+	</p>
+
+	<form class="form-horizontal" method="post">
 		<input type="hidden" name="csrf_token" value="$_csrf_token">
-
-		<a id="headbox"></a>
-
-		<legend>Headbox
-			<button id="btn-headbox-open" class="legend-config btn btn-medium btn-primary">Open</button>
-		</legend>
-
-		<p class="sub-legend">
-			Headbox is a custom control panel for CamillaDSP that provides a specific set of DSP options for both Headphone and Speaker audio systems.
-		</p>
-
 		<div class="control-group">
 			<label class="control-label">USB OTG mode</label>
 			<div class="controls">
