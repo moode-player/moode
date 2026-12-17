@@ -609,6 +609,83 @@ workerLog('worker: mDNS discover: ' . ($_SESSION['avahi_options'] == 'ipv4ipv6' 
 workerLog('worker: Hotspot proto: ' . strtoupper($_SESSION['approto']));
 workerLog('worker: Ext antenna:   ' . ($_SESSION['external_antenna'] == '1' ? 'on' : 'off'));
 
+//
+// Do source mounts here instead of after MPD startup section
+//
+
+//----------------------------------------------------------------------------//
+workerLog('worker: --');
+workerLog('worker: -- Music sources');
+workerLog('worker: --');
+//----------------------------------------------------------------------------//
+
+// USB drives
+$mounts = sysCmd('ls -1 /media');
+if (empty($mounts)) {
+	workerLog('worker: USB drives:     none');
+} else {
+	foreach ($mounts as $mp) {
+		$device = sysCmd('mount | grep "/media/' . $mp . '" | cut -d " " -f 1')[0];
+		$format = getDriveFormat($device);
+		workerLog('worker: USB drive:      ' . $mp . ' (' . $format . ')');
+	}
+}
+// NVMe drives
+$mounts = sqlQuery("SELECT * FROM cfg_source WHERE type = '" . LIB_MOUNT_TYPE_NVME . "'", $dbh);
+if ($mounts === true) { // Empty result
+	workerLog('worker: NVMe drives:    none');
+} else {
+	foreach ($mounts as $mp) {
+		$device = explode(',', $mp['address'])[0];
+		$format = getDriveFormat($device);
+		workerLog('worker: NVMe drive:     ' . $mp['name'] . ' (' . $format . ')');
+	}
+	$result = nvmeSourceMount('mountall');
+}
+// SATA drives
+$mounts = sqlQuery("SELECT * FROM cfg_source WHERE type = '" . LIB_MOUNT_TYPE_SATA . "'", $dbh);
+if ($mounts === true) { // Empty result
+	workerLog('worker: SATA drives:    none');
+} else {
+	foreach ($mounts as $mp) {
+		$device = explode(',', $mp['address'])[0];
+		$format = getDriveFormat($device);
+		workerLog('worker: SATA drive:     ' . $mp['name'] . ' (' . $format . ')');
+	}
+	$result = sataSourceMount('mountall');
+}
+// NAS sources
+$mounts = sqlQuery("SELECT * FROM cfg_source WHERE type in ('" . LIB_MOUNT_TYPE_NFS . "', '" . LIB_MOUNT_TYPE_SMB . "')", $dbh);
+if ($mounts === true) { // Empty result
+	workerLog('worker: NAS sources:    none');
+} else {
+	foreach ($mounts as $mp) {
+		workerLog('worker: NAS source:     ' . $mp['name'] .
+			' (' . ($mp['type'] == LIB_MOUNT_TYPE_SMB ? 'smb' : $mp['type']) . ')');
+	}
+	$result = nasSourceMount('mountall');
+}
+// Check NAS mounts
+$mounts = sqlQuery("SELECT * FROM cfg_source WHERE type in ('" . LIB_MOUNT_TYPE_NFS . "', '" . LIB_MOUNT_TYPE_SMB . "')", $dbh);
+if ($mounts !== true) { // Mounts exist
+	foreach ($mounts as $mp) {
+		$mountPoint = '/mnt/NAS/' . $mp['name'];
+		$maxLoops = 5;
+		for ($i = 0; $i < $maxLoops; $i++) {
+			//workerLog('worker: Check:          ' . $mountPoint);
+			$result = sysCmd('mountpoint ' . $mountPoint)[0];
+			if (str_contains($result, 'is a mountpoint')) {
+				$msg = 'Status:         ' . $mp['name'] . ' mounted';
+				break;
+			} else {
+				$msg = 'Status:         ' . $mp['name'] . ' mount failed';
+			}
+			sleep(3);
+		}
+		workerLog('worker: ' . $msg);
+	}
+}
+
 //----------------------------------------------------------------------------//
 workerLog('worker: --');
 workerLog('worker: -- File sharing');
@@ -1035,58 +1112,9 @@ workerLog('worker: Database stats:     ' .
 	$_SESSION['mpd_dbanalyze_count'] : 'Use ANALYZE for counts')
 );
 
-//----------------------------------------------------------------------------//
-workerLog('worker: --');
-workerLog('worker: -- Music sources');
-workerLog('worker: --');
-//----------------------------------------------------------------------------//
-
-// USB drives
-$mounts = sysCmd('ls -1 /media');
-if (empty($mounts)) {
-	workerLog('worker: USB drives:     none');
-} else {
-	foreach ($mounts as $mp) {
-		$device = sysCmd('mount | grep "/media/' . $mp . '" | cut -d " " -f 1')[0];
-		$format = getDriveFormat($device);
-		workerLog('worker: USB drive:      ' . $mp . ' (' . $format . ')');
-	}
-}
-// NVMe drives
-$mounts = sqlQuery("SELECT * FROM cfg_source WHERE type = '" . LIB_MOUNT_TYPE_NVME . "'", $dbh);
-if ($mounts === true) { // Empty result
-	workerLog('worker: NVMe drives:    none');
-} else {
-	foreach ($mounts as $mp) {
-		$device = explode(',', $mp['address'])[0];
-		$format = getDriveFormat($device);
-		workerLog('worker: NVMe drive:     ' . $mp['name'] . ' (' . $format . ')');
-	}
-	$result = nvmeSourceMount('mountall');
-}
-// SATA drives
-$mounts = sqlQuery("SELECT * FROM cfg_source WHERE type = '" . LIB_MOUNT_TYPE_SATA . "'", $dbh);
-if ($mounts === true) { // Empty result
-	workerLog('worker: SATA drives:    none');
-} else {
-	foreach ($mounts as $mp) {
-		$device = explode(',', $mp['address'])[0];
-		$format = getDriveFormat($device);
-		workerLog('worker: SATA drive:     ' . $mp['name'] . ' (' . $format . ')');
-	}
-	$result = sataSourceMount('mountall');
-}
-// NAS sources
-$mounts = sqlQuery("SELECT * FROM cfg_source WHERE type in ('" . LIB_MOUNT_TYPE_NFS . "', '" . LIB_MOUNT_TYPE_SMB . "')", $dbh);
-if ($mounts === true) { // Empty result
-	workerLog('worker: NAS sources:    none');
-} else {
-	foreach ($mounts as $mp) {
-		workerLog('worker: NAS source:     ' . $mp['name'] .
-			' (' . ($mp['type'] == LIB_MOUNT_TYPE_SMB ? 'smb' : $mp['type']) . ')');
-	}
-	$result = nasSourceMount('mountall');
-}
+//
+// Source mount section was here
+//
 
 //----------------------------------------------------------------------------//
 workerLog('worker: --');
