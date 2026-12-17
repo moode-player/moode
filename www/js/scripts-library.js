@@ -829,7 +829,7 @@ var renderSongs = function(albumPos) {
 
             if (multiDisc.indexOf(filteredSongs[i].album) != -1) {
                 if (filteredSongs[i].disc != lastDisc) {
-					var discSubtitle = typeof(filteredSongs[i].discsubtitle) === 'undefined' ? '' : ' - ' + filteredSongs[i].discsubtitle;
+					var discSubtitle = filteredSongs[i].discsubtitle == '' ? '' : ' - ' + filteredSongs[i].discsubtitle;
     				discDiv = '<div id="lib-disc-' + filteredSongs[i].disc +
                         '" class="lib-disc"' +
                         ' heading-album="' + filteredSongs[i].album + '"' +
