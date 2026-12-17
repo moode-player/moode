@@ -43,6 +43,7 @@ Updates
 - UPD: Escape the Bluetooth controller output shown in blu-config (PR966 @Gjuju)
 - UPD: Check station names read from an import archive (PR965 @Gjuju)
 - UPD: Restore only the entries a backup writes (PR963 @Gjuju)
+- UPD: Add DiskSubtitle tag to Library Tag view and Audio Info (@wlowes)
 
 Bug fixes
 - FIX: Renderer Resume MPD not waiting for ALSA output to close
