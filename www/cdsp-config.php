@@ -207,7 +207,7 @@ $_select['camillaguiexpert_on'] .= "<input type=\"radio\" name=\"camillaguiexper
 $_select['camillaguiexpert_off'] .= "<input type=\"radio\" name=\"camillaguiexpertstatus\" id=\"toggle-camillaguiexpert-2\" value=\"0\" " . (($cdsp->getGuiExpertMode() != true) ? "checked=\"checked\"" : $camillaGuiExpertClickHandler) . " >\n";
 
 // HEADBOX
-
+$_headbox_open_btn_disable = $_SESSION['camilladsp'] == 'headbox.yml' ? '' : 'disabled';
 $usbOtgModeClickHandler = " onchange=\"autoClick('#btn-update-usb-otg-mode');\"";
 $_select['usb_otg_mode_on']  .= "<input type=\"radio\" name=\"usb_otg_mode\" id=\"toggle-usb-otg-mode-1\" value=\"1\" " . (($_SESSION['usb_otg_mode'] == '1') ? "checked=\"checked\"" : "") . $usbOtgModeClickHandler . ">\n";
 $_select['usb_otg_mode_off'] .= "<input type=\"radio\" name=\"usb_otg_mode\" id=\"toggle-usb-otg-mode-2\" value=\"0\" " . (($_SESSION['usb_otg_mode'] == '0') ? "checked=\"checked\"" : "") . $usbOtgModeClickHandler . ">\n";
