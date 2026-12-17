@@ -169,7 +169,7 @@ function parseTrackInfo($resp) {
 		$tagArray[6] = !empty(rtrim($genres, ', ')) ? array('Genres' => rtrim($genres, ', ')) : '';
 		// Audio format
 		$encodedAt = getEncodedAt(array('file' => $file, 'Format' => $format), 'verbose');
-		$tagArray[15] = $encodedAt == 'Not playing' ? '' : array('Audio format' => $encodedAt);
+		$tagArray[16] = $encodedAt == 'Not playing' ? '' : array('Audio format' => $encodedAt);
 	}
 
 	return $tagArray;
