@@ -829,13 +829,17 @@ var renderSongs = function(albumPos) {
 
             if (multiDisc.indexOf(filteredSongs[i].album) != -1) {
                 if (filteredSongs[i].disc != lastDisc) {
+					var discSubtitle = typeof(filteredSongs[i].discsubtitle) === 'undefined' ? '' : ' - ' + filteredSongs[i].discsubtitle;
     				discDiv = '<div id="lib-disc-' + filteredSongs[i].disc +
                         '" class="lib-disc"' +
                         ' heading-album="' + filteredSongs[i].album + '"' +
                         ' heading-disc="' + filteredSongs[i].disc + '"' +
                         ' heading-comment="' + filteredSongs[i].comment + '"' +
                         ' heading-key="' + filteredSongs[i].mb_albumid + '"' +
-                        '><a class="btn" href="#notarget" data-toggle="context" data-target="#context-menu-lib-disc">Disc ' + filteredSongs[i].disc + '</a></div>'
+                        '><a class="btn" href="#notarget" data-toggle="context" data-target="#context-menu-lib-disc">Disc '
+						 	+ filteredSongs[i].disc
+							+ discSubtitle
+							+ '</a></div>'
     				lastDisc = filteredSongs[i].disc;
     			}
     			else {

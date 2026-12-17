@@ -263,6 +263,7 @@ function genLibrary($flat) {
 				'tracknum' => ($flatData['Track'] ? ltrim($flatData['Track'], '0') : ''),
 				'title' => ($flatData['Title'] ? $flatData['Title'] : 'Unknown Title'),
 				'disc' => ($flatData['Disc'] ? $flatData['Disc'] : '1'),
+				'discsubtitle' => ($flatData['DiscSubtitle'] ? $flatData['DiscSubtitle'] : ''),				
 				//@Atair:
 				// 1. artist can safely be empty, because it is no longed used as substitute for missing album_artist
 				// 2. album_artist shall never be empty, otherwise the sort routines in scripts-library.js complain,

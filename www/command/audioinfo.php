@@ -65,14 +65,15 @@ function parseTrackInfo($resp) {
 	6  Genres
 	7  Album
 	8  Disc
-	9  Track
-	10 Title
-	11 Date
-	12 OriginalDate
-	13 OriginalReleaseDate
-	14 Duration
-	15 Audio format
-	16 Comment
+	9  DiscSubtitle
+	10 Track
+	11 Title
+	12 Date
+	13 OriginalDate
+	14 OriginalReleaseDate
+	15 Duration
+	16 Audio format
+	17 Comment
 	*/
 
 	if (is_null($resp)) {
@@ -81,7 +82,7 @@ function parseTrackInfo($resp) {
 	} else {
 		$tagArray = array();
 		$line = strtok($resp, "\n");
-		$numLines = 15;
+		$numLines = 16;
 
 		for ($i = 0; $i < $numLines; $i++) {
 			$tagArray[$i] = '';
@@ -129,11 +130,14 @@ function parseTrackInfo($resp) {
 				case 'Disc':
 					$tagArray[8] = array($element => $value);
 					break;
-				case 'Track':
+				case 'DiscSubtitle':
 					$tagArray[9] = array($element => $value);
 					break;
-				case 'Title':
+				case 'Track':
 					$tagArray[10] = array($element => $value);
+					break;
+				case 'Title':
+					$tagArray[11] = array($element => $value);
 					break;
 				case 'Date':
 				case 'OriginalDate':
@@ -142,16 +146,16 @@ function parseTrackInfo($resp) {
 					$value = str_replace('-', '', $value); // get rid of the dash...
 					$year = substr($value, 0, 4);
 					$month = substr($value, 4, 2);
-					$idx = $element == 'Date' ? 11 : ($element == 'OriginalDate' ? 12 : 13);
+					$idx = $element == 'Date' ? 12 : ($element == 'OriginalDate' ? 13 : 14);
 					$tagArray[$idx] = empty($month) ?
 						array($element => $value) :
 						array($element => MONTH_NAME[$month] . ' ' . $year);
 					break;
 				case 'Time':
-					$tagArray[14] = array('Duration' => formatSongTime($value));
+					$tagArray[15] = array('Duration' => formatSongTime($value));
 					break;
 				case 'Comment':
-					$tagArray[16] = array($element => $value);
+					$tagArray[17] = array($element => $value);
 					break;
 			}
 
