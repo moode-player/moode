@@ -8,6 +8,7 @@ require_once __DIR__ . '/inc/common.php';
 require_once __DIR__ . '/inc/alsa.php';
 require_once __DIR__ . '/inc/audio.php';
 require_once __DIR__ . '/inc/cdsp.php';
+require_once __DIR__ . '/inc/eq.php';
 require_once __DIR__ . '/inc/eqp.php';
 require_once __DIR__ . '/inc/mpd.php';
 require_once __DIR__ . '/inc/peripheral.php';
@@ -354,6 +355,11 @@ if (isset($_POST['update_alsaequal']) && $_POST['alsaequal'] != $_SESSION['alsae
 		submitJob('alsaequal', $_SESSION['alsaequal'] . ',' . $_POST['alsaequal']);
 	}
 }
+// Equalizer
+$eq = new Eq($dbh);
+if (isset($_POST['update_eq'])) {
+	$eq->selectCurve(intval($_POST['eq']), $cdsp);
+}
 
 phpSession('close');
 
@@ -541,15 +547,13 @@ if ($_SESSION['multiroom_tx'] == 'Off' &&
 	$_crossfeed_ctl_disabled =   ($_SESSION['invert_polarity'] != '0' || $_SESSION['eqfa12p'] != 'Off' || $_SESSION['alsaequal'] != 'Off' || $_SESSION['camilladsp'] != 'off') ? 'disabled' : '';
 	$_eqfa12p_ctl_disabled =     (allowDspInAlsaChain() == false || $_SESSION['alsaequal'] != 'Off' || $_SESSION['invert_polarity'] != '0' || $_SESSION['crossfeed'] != 'Off' || $_SESSION['camilladsp'] != 'off') ? 'disabled' : '';
 	$_alsaequal_ctl_disabled =   (allowDspInAlsaChain() == false || $_SESSION['eqfa12p'] != 'Off'   || $_SESSION['invert_polarity'] != '0' || $_SESSION['crossfeed'] != 'Off' || $_SESSION['camilladsp'] != 'off') ? 'disabled' : '';
-	// CamillaDSP can only be used on 64-bit capable ARM7
-	if (
-		$_SESSION['pi_modelnum'] > 2 ||
-		$_SESSION['pi_type'] == 'Zero 2 W' ||
-		$_SESSION['hdwrrev'] == 'Allo USBridge SIG [CM3+ Lite 1GB v1.0]' ||
-		$_SESSION['hdwrrev'] == 'Pi-2B 1.2 1GB'
-	) {
+	if (CamillaDsp::isSupported()) {
 		$_cdsp_mode_ctl_disabled = ($_SESSION['invert_polarity'] != '0' || $_SESSION['crossfeed'] != 'Off' || $_SESSION['eqfa12p'] != 'Off' || $_SESSION['alsaequal'] != 'Off') ? 'disabled' : '';
 	} else {
+		$_cdsp_mode_ctl_disabled = 'disabled';
+	}
+	$_eq_ctl_disabled = Eq::ctlDisabled() ? 'disabled' : '';
+	if (Eq::isActive()) {
 		$_cdsp_mode_ctl_disabled = 'disabled';
 	}
 } else {
@@ -559,6 +563,7 @@ if ($_SESSION['multiroom_tx'] == 'Off' &&
 	$_eqfa12p_ctl_disabled = 'disabled';
 	$_alsaequal_ctl_disabled = 'disabled';
 	$_cdsp_mode_ctl_disabled = 'disabled';
+	$_eq_ctl_disabled = 'disabled';
 }
 
 // MPD Crossfade
@@ -599,6 +604,9 @@ foreach ($configs as $config_file=>$config_name) {
 	$selected = ($_SESSION['camilladsp'] == $config_file) ? 'selected' : '';
 	$_select['cdsp_mode'] .= sprintf("<option value='%s' %s>%s</option>\n", $config_file, $selected, ucfirst($config_name));
 }
+if (Eq::isActive()) {
+	$_select['cdsp_mode'] .= "<option value='" . Eq::CONFIG_FILE . "' selected>Equalizer</option>\n";
+}
 // CamillaDSP 2 config description
 $_config_description = $cdsp->getConfigDescription($_SESSION['camilladsp']);
 
@@ -635,6 +643,13 @@ foreach ($curveList as $curve) {
 	$curveName = $curve['curve_name'];
 	$selected = ($_SESSION['alsaequal'] == $curve['curve_name']) ? 'selected' : '';
 	$_select['alsaequal'] .= sprintf('<option value="%s" %s>%s</option>\n', $curve['curve_name'], $selected, $curveName);
+}
+// Equalizer
+$curveId = Eq::isActive() ? $eq->getActiveId() : 0;
+$curveList = ($_eq_ctl_disabled == '' ? array(0 => 'Off') + $eq->getCurves() : array(0 => 'Off'));
+foreach ($curveList as $id => $curveName) {
+	$selected = ($id == $curveId) ? 'selected' : '';
+	$_select['eq'] .= sprintf("<option value=\"%s\" %s>%s</option>\n", $id, $selected, htmlspecialchars($curveName));
 }
 
 waitWorker('snd-config');

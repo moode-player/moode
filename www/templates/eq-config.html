@@ -1,0 +1,171 @@
+<!--
+/*
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 The moOde audio player project / Tim Curtis
+ * Copyright 2026 @Gjuju
+*/
+-->
+<div id="container">
+<div class="container">
+	<h1 class="snd-config">Equalizer</h1>
+
+	<form id="eq-form" class="form-horizontal" action="" method="post" novalidate>
+		<input type="hidden" name="csrf_token" value="$_csrf_token">
+		<input type="hidden" name="curve_id" value="$_curve_id">
+		<input type="hidden" class="eq-curve-settings" name="curve_settings" value="$_curve_settings">
+
+		<legend>Curve
+			<a href="#rm-curve" data-toggle="modal" class="$_on_hide"><button class="legend-config btn btn-medium btn-primary">Remove</button></a>
+			<a href="#clone-curve" data-toggle="modal" class="$_on_hide"><button class="legend-config btn btn-medium btn-primary">Clone</button></a>
+			<a href="#new-curve" data-toggle="modal" class="$_new_hide"><button class="legend-config btn btn-medium btn-primary">New</button></a>
+		</legend>
+
+		<p class="sub-legend">$_live_msg</p>
+
+		<div id="eq-curve-row" class="control-group">
+			<select id="eq-curve-id" class="config-select-large" name="eq" $_curve_list_disabled>
+				$_select[curve]
+			</select>
+			<button id="btn-eq-switch" class="hide" type="submit" name="update_eq" value="1"></button>
+			<button id="btn-eq-save" class="btn btn-medium btn-primary config-btn btn-submit $_on_hide" type="submit" name="save" value="1" disabled>Save</button>
+			<button id="btn-eq-revert" class="btn btn-medium btn-primary config-btn $_on_hide" type="button" disabled>Revert</button>
+			<span id="eq-unsaved" class="config-btn-after hide">Unsaved changes</span>
+		</div>
+
+		<div id="eq-editor" data-live="$_curve_live" data-curve-id="$_curve_id">
+			<svg id="eq-plot" aria-label="Frequency response"></svg>
+			<div id="eq-faders" class="$_on_hide"></div>
+
+			<div id="eq-band-editor" class="$_on_hide">
+				<div class="eq-band-fields eq-band-only">
+					<div class="eq-band-field">
+						<label for="eq-band-type">Band <span id="eq-band-number"></span></label>
+						<select id="eq-band-type">
+							$_select[band_type]
+						</select>
+					</div>
+					<div class="eq-band-field eq-band-freq">
+						<label for="eq-band-freq">Frequency (Hz)</label>
+						<input id="eq-band-freq" type="number" min="10" max="20000" step="1">
+					</div>
+					<div class="eq-band-field eq-band-q">
+						<label for="eq-band-q">Q</label>
+						<input id="eq-band-q" type="number" min="0.1" max="10" step="0.01">
+					</div>
+					<div class="eq-band-field eq-band-gain">
+						<label for="eq-band-gain">Gain (dB)</label>
+						<div class="eq-band-step">
+							<button class="btn btn-medium btn-primary" type="button" data-step="-0.1" aria-label="Gain -0.1 dB">&minus;</button>
+							<input id="eq-band-gain" type="number" min="-24" max="24" step="0.1">
+							<button class="btn btn-medium btn-primary" type="button" data-step="0.1" aria-label="Gain +0.1 dB">+</button>
+						</div>
+					</div>
+				</div>
+				<div class="eq-band-fields eq-out-only hide">
+					<div class="eq-band-field">
+						<label for="eq-out-gain">Output gain (dB)</label>
+						<div class="eq-band-step">
+							<button class="btn btn-medium btn-primary" type="button" data-step="-0.1" aria-label="Output gain -0.1 dB">&minus;</button>
+							<input id="eq-out-gain" type="number" min="-48" max="24" step="0.1">
+							<button class="btn btn-medium btn-primary" type="button" data-step="0.1" aria-label="Output gain +0.1 dB">+</button>
+						</div>
+					</div>
+					<div class="eq-band-field eq-out-suggest hide">
+						<label for="btn-eq-use-gain">Suggested (dB)</label>
+						<button id="btn-eq-use-gain" class="btn btn-medium btn-primary" type="button"></button>
+					</div>
+				</div>
+				<div class="eq-band-actions">
+					<button id="btn-eq-reset-band" class="btn btn-medium btn-primary" type="button">Reset band</button>
+					<button id="btn-eq-remove-band" class="btn btn-medium btn-primary" type="button">Remove band</button>
+					<button id="btn-eq-add-band" class="btn btn-medium btn-primary" type="button">Add band</button>
+				</div>
+			</div>
+		</div>
+	</form>
+</div>
+</div>
+
+<form class="form-horizontal" method="post">
+	<input type="hidden" name="csrf_token" value="$_csrf_token">
+	<input type="hidden" name="curve_id" value="$_curve_id">
+
+	<div id="rm-curve" class="modal hide" tabindex="-1" role="dialog" aria-labelledby="rm-curve-label" aria-hidden="true">
+		<div class="modal-header"><button aria-label="Close" type="button" class="close" data-dismiss="modal">&times;</button>
+			<h3>Remove EQ curve?</h3>
+		</div>
+		<div class="modal-body txtmid">
+			<h4>$_curve_name</h4>
+			<span class="config-help-static">
+				The Equalizer goes to the Flat curve.
+			</span>
+		</div>
+		<div class="modal-footer">
+			<button class="btn" data-dismiss="modal">Cancel</button>
+			<button class="btn btn-primary btn-submit" type="submit" name="remove_curve" value="1" $_disable_remove>Yes</button>
+		</div>
+	</div>
+</form>
+
+<form class="form-horizontal" method="post">
+	<input type="hidden" name="csrf_token" value="$_csrf_token">
+	<input type="hidden" name="curve_id" value="$_curve_id">
+	<input type="hidden" class="eq-curve-settings" name="curve_settings" value="$_curve_settings">
+
+	<div id="clone-curve" class="modal hide" tabindex="-1" role="dialog" aria-labelledby="clone-curve-label" aria-hidden="true">
+		<div class="modal-header"><button aria-label="Close" type="button" class="close" data-dismiss="modal">&times;</button>
+			<h3>Clone $_curve_name</h3>
+		</div>
+		<div class="modal-body">
+			<div class="control-group">
+				<label class="control-label" for="clone-curve-name">Curve name</label>
+				<div class="controls">
+					<input id="clone-curve-name" class="config-input-large config-modal-input" type="text" pattern="[A-Za-z0-9 .\-]{1,32}" name="new_curve_name" value="" autofocus>
+					<span class="config-help-static">
+						The clone gets the curve as it is now, unsaved changes included. Length 1-32 chars. Space, period and dash are allowed.
+					</span>
+				</div>
+			</div>
+		</div>
+		<div class="modal-footer">
+			<button class="btn" data-dismiss="modal">Cancel</button>
+			<button class="btn btn-primary btn-submit" type="submit" name="clone_curve" value="1">Clone</button>
+		</div>
+	</div>
+</form>
+
+<form class="form-horizontal" method="post">
+	<input type="hidden" name="csrf_token" value="$_csrf_token">
+
+	<div id="new-curve" class="modal hide" tabindex="-1" role="dialog" aria-labelledby="new-curve-label" aria-hidden="true">
+		<div class="modal-header"><button aria-label="Close" type="button" class="close" data-dismiss="modal">&times;</button>
+			<h3>Create new curve</h3>
+		</div>
+		<div class="modal-body">
+			<div class="control-group">
+				<label class="control-label" for="new-curve-name">Curve name</label>
+				<div class="controls">
+					<input id="new-curve-name" class="config-input-large config-modal-input" type="text" pattern="[A-Za-z0-9 .\-]{1,32}" name="new_curve_name" value="" autofocus>
+					<span class="config-help-static">
+						Starts flat with ten octave bands. Length 1-32 chars. Space, period and dash are allowed.
+					</span>
+				</div>
+			</div>
+		</div>
+		<div class="modal-footer">
+			<button class="btn" data-dismiss="modal">Cancel</button>
+			<button class="btn btn-primary btn-submit" type="submit" name="new_curve" value="1">Create</button>
+		</div>
+	</div>
+</form>
+
+<div id="eq-leave" class="modal hide" tabindex="-1" role="dialog" aria-labelledby="eq-leave-label" aria-hidden="true">
+	<div class="modal-header"><button aria-label="Close" type="button" class="close" data-dismiss="modal">&times;</button>
+		<h3 id="eq-leave-label">Discard the unsaved changes?</h3>
+	</div>
+	<div class="modal-body"></div>
+	<div class="modal-footer">
+		<button class="btn" data-dismiss="modal">Cancel</button>
+		<button id="btn-eq-leave" class="btn btn-primary" type="button">Yes</button>
+	</div>
+</div>
