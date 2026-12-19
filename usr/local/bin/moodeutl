@@ -210,7 +210,7 @@ Moode utility functions
  --setdisplay\t(sudo) Set WebUI or Peppy display [webui | peppy | toggle]
  --hwparams\tPrint ALSA hardware params [cardnum]
  --resetbt\tReset Bluetooth to off
- --clearodt\tClear output device cache
+ --clearodc\tClear output device cache
  --installpkg\t(sudo) Install renderer package [airplay | spotify-connect | qobuz-connect]
  --mpdlog\tPrint MPD log
  --updlog\tPrint in-place update log
@@ -428,7 +428,7 @@ function systemMonitor() {
 		$cpuLoad =  (float)sysCmd("top -bn 2 -d 1.0  | grep 'Cpu(s)' | tail -n 1 | awk '{print $2}'")[0];
 		$cpuLoad += (float)sysCmd("top -bn 2 -d 0.75 | grep 'Cpu(s)' | tail -n 1 | awk '{print $2}'")[0];
 		$cpuLoad = $cpuLoad / 2; // Average of the above
-		$cpuLoad = $cpuload >= 100 ? '100%' : number_format($cpuLoad,1,'.','') . '%';
+		$cpuLoad = $cpuLoad >= 100 ? '100%' : number_format($cpuLoad,1,'.','') . '%';
 		// Temp
 		$cpuTemp = substr(file_get_contents('/sys/class/thermal/thermal_zone0/temp'), 0, 2) . 'C';
 		// Frequency
