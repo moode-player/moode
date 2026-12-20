@@ -626,7 +626,7 @@ function restartRenderer($argv) {
 		return;
 	}
 
-	sysCmd('/var/www/util/restart-renderer.php ' . $argv[2]);
+	sysCmd('/var/www/util/restart-renderer.php ' . escapeshellarg($argv[2]));
 	echo 'Renderer restarted' . "\n";
 }
 
@@ -647,7 +647,7 @@ function rendererOnoff($argv) {
 		return;
 	}
 
-	sysCmd('/var/www/util/renderer-onoff.php ' . $argv[2] . ' ' . $argv[3]);
+	sysCmd('/var/www/util/renderer-onoff.php ' . escapeshellarg($argv[2]) . ' ' . escapeshellarg($argv[3]));
 	echo 'Renderer turned ' . $argv[3] . "\n";
 }
 
@@ -952,8 +952,8 @@ function printHWParams($argv) {
 		$adevName = 'ALSA Loopback device';
 	} else {
 		if (isset($argv[2])) {
-			$cardNum = $argv[2];
-			$adevName = sysCmd("aplay -l | awk '/card " . $argv[2] . "/{print $3}' | awk 'NR==1{print}'")[0];
+			$cardNum = (int)$argv[2];
+			$adevName = sysCmd("aplay -l | awk '/card " . $cardNum . "/{print $3}' | awk 'NR==1{print}'")[0];
 		} else {
 			$cardNum = trim(sqlQuery("SELECT value FROM cfg_system WHERE param='cardnum'"));
 			$adevName = trim(sqlQuery("SELECT value FROM cfg_system WHERE param='adevname'"));
@@ -1041,7 +1041,7 @@ function detectSMBHosts() {
 
 // Detect highest suported SMB protocol version
 function detectSMBVersion($host) {
-	$output = trim(sysCmdStr("nmap -Pn " . $host . " -p 139 --script smb-protocols |grep \|"));
+	$output = trim(sysCmdStr("nmap -Pn " . escapeshellarg($host) . " -p 139 --script smb-protocols |grep \|"));
 	$output = explode("\n", $output);
 	$parts = explode('  ', end($output));
 
@@ -1070,7 +1070,7 @@ function detectSMBShares($argv) {
 	}
 
 	echo 'Scanning SMB host...' . "\n";
-	$smbShares = sysCmdStr("smbclient -N -g -L 2>&1 " . $argv[2] . " | grep Disk | cut -f 2 -d '|'");
+	$smbShares = sysCmdStr("smbclient -N -g -L 2>&1 " . escapeshellarg($argv[2]) . " | grep Disk | cut -f 2 -d '|'");
 
 	if (empty($smbShares)) {
 		echo 'No SMB shares found' . "\n";
@@ -1090,7 +1090,7 @@ function detectNFSHosts() {
 	$hosts = sysCmd('cat /tmp/nmap.scan | grep "' . $port . '/open" | cut -f 1 | cut -d " " -f 2');
 
 	foreach ($hosts as $ipAddr) {
-		$share = sysCmd('showmount --exports --no-headers ' . $ipAddr . ' | cut -d" " -f1')[0];
+		$share = sysCmd('showmount --exports --no-headers ' . escapeshellarg($ipAddr) . ' | cut -d" " -f1')[0];
 		$share = empty($share) ? 'No shares found' : $share;
 		echo $ipAddr . "\t" . $share . "\n";
 	}
