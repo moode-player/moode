@@ -1025,17 +1025,15 @@ function detectSMBHosts() {
 	echo 'Scanning for SMB hosts...' . "\n";
 
 	// Run a few times to pick up as many hosts as possible
+	$lines = array();
 	for ($i = 0; $i < 3; $i++) {
-		$output = sysCmdStr("nmblookup -S -T '*' | grep '*<00>' | cut -d '*' -f 1");
+		$lines = array_merge($lines, sysCmd("nmblookup -S -T '*' | grep '*<00>' | cut -d '*' -f 1"));
 	}
 
-	$line = strtok($output, "\n");
-	while ($line) {
+	foreach (array_unique(array_map('trim', $lines)) as $line) {
 		$parts = explode(', ', $line);
 		$smbVersion = detectSMBVersion($parts[1]);
 		echo $parts[0] . "\t\t" . $parts[1] . "\t\t" . $smbVersion . "\n";
-
-		$line = strtok("\n");
 	}
 }
 
