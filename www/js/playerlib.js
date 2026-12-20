@@ -1106,14 +1106,16 @@ function screenSaver(cmd) {
             $.post('command/playback.php?cmd=upd_toggle_coverview', {'toggle_value': '-on'});
         }
         $('#ss-coverart-url').html($('#coverart-url').html());
+		$('#ss-extra-tags').text(formatExtraTagsString());
         $('body').addClass('cv')
         if (SESSION.json['show_cvpb'] == 'Yes') {
             $('body').addClass('cvpb');
         }
         if (SESSION.json['scnsaver_layout'] == 'Wide') {
             $('body').addClass('cvwide');
+			$('body').addClass('cvwide-xmeta');
             if (SESSION.json['scnsaver_xmeta'] == 'Yes') {
-                $('body').addClass('cvwide-xmeta');
+				$('body').addClass('cvwide-xtags');
             }
         }
         // Fixes issue where some elements briefly remain on-screen when entering or returning from CoverView
@@ -1466,6 +1468,7 @@ function renderUI() {
     		$('#ss-backdrop').html('<img class="ss-backdrop" ' + 'src="' + MPD.json['coverurl'] + '">');
     		if (GLOBAL.coverViewActive) {
     			$('#ss-coverart-url').html('<img class="coverart" ' + 'src="' + MPD.json['coverurl'] + '" ' + 'alt="Cover art not found"' + '>');
+				$('#ss-extra-tags').text(formatExtraTagsString());
     		}
     	}
 
@@ -1594,12 +1597,7 @@ function renderUI() {
             }
             // Playbar
             $('#playbar-hires-badge').show();
-            // CoverView
-            if (SESSION.json['scnsaver_xmeta'] == 'Yes') {
-                $('#ss-hires-badge').show();
-            } else {
-                $('#ss-hires-badge').hide();
-            }
+			$('#ss-hires-badge').show();
         } else {
             $('.playback-hires-badge, #playbar-hires-badge, #ss-hires-badge').hide();
         }

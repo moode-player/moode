@@ -786,10 +786,19 @@ body.cvpb #playbar-toggles .add-item-to-favorites {display:block!important;}
 body.cvwide #ss-currentsong {font-size:1.4em;}
 body.cvwide #ss-coverart-url img {
 	float:left;
+	margin-top:0;
 	margin-left:5em;
-	width:80vh;
+	margin-bottom:.25em;
+	width:78vh;
 	border-style:none;
 	border-radius:var(--img-border-radius);
+}
+body.cvwide-xtags #ss-extra-tags {
+	display:block;
+	margin-left:5em;
+	width: calc(78vh - 1em);
+	font-size: 1.15em;
+	color: var(--textvariant);
 }
 /*body.cvwide #ss-metadata {float:left;top:15vh;left:100vh;text-align:left;font-size:2em;position:absolute;right:10vh;}*/
 body.cvwide #ss-metadata {position:absolute;float:left;text-align:left;top:50%;transform:translateY(-50%);left:calc(80vh + 4em);right:2em;font-size:2em;}

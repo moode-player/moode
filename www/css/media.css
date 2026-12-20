@@ -5,6 +5,19 @@
 
 /*
 // MEDIA QUERIES
+//
+// Some screen sizes to test
+// 1279 x 719	Touch 2 7"
+// 799  x 479	Touch 1 7"
+// 1920 x 719	Wide screens
+// 1919 x 719
+// 1919 x 549
+// 1919 x 479
+// 1599 x 719
+// 1559 x 719
+// 1599 x 599
+// 1279 x 399
+// 959  x 359
 */
 
 body {
@@ -141,7 +154,6 @@ body {
 	.mpd-volume-level {font-size:1.2rem;vertical-align:initial}
 	#playbar-volume-popup-btn {width:initial!important;}
 	#playbar-div {display:block;}
-	/*#playbar-mtime {display:flex;position:relative;}*/
 	#playbar-title {text-align:left;top:0;margin-left:1em;width:67vw;height:auto;position:relative;transform:none;font-size:1.5em;line-height:2.2em;left:0;padding:0 0 .75em 0;text-shadow:0 0 1px var(--btnbarback);}
 	#playbar-controls {margin-top:.25em;right:.25rem;transform:none;top:0;left:unset;opacity:1;}
 	#playbar-time, #playbar-total {line-height:1.5rem;}
@@ -315,10 +327,6 @@ body {
 	.ui-pnotify {font-size:1.25rem;}
 	.ui-pnotify-welcome {top:10%!important;width:50em!important;}
 
-	/* Popup volume control */
-	/*DELETE:#volcontrol-2 {height:22vw;width:22vw;padding:2em;}
-	#volumedn-2,
-	#volumeup-2 {font-size:2.5vw;}*/
 	#volume-popup .volume-display {font-size:3.75vw;}
 	#volpad .volume-display-db {left:65%;top:50%;font-size:1.5em;}
 
@@ -363,8 +371,9 @@ body {
 	    margin-top: .2rem;
 	}
 
-	/* CoverView cover art */
-	body:not(.cvpb) #ss-coverart-url img {width:calc(100vh - 10em);height:calc(100vh - 10em);margin-top:1em;}
+	/* CoverView cover art and extra metadata */
+	body:not(.cvpb) #ss-coverart-url img {height:100%;margin-top:1em;}
+	#ss-extra-tags {display:none!important;}
 	/* CoverView Queue */
 	#cv-playqueue {width:75vmin;padding-bottom:1em;}
 	.cv-playqueue li:before {font-size:1.5em;margin-top:8px;}
@@ -516,24 +525,6 @@ body {
 }
 
 /*
-// iPhone5 portrait
-*/
-@media (max-height:568px) and (max-width:320px) {
-	.playqueue {font-size:1.2em;}
-	.playqueue li:before {width:1.75em;}
-	.playqueue span {margin-left:calc(2.75rem + 1vmin);}
-	.bootstrap-select.select-medium:not([class*="span"]) {width:140px;}
-}
-
-/*
-// iPhone7/SE portrait
-*/
-@media (height:667px) and (width:375px) {
-	#currentsong {max-height:3.5em;overflow:hidden;}
-	#playbtns .btn-group {margin-bottom:-1em;}
-}
-
-/*
 // Pi 7" Touch 2 1280 x 720
 */
 @media (width:1279px) and (height:719px) {
@@ -549,13 +540,12 @@ body {
     	width:calc(80vw - var(--sbw) + 1rem);
 	}
 }
-
 /*
 // Pi 7" Touch 1 800 x 480
+// 443 = Square pixel, 479 = Default pixel
 */
-/* 443 = Square pixel, 479 = Default pixel */
-@media (height:443px) and (width:799px),
-	   (height:479px) and (width:799px) {
+@media (width:799px) and (height:443px),
+	   (width:799px) and (height:479px) {
 	/* Panel header */
 	/*#multiroom-sender {left:50%!important;}*/
 	#updater-notification {left:54%!important;}
@@ -589,8 +579,11 @@ body {
 	/* Cover art amd metadata */
 	body.cvwide #ss-coverart {top:2.5em;}
 	body.cvwide #ss-coverart-url img {width:75vh;height:100%;margin-left:3em;}
+	body.cvwide #ss-extra-tags {width:75vh;margin-left:3em;}
 	body.cvwide #ss-metadata {left:calc(80vh + 2em);}
 	body:not(.cvpb) #ss-coverart-url img {width:75vh;height:100%}
+	body:not(.cvpb) #ss-extra-tags {width:75vh;}
+	#ss-extra-tags {display:block!important;}
 	#currentalbum,
 	#currentartist,
 	#currentsong {font-size:1.25em;}
@@ -616,44 +609,32 @@ body {
 }
 
 /*
-// CoverView wide
+// CoverView wide and default layouts
 */
 @media (min-height:480px) and (orientation:landscape) {
 	body.cvwide #ss-coverart {top:3em;}
+	body.cv:not(.cvwide) #ss-extra-tags {display:none!important}
 }
-
-/*
-// Long titles
-*/
-@media (max-height:800px) and (orientation:landscape) {
-	#currentsong {max-height:3.5em;overflow:hidden;}
-}
-
 /*
 // Large displays
 */
 @media (min-height:900px) and (min-width:1919px) {
-	/*DELETE:#ss-backdrop {filter: blur(40px);}
-	#ss-currentsong {font-size:1.5em!important;}
-	#ss-currentalbum, #ss-currentartist {font-size:1.25em!important;}
-	#lib-coverart-meta-area {width:18vw;}
-	img.lib-artistart {width:calc(18vw - 1rem);height:calc(18vw - 1rem);}
-	#tagview-text-cover {width:calc(18vw - 1rem);height:calc(18vw - 1rem);}
-	#trackscontainer {width:calc(82vw - var(--sbw));}
-	#volcontrol, #countdown {height:15vw;width:15vw;}*/
 	.volume-display-db {font-size:1em;}
 }
 
 /*
 // Ultra-wide screens
 */
-@media (max-height:549px) and (width:1919px),
-	(max-height:719px) and (width:1919px),
-	(max-height:719px) and (width:1920px),
-	(max-height:719px) and (width:1599px),
-	(max-height:719px) and (width:1559px),
-	(max-height:599px) and (width:1599px),
-	(max-height:359px) and (width:959px) {
+/*@media (max-width:1920px) and (min-width:959px) and
+	   (max-height:719px) and (min-height:359px) {*/
+@media
+	(width:1920px) and (max-height:719px),
+	(width:1919px) and (max-height:719px),
+	(width:1919px) and (max-height:549px),
+	(width:1599px) and (max-height:719px),
+	(width:1599px) and (max-height:599px),
+	(width:1559px) and (max-height:719px),
+	(width:959px)  and (max-height:359px) {
 
 	/* Hide the volume knob */
 	#volzone {display:none;}
@@ -668,8 +649,9 @@ body {
 	#volumeup-2 {font-size:2.5vw;}
 	#volume-popup .volume-display {font-size:2.75vw;}
 
-	/* CoverView cover art */
-	body:not(.cvpb) #ss-coverart-url img {width:calc(100vh - 5em);height:calc(100vh - 6em);margin-top:1.25em;}
+	/* CoverView cover art and extra metadata */
+	body:not(.cvpb) #ss-coverart-url img {height:100%;margin-top:1.25em;}
+	#ss-extra-tags {display:block!important;}
 
 	/* Coverview wide mode */
 	body.cvwide #ss-metadata {
@@ -693,7 +675,7 @@ body {
 
 	/* Main cover and thumbnails for Radio, Album and Playlist views */
 	#playback-cover {margin-top:-1em;}
-	img.coverart {width:72vh;}
+	img.coverart {width:72vh;margin-top:1em;}
 	#playback-firstuse-help {height:74vh;}
 
 	.cover-menu {background-size:2.5rem 2.5rem;background-position: 0.75rem 2rem;}
@@ -794,12 +776,14 @@ body {
 	/* Modals */
 	.modal-body {max-height:calc(70vh + 1rem);}
 }
-
-/* Specifically for 480 x 1920 */
-@media (max-height:479px) and (width:1919px) {
+/*
+// Overrides for specific Ultra-wide screens
+*/
+/* 1920 x 480 */
+@media (width:1919px) and (max-height:479px) {
 	/* Main cover and thumbnails for Radio, Album and Playlist views */
 	#playback-cover {margin-top:-2em;}
-	img.coverart {width:73vh;}
+	img.coverart {width:73vh;margin-top: 1.5em;}
 
 	/* Metadata under the cover art in Playback view */
 	#currentalbum {margin-top:0;}
@@ -832,9 +816,8 @@ body {
 	body.rmwide #inpsrc-metadata {font-size:1.5em;}
 	body.rmwide .inpsrc-metadata-cover {height:calc(75vh + .5em);margin:1em 1.25em 0 1.25em}
 }
-
-/* Specifically for 400 x 1280 */
-@media (max-height:399px) and (width:1279px) {
+/* 1280 x 400 */
+@media (width:1279px) and (max-height:399px) {
 	/* Main cover and thumbnails for Radio, Album and Playlist views */
 	#playback-cover {margin-top:-2em;}
 	img.coverart {width:73vh;}
@@ -845,8 +828,9 @@ body {
 	.playqueue .pll1 {font-size:1.25rem;}
     .playqueue .pll2 {font-size:1.15rem;margin-left:calc(3.5em + 1vmin)!important}
 
-	/* CoverView cover art */
-	body:not(.cvpb) #ss-coverart-url img {width:calc(100vh - 5em);height:calc(100vh - 6em);margin-top:1.25em;}
+	/* CoverView cover art and extra metadata */
+	body:not(.cvpb) #ss-coverart-url img {height:100%;margin-top:1.25em;}
+	#ss-extra-tags {display:block!important;}
 
 	/* Coverview wide mode */
 	body.cvwide #ss-metadata {
@@ -923,32 +907,34 @@ body {
 	/* Modals */
 	.modal-body {max-height:calc(62vh + 1rem);}
 }
+/* 960 x 360 */
+@media (width:959px) and (max-height:359px) {
+	/* Cover art in Playback view */
+	img.coverart {width:70vh;margin-top:1em;}
+}
 
 /*
-	NOTE: Class is only applied if overlay scrollbars don't exist (GLOBAL.sbw > 0)
-	The query (any-Pointer: fine) is For devices that have a high accuracy mouse/trackpad attached
-	The default .custom-scrollbars is meant for Firefox ?
+//	Class is only applied if overlay scrollbars don't exist (scripts-panels.js GLOBAL.sbw > 0)
 */
-/*@media (any-pointer: fine) {*/
-	.custom-scrollbars ::-webkit-scrollbar {
-		width: 11px;
-   	}
-   .custom-scrollbars ::-webkit-scrollbar-track:hover {
-	    -webkit-box-shadow: inset 0 0 2px rgba(0,0,0,0.3);
-		border-radius: 6px;
-   	}
-   .custom-scrollbars ::-webkit-scrollbar-thumb {
-		border-radius: 6px;
-		background-color: var(--btnshade2);
-		border:2px solid rgba(0,0,0,0);
-		background-clip: padding-box;
-		min-height:1.5em;
-   	}
-   .custom-scrollbars ::-webkit-scrollbar-thumb:active {
-		background-color:var(--textvariant);
-   	}
-   .custom-scrollbars {
-		scrollbar-width: thin;
-		scrollbar-color: auto;
-	}
-/*}*/
+.custom-scrollbars ::-webkit-scrollbar {
+	width: 11px;
+}
+.custom-scrollbars ::-webkit-scrollbar-track:hover {
+    -webkit-box-shadow: inset 0 0 2px rgba(0,0,0,0.3);
+	border-radius: 6px;
+}
+.custom-scrollbars ::-webkit-scrollbar-thumb {
+	border-radius: 6px;
+	background-color: var(--btnshade2);
+	border:2px solid rgba(0,0,0,0);
+	background-clip: padding-box;
+	min-height:1.5em;
+}
+.custom-scrollbars ::-webkit-scrollbar-thumb:active {
+	background-color:var(--textvariant);
+}
+/* For Firefox ? */
+.custom-scrollbars {
+	scrollbar-width: thin;
+	scrollbar-color: auto;
+}
