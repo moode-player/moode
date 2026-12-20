@@ -20,7 +20,10 @@ function updateDashboardCache() {
 	foreach (scanForMoodeHosts() as $host => $ipAddr) {
 		if (!in_array($ipAddr, $thisIpAddrs)) {
 			$player = getDashboardPlayer($cachedHosts[$ipAddr] ?? $host, $ipAddr);
-			$players[$player['host']] = $player;
+			// Skip a new player that does not answer
+			if ($player['badge'] != 'offline' || isset($cachedHosts[$ipAddr])) {
+				$players[$player['host']] = $player;
+			}
 		}
 	}
 
