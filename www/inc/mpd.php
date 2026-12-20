@@ -310,7 +310,7 @@ function getMpdOutputs($sock) {
 function scanForMoodeHosts() {
 	$hosts = array();
 	// =;interface;protocol;name;type;domain;hostname;address;port;txt
-	$lines = sysCmd('avahi-browse -rtp _http._tcp 2>/dev/null | grep "^=;.*;IPv4;"');
+	$lines = sysCmd('timeout 2 avahi-browse -rp _http._tcp 2>/dev/null | grep "^=;.*;IPv4;"');
 
 	foreach ($lines as $line) {
 		$field = explode(';', $line);
