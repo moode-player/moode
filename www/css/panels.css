@@ -339,7 +339,8 @@ body.rmwide #renderer-oformat.ss-npicon:before {
 .cdsp-menu-background {background-image:url(../images/camilladsp.svg);background-repeat:no-repeat;background-position-y:top;background-position-x:50%;background-blend-mode:difference;background-size:5em;background-origin:content-box;}
 #icon-headbox-open {
 	position:absolute;
-	right:8.5rem!important;top:env(safe-area-inset-top)!important;
+	top:env(safe-area-inset-top)!important;
+	right:8.5rem!important;
 	color:var(--adapttext);
 	display:none;
 }
