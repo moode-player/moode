@@ -101,6 +101,10 @@ const DEFAULT_RX_COVER = 'images/default-rx-cover.jpg'; // DEPRECATED
 // Radio Browser
 const RB_API = 'command/radio-browser.php';
 
+// Headbox
+const HEADBOX_DEFAULT_W = 1152;
+const HEADBOX_DEFAULT_H = 330;
+
 var UI = {
     knob: null,
     path: '',

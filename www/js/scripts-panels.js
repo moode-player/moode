@@ -2198,7 +2198,7 @@ jQuery(document).ready(function($) { 'use strict';
 			GLOBAL.headboxWindow = window.open(
 				'http://' + SESSION.json['ipaddress'] + ':9090',
 				'headboxWindow',
-				'popup=yes,width=1920,height=550,top=100'
+				'popup=yes,width=' + HEADBOX_DEFAULT_W + ',height=' + HEADBOX_DEFAULT_H + ',top=100'
 			);
 		} else {
 			console.log('focus');
