@@ -44,6 +44,7 @@ Updates
 - UPD: Check station names read from an import archive (PR965 @Gjuju)
 - UPD: Restore only the entries a backup writes (PR963 @Gjuju)
 - UPD: Add DiskSubtitle tag to Library Tag view and Audio Info (@wlowes)
+- UPD: Add Prefs option for metadata under cover art in CoverView wide (@nagras)
 
 Bug fixes
 - FIX: Renderer Resume MPD not waiting for ALSA output to close
