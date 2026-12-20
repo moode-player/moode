@@ -1045,7 +1045,7 @@ function detectSMBVersion($host) {
 	$output = explode("\n", $output);
 	$parts = explode('  ', end($output));
 
-	if (count($parts) >= 2) {
+	if (count($parts) >= 3) {
 		$version = trim($parts[2]);
 		if (str_contains($version, 'SMBv1')) {
 			$version = '1.0';
