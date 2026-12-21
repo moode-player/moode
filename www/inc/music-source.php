@@ -200,7 +200,7 @@ function detectSMBVersion($host) {
 	$output = sysCmd("nmap -Pn " . escapeshellarg($host) . " -p 139 --script smb-protocols |grep \|");
 	$parts = explode('  ', end($output));
 
-	if (count($parts) >= 2)  {
+	if (count($parts) >= 3)  {
 		$version = trim($parts[2]);
 		// TODO: Remove this when upstream Samba package no longer includes the v1 protocol
 		if (str_contains($version, 'SMBv1')) {
