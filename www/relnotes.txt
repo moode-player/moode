@@ -57,9 +57,9 @@ Bug fixes
 - FIX: Fix loud burst when the volume type switches to CamillaDSP (PR960 @Gjuju)
 - FIX: USB audio hotplug remove for two devices of the same name (PR969 @Gjuju)
 - FIX: Args passed to the shell in moodeutl not escaped (PR986 @Gjuju)
-- FIX: Fix the part count check in detectSMBVersion(PR984 @Gjuju)
-- FIX: [sysinfo.sh] Fix unset and misread values in sysinfo.sh (PR981 @Gjuju)
-- FIX: moodeutl CPU load cap and cache option help (PR978 @akshaytheflash)
+- FIX: Part count check in detectSMBVersion() (PR984 @Gjuju)
+- FIX: Unset and misread values in sysinfo.sh (PR981 @Gjuju)
+- FIX: CPU load cap and cache option help in moodeutl (PR978 @akshaytheflash)
 
 ################################################################################
 #
