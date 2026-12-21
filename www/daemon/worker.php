@@ -3756,9 +3756,6 @@ function runQueuedJob() {
 		case 'install_update':
 			$result = sysCmd('/var/www/util/system-updater.sh ' . getPkgId() . ' > /dev/null 2>&1 &');
 			break;
-		case 'timezone':
-			sysCmd('/var/www/util/sysutil.sh set-timezone ' . $_SESSION['w_queueargs']);
-			break;
 		case 'hostname':
 			// Change host name
 			sysCmd('/var/www/util/sysutil.sh chg-name host ' . $_SESSION['w_queueargs']);
@@ -3767,6 +3764,12 @@ function runQueuedJob() {
 			$name = explode('"', $_SESSION['w_queueargs']); // [1]: $_SESSION['hostname'], [3]: $_POST['hostname']
 			$result = sqlQuery("UPDATE cfg_mpd SET value='" . ucfirst($name[3]) . " MPD' WHERE param='zeroconf_name'", $GLOBALS['dbh']);
 			sysCmd('/var/www/util/sysutil.sh chg-name mpdzeroconf "' . ucfirst($name[1]) . ' MPD" "' . ucfirst($name[3]) . ' MPD"');
+			break;
+		case 'timezone':
+			sysCmd('/var/www/util/sysutil.sh set-timezone ' . $_SESSION['w_queueargs']);
+			break;
+		case 'keyboard':
+			sysCmd('/var/www/util/sysutil.sh set-keyboard ' . $_SESSION['w_queueargs']);
 			break;
 		case 'updater_auto_check':
 			$_SESSION['updater_auto_check'] = $_SESSION['w_queueargs'];
@@ -3934,9 +3937,6 @@ function runQueuedJob() {
 			if ($_SESSION['fs_nfs'] == 'On') {
 				sysCmd('systemctl ' . $_SESSION['w_queueargs'] . ' nfs-server');
 			}
-			break;
-		case 'keyboard':
-			sysCmd('/var/www/util/sysutil.sh set-keyboard ' . $_SESSION['w_queueargs']);
 			break;
 		case 'shellinabox':
 			sysCmd('systemctl stop shellinabox');
