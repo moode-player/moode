@@ -101,23 +101,31 @@ if (isset($_POST['update_browser_title'])) {
 
 if (isset($_POST['update_time_zone'])) {
 	if (isset($_POST['timezone']) && $_POST['timezone'] != $_SESSION['timezone']) {
-		$_SESSION['timezone'] = $_POST['timezone'];
-		submitJob('timezone', $_POST['timezone']);
+		if (preg_match("/[^A-Za-z\/]/", $_POST['timezone']) == 1) {
+			$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
+			$_SESSION['notify']['msg'] =  'Invalid input. Timezone can only contain A-Z, a-z and /.';
+		} else {
+			$_SESSION['timezone'] = $_POST['timezone'];
+			submitJob('timezone', $_POST['timezone']);
+		}
 	}
 }
 
 if (isset($_POST['update_keyboard'])) {
     if (isset($_POST['keyboard']) && $_POST['keyboard'] != $_SESSION['keyboard']) {
-		$_SESSION['keyboard'] = $_POST['keyboard'];
-        submitJob('keyboard', $_POST['keyboard'], NOTIFY_TITLE_INFO, NOTIFY_MSG_SYSTEM_RESTART_REQD);
+		if (preg_match("/[^A-Za-z]/", $_POST['keyboard']) == 1) {
+			$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
+			$_SESSION['notify']['msg'] =  'Invalid input. Keyboard can only contain A-Z, a-z.';
+		} else {
+			$_SESSION['keyboard'] = $_POST['keyboard'];
+	        submitJob('keyboard', $_POST['keyboard'], NOTIFY_TITLE_INFO, NOTIFY_MSG_SYSTEM_RESTART_REQD);
+		}
     }
 }
 
 if (isset($_POST['update_reduce_notifications'])) {
     if (isset($_POST['reduce_notifications']) && $_POST['reduce_notifications'] != $_SESSION['reduce_notifications']) {
 		$_SESSION['reduce_notifications'] = $_POST['reduce_notifications'];
-		//$_SESSION['notify']['title'] = NOTIFY_TITLE_INFO;
-		//$_SESSION['notify']['msg'] = NOTIFY_MSG_SYSTEM_RESTART_REQD;
     }
 }
 
