@@ -19,8 +19,9 @@ New features
 - NEW: Headbox control panel for CamillaDSP
 
 Packages
-- UPD: MPD 0.25.2
-- UPD: pibuz 2.10.0
+- UPD: MPD 0.25.2-1moode1
+- UPD: pibuz 2.10.0-1moode1
+- UPD: shairport-sync 5.8.2-1moode1
 
 Security
 - UPD: Validate btcmd parameter and HTML escape the command output
@@ -30,6 +31,7 @@ Security
 - UPD: Pass the autocfg names and the ready-script wait as plain shell arguments (PR964 @Gjuju)
 - UPD: Radio Browser: only fetch station logos from public addresses (PR962 @Gjuju)
 - UPD: Escape quoted names sent to MPD (PR971 @gbh-uk, PR973 @Gjuju)
+- UPD: Block newline in chkValue() regex
 
 Radio stations
 - NEW: Solar Radio
@@ -54,6 +56,10 @@ Bug fixes
 - FIX: Clock Radio events are skipped when DST occurs (PR956 @Gjuju)
 - FIX: Fix loud burst when the volume type switches to CamillaDSP (PR960 @Gjuju)
 - FIX: USB audio hotplug remove for two devices of the same name (PR969 @Gjuju)
+- FIX: Args passed to the shell in moodeutl not escaped (PR986 @Gjuju)
+- FIX: Fix the part count check in detectSMBVersion(PR984 @Gjuju)
+- FIX: [sysinfo.sh] Fix unset and misread values in sysinfo.sh (PR981 @Gjuju)
+- FIX: moodeutl CPU load cap and cache option help (PR978 @akshaytheflash)
 
 ################################################################################
 #
