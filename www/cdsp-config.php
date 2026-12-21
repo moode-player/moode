@@ -156,7 +156,7 @@ phpSession('close');
 $_select['version'] = str_replace('CamillaDSP', '', $cdsp->version());
 $_ip_address = $_SESSION['ipaddress'];
 
-if ($_SESSION['invert_polarity'] != '0' ||
+if (
  	$_SESSION['crossfeed'] != 'Off' ||
  	$_SESSION['eqfa12p'] != 'Off' ||
  	$_SESSION['alsaequal'] != 'Off' ||

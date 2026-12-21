@@ -206,7 +206,7 @@ function setAudioOut($output) {
 	sysCmd('/var/www/util/vol.sh -restore');
 }
 
-// Update ALSA output configs (_audioout and _sndaloop)
+// Update ALSA output configs (_audioout/invpolarity and _sndaloop)
 function updAudioOutAndBtOutConfs($cardNum, $outputMode) {
 	// $outputMode: plughw | hw | iec98
 	// With DSP
@@ -218,8 +218,6 @@ function updAudioOutAndBtOutConfs($cardNum, $outputMode) {
 		$alsaDevice = 'crossfeed';
 	} else if ($_SESSION['eqfa12p'] != 'Off') {
 		$alsaDevice = 'eqfa12p';
-	} else if ($_SESSION['invert_polarity'] != '0') {
-		$alsaDevice = 'invpolarity';
 	// No DSP
 	} else {
 		if ($_SESSION['peppy_display'] == '1' || $_SESSION['enable_peppyalsa'] == '1') {
@@ -232,30 +230,31 @@ function updAudioOutAndBtOutConfs($cardNum, $outputMode) {
 	}
 
 	// Update configs
-	sysCmd("sed -i 's/^slave.pcm.*/slave.pcm \"" . $alsaDevice .  "\"/' " . ALSA_PLUGIN_PATH . '/_audioout.conf');
+	if ($_SESSION['invert_polarity'] != '0') {
+		sysCmd("sed -i 's/^slave.pcm.*/slave.pcm \"" . 'invpolarity' .  "\"/' " . ALSA_PLUGIN_PATH . '/_audioout.conf');
+		sysCmd("sed -i 's/.*#device.*/pcm \"" . $alsaDevice . "\" #device/' " . ALSA_PLUGIN_PATH . '/invpolarity.conf');
+	} else {
+		sysCmd("sed -i 's/^slave.pcm.*/slave.pcm \"" . $alsaDevice .  "\"/' " . ALSA_PLUGIN_PATH . '/_audioout.conf');
+	}
 	sysCmd("sed -i 's/^a { channels 2 pcm.*/a { channels 2 pcm \"" . $alsaDevice .  "\" }/' " . ALSA_PLUGIN_PATH . '/_sndaloop.conf');
 
 	// DEBUG:
 	//workerLog('updAudioOutAndBtOutConfs(): ' . $cardNum . ':' . $outputMode . ' | ' . $alsaDevice);
 }
 
-// Update DSP and Bluetooth output configs
+// Update ALSA DSP and Bluetooth output configs
 function updDspAndBtInConfs($cardNum, $outputMode) {
 	// $outputMode: plughw | hw | iec98
 	// DSP configs
 	if ($_SESSION['peppy_display'] == '1' || $_SESSION['enable_peppyalsa'] == '1') {
-		$alsaDevice1 = 'peppy';
-		$alsaDevice2 = 'peppy';
+		$alsaDevice = 'peppy';
 	} else {
 		if ($_SESSION['audioout'] == 'Local') {
 			// Alsaequal, crossfeed and eqfa12p: plughw is required when not HDMI device
-			$alsaDevice1 = $outputMode == 'iec958' ? getAlsaIEC958Device() : 'plughw' . ':' . $cardNum . ',0';
-			// Invpolarity: can use any ALSA output mode
-			$alsaDevice2 = $outputMode == 'iec958' ? getAlsaIEC958Device() : $outputMode . ':' . $cardNum . ',0';
+			$alsaDevice = $outputMode == 'iec958' ? getAlsaIEC958Device() : 'plughw' . ':' . $cardNum . ',0';
 		} else {
 			// Bluetooth speaker
-			$alsaDevice1 = 'btstream';
-			$alsaDevice2 = 'btstream';
+			$alsaDevice = 'btstream';
 		}
 	}
 
@@ -263,7 +262,6 @@ function updDspAndBtInConfs($cardNum, $outputMode) {
 	sysCmd("sed -i 's/.*#device.*/slave.pcm \"" . $alsaDevice1 . "\" #device/' " . ALSA_PLUGIN_PATH . '/alsaequal.conf');
 	sysCmd("sed -i 's/.*#device.*/slave.pcm \"" . $alsaDevice1 . "\" #device/' " . ALSA_PLUGIN_PATH . '/crossfeed.conf');
 	sysCmd("sed -i 's/.*#device.*/slave.pcm \"" . $alsaDevice1 . "\" #device/' " . ALSA_PLUGIN_PATH . '/eqfa12p.conf');
-	sysCmd("sed -i 's/.*#device.*/pcm \"" . $alsaDevice2 . "\" #device/' " . ALSA_PLUGIN_PATH . '/invpolarity.conf');
 
 	// CamillaDSP: can use any ALSA output mode, getAlsaIEC958Device() is called in function setPlaybackDevice()
 	$cdsp = new CamillaDsp($_SESSION['camilladsp'], $cardNum, $_SESSION['camilladsp_quickconv']);

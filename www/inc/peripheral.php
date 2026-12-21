@@ -68,8 +68,9 @@ function restartMpdAndRenderers($resetAlsaCtl) {
 	}
 }
 function allowPeppyInAlsaChain() {
-	// NOTE: MPD cant play ALSA chain: _audioout -> [alsaequal or eqfa12p] -> peppy -> btstream
-	if ($_SESSION['audioout'] == 'Bluetooth' && ($_SESSION['alsaequal'] != 'Off' || $_SESSION['eqfa12p'] != 'Off')) {
+	// NOTE: MPD cant play ALSA chain: _audioout -> [alsaequal, eqfa12p, crossfeed] -> peppy -> btstream
+	if ($_SESSION['audioout'] == 'Bluetooth' &&
+		($_SESSION['alsaequal'] != 'Off' || $_SESSION['eqfa12p'] != 'Off' || $_SESSION['crossfeed'] != 'Off')) {
 		$allowPeppy = false;
 	} else {
 		$allowPeppy = true;

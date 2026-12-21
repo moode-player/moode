@@ -174,6 +174,12 @@ if (isset($_POST['update_alsa_loopback'])) {
 	}
 }
 
+// Polarity inversion
+if (isset($_POST['update_invert_polarity']) && $_POST['invert_polarity'] != $_SESSION['invert_polarity']) {
+	$_SESSION['invert_polarity'] = $_POST['invert_polarity'];
+	submitJob('invpolarity', $_POST['invert_polarity']);
+}
+
 // MPD OPTIONS
 
 // General
@@ -281,11 +287,6 @@ if (isset($_POST['update_mpdcrossfade']) && $_POST['mpdcrossfade'] != $_SESSION[
 if (isset($_POST['update_crossfeed']) && $_POST['crossfeed'] != $_SESSION['crossfeed']) {
 	$_SESSION['crossfeed'] = $_POST['crossfeed'];
 	submitJob('crossfeed', $_POST['crossfeed']);
-}
-// Polarity inversion
-if (isset($_POST['update_invert_polarity']) && $_POST['invert_polarity'] != $_SESSION['invert_polarity']) {
-	$_SESSION['invert_polarity'] = $_POST['invert_polarity'];
-	submitJob('invpolarity', $_POST['invert_polarity']);
 }
 
 // HTTP streaming
@@ -501,6 +502,10 @@ $_alsa_loopback_disable = $_SESSION['camilladsp'] != 'off' ? 'disabled' : '';
 $autoClick = " onchange=\"autoClick('#btn-set-alsa-loopback');\" " . $_alsa_loopback_disable;
 $_select['alsa_loopback_on']  .= "<input type=\"radio\" name=\"alsa_loopback\" id=\"toggle-alsa-loopback-1\" value=\"On\" " . (($_SESSION['alsa_loopback'] == 'On') ? "checked=\"checked\"" : "") . $autoClick . ">\n";
 $_select['alsa_loopback_off'] .= "<input type=\"radio\" name=\"alsa_loopback\" id=\"toggle-alsa-loopback-2\" value=\"Off\" " . (($_SESSION['alsa_loopback'] == 'Off') ? "checked=\"checked\"" : "") . $autoClick . ">\n";
+// Polarity inversion
+$autoClick = " onchange=\"autoClick('#btn-set-invert-polarity');\"";
+$_select['invert_polarity_on']  .= "<input type=\"radio\" name=\"invert_polarity\" id=\"toggle-invert-polarity-1\" value=\"1\" " . (($_SESSION['invert_polarity'] == 1) ? "checked=\"checked\"" : "") . $autoClick . ">\n";
+$_select['invert_polarity_off'] .= "<input type=\"radio\" name=\"invert_polarity\" id=\"toggle-invert-polarity-2\" value=\"0\" " . (($_SESSION['invert_polarity'] == 0) ? "checked=\"checked\"" : "") . $autoClick . ">\n";
 // Multiroom configure
 $_multiroom_feat_enable = $_SESSION['feat_bitmask'] & FEAT_MULTIROOM ? '' : 'hide';
 
@@ -533,49 +538,8 @@ $_volume_mpd_max = $_SESSION['volume_mpd_max'];
 $autoClick = " onchange=\"autoClick('#btn-set-volume-db-display');\"";
 $_select['volume_db_display_on']  .= "<input type=\"radio\" name=\"volume_db_display\" id=\"toggle-volume-db-display-1\" value=\"1\" " . (($_SESSION['volume_db_display'] == 1) ? "checked=\"checked\"" : "") . $autoClick . ">\n";
 $_select['volume_db_display_off'] .= "<input type=\"radio\" name=\"volume_db_display\" id=\"toggle-volume-db-display-2\" value=\"0\" " . (($_SESSION['volume_db_display'] == 0) ? "checked=\"checked\"" : "") . $autoClick . ">\n";
-// Configure DSP buttons
-if ($_SESSION['multiroom_tx'] == 'Off' &&
-	$_SESSION['multiroom_rx'] != 'On') { // Off or Disabled
-	// Only one DSP can be on
-	$_invpolarity_ctl_disabled = ($_SESSION['crossfeed'] != 'Off'     || $_SESSION['eqfa12p'] != 'Off' || $_SESSION['alsaequal'] != 'Off' || $_SESSION['camilladsp'] != 'off') ? 'disabled' : '';
-	$_crossfeed_ctl_disabled =   ($_SESSION['invert_polarity'] != '0' || $_SESSION['eqfa12p'] != 'Off' || $_SESSION['alsaequal'] != 'Off' || $_SESSION['camilladsp'] != 'off') ? 'disabled' : '';
-	$_eqfa12p_ctl_disabled =     (allowDspInAlsaChain() == false || $_SESSION['alsaequal'] != 'Off' || $_SESSION['invert_polarity'] != '0' || $_SESSION['crossfeed'] != 'Off' || $_SESSION['camilladsp'] != 'off') ? 'disabled' : '';
-	$_alsaequal_ctl_disabled =   (allowDspInAlsaChain() == false || $_SESSION['eqfa12p'] != 'Off'   || $_SESSION['invert_polarity'] != '0' || $_SESSION['crossfeed'] != 'Off' || $_SESSION['camilladsp'] != 'off') ? 'disabled' : '';
-	// CamillaDSP can only be used on 64-bit capable ARM7
-	if (
-		$_SESSION['pi_modelnum'] > 2 ||
-		$_SESSION['pi_type'] == 'Zero 2 W' ||
-		$_SESSION['hdwrrev'] == 'Allo USBridge SIG [CM3+ Lite 1GB v1.0]' ||
-		$_SESSION['hdwrrev'] == 'Pi-2B 1.2 1GB'
-	) {
-		$_cdsp_mode_ctl_disabled = ($_SESSION['invert_polarity'] != '0' || $_SESSION['crossfeed'] != 'Off' || $_SESSION['eqfa12p'] != 'Off' || $_SESSION['alsaequal'] != 'Off') ? 'disabled' : '';
-	} else {
-		$_cdsp_mode_ctl_disabled = 'disabled';
-	}
-} else {
-	// Don't allow any DSP to be set for:
-	$_invpolarity_ctl_disabled = 'disabled';
-	$_crossfeed_ctl_disabled = 'disabled';
-	$_eqfa12p_ctl_disabled = 'disabled';
-	$_alsaequal_ctl_disabled = 'disabled';
-	$_cdsp_mode_ctl_disabled = 'disabled';
-}
-
 // MPD Crossfade
 $_mpdcrossfade = $_SESSION['mpdcrossfade'];
-// Crossfeed
-$_select['crossfeed'] .= "<option value=\"Off\" " . (($_SESSION['crossfeed'] == 'Off' OR $_SESSION['crossfeed'] == '') ? "selected" : "") . ">Off</option>\n";
-if ($_crossfeed_ctl_disabled == '') {
-	$_select['crossfeed'] .= "<option value=\"700 3.0\" " . (($_SESSION['crossfeed'] == '700 3.0') ? "selected" : "") . ">700 Hz 3.0 dB</option>\n";
-	$_select['crossfeed'] .= "<option value=\"700 4.5\" " . (($_SESSION['crossfeed'] == '700 4.5') ? "selected" : "") . ">700 Hz 4.5 dB</option>\n";
-	$_select['crossfeed'] .= "<option value=\"800 6.0\" " . (($_SESSION['crossfeed'] == '800 6.0') ? "selected" : "") . ">800 Hz 6.0 dB</option>\n";
-	$_select['crossfeed'] .= "<option value=\"730 6.2\" " . (($_SESSION['crossfeed'] == '730 6.2') ? "selected" : "") . ">730 Hz 6.2 dB</option>\n";
-	$_select['crossfeed'] .= "<option value=\"650 9.5\" " . (($_SESSION['crossfeed'] == '650 9.5') ? "selected" : "") . ">650 Hz 9.5 dB</option>\n";
-}
-// Polarity inversion
-$autoClick = " onchange=\"autoClick('#btn-set-invert-polarity');\" " . $_invpolarity_ctl_disabled;
-$_select['invert_polarity_on']  .= "<input type=\"radio\" name=\"invert_polarity\" id=\"toggle-invert-polarity-1\" value=\"1\" " . (($_SESSION['invert_polarity'] == 1) ? "checked=\"checked\"" : "") . $autoClick . ">\n";
-$_select['invert_polarity_off'] .= "<input type=\"radio\" name=\"invert_polarity\" id=\"toggle-invert-polarity-2\" value=\"0\" " . (($_SESSION['invert_polarity'] == 0) ? "checked=\"checked\"" : "") . $autoClick . ">\n";
 // HTTP streaming server
 $autoClick = " onchange=\"autoClick('#btn-set-mpd-httpd');\"";
 $_select['mpd_httpd_on']  .= "<input type=\"radio\" name=\"mpd_httpd\" id=\"toggle-mpd-httpd-1\" value=\"1\" " . (($_SESSION['mpd_httpd'] == 1) ? "checked=\"checked\"" : "") . $autoClick . ">\n";
@@ -591,7 +555,33 @@ $autoClick = " onchange=\"autoClick('#btn-set-mpd-httpd-local-audio');\" " . $_m
 $_select['mpd_httpd_local_audio_on']  .= "<input type=\"radio\" name=\"mpd_httpd_local_audio\" id=\"toggle-mpd-httpd-local-audio-1\" value=\"1\" " . (($_SESSION['mpd_httpd_local_audio'] == 1) ? "checked=\"checked\"" : "") . $autoClick . ">\n";
 $_select['mpd_httpd_local_audio_off'] .= "<input type=\"radio\" name=\"mpd_httpd_local_audio\" id=\"toggle-mpd-httpd-local-audio-2\" value=\"0\" " . (($_SESSION['mpd_httpd_local_audio'] == 0) ? "checked=\"checked\"" : "") . $autoClick . ">\n";
 
-// EQUALIZERS
+// DIGITAL SIGNAL PROCESSING (DSP)
+
+// Configure DSP buttons
+if ($_SESSION['multiroom_tx'] == 'Off' &&
+	$_SESSION['multiroom_rx'] != 'On') { // Off or Disabled
+	// Only one ALSA DSP can be on
+	$_crossfeed_ctl_disabled =   ($_SESSION['eqfa12p'] != 'Off' || $_SESSION['alsaequal'] != 'Off' || $_SESSION['camilladsp'] != 'off') ? 'disabled' : '';
+	$_eqfa12p_ctl_disabled =     (allowDspInAlsaChain() == false || $_SESSION['alsaequal'] != 'Off' || $_SESSION['crossfeed'] != 'Off' || $_SESSION['camilladsp'] != 'off') ? 'disabled' : '';
+	$_alsaequal_ctl_disabled =   (allowDspInAlsaChain() == false || $_SESSION['eqfa12p'] != 'Off'   || $_SESSION['crossfeed'] != 'Off' || $_SESSION['camilladsp'] != 'off') ? 'disabled' : '';
+	// CamillaDSP can only be used on 64-bit capable ARM7
+	if (
+		$_SESSION['pi_modelnum'] > 2 ||
+		$_SESSION['pi_type'] == 'Zero 2 W' ||
+		$_SESSION['hdwrrev'] == 'Allo USBridge SIG [CM3+ Lite 1GB v1.0]' ||
+		$_SESSION['hdwrrev'] == 'Pi-2B 1.2 1GB'
+	) {
+		$_cdsp_mode_ctl_disabled = ($_SESSION['crossfeed'] != 'Off' || $_SESSION['eqfa12p'] != 'Off' || $_SESSION['alsaequal'] != 'Off') ? 'disabled' : '';
+	} else {
+		$_cdsp_mode_ctl_disabled = 'disabled';
+	}
+} else {
+	// Don't allow any DSP to be set
+	$_crossfeed_ctl_disabled = 'disabled';
+	$_eqfa12p_ctl_disabled = 'disabled';
+	$_alsaequal_ctl_disabled = 'disabled';
+	$_cdsp_mode_ctl_disabled = 'disabled';
+}
 
 // CamillaDSP
 $configs = $cdsp->getAvailableConfigs();
@@ -599,7 +589,7 @@ foreach ($configs as $config_file=>$config_name) {
 	$selected = ($_SESSION['camilladsp'] == $config_file) ? 'selected' : '';
 	$_select['cdsp_mode'] .= sprintf("<option value='%s' %s>%s</option>\n", $config_file, $selected, ucfirst($config_name));
 }
-// CamillaDSP 2 config description
+// Config description
 $_config_description = $cdsp->getConfigDescription($_SESSION['camilladsp']);
 
 // Check if the config file is valid
@@ -614,7 +604,7 @@ if ($_SESSION['camilladsp'] != 'off' && $_SESSION['camilladsp'] != 'custom') {
 		$_config_check = '<span><span style="color: red">&#10007;</span> ' . $msg . '</span>';
 	}
 }
-// Parametric equalizer
+// ALSA Parametric equalizer
 $eqfa12p = Eqp12($dbh);
 $presets = $eqfa12p->getPresets();
 $array = array();
@@ -626,7 +616,7 @@ foreach ($curveList as $key=>$curveName) {
 	$_select['eqfa12p'] .= sprintf('<option value="%s" %s>%s</option>\n', $key, $selected, $curveName);
 }
 unset($eqfa12p);
-// Graphic equalizer
+// ALSA Graphic equalizer
 $result = sqlQuery('SELECT curve_name FROM cfg_eqalsa', $dbh);
 $array = array();
 $array[0]['curve_name'] = 'Off';
@@ -635,6 +625,15 @@ foreach ($curveList as $curve) {
 	$curveName = $curve['curve_name'];
 	$selected = ($_SESSION['alsaequal'] == $curve['curve_name']) ? 'selected' : '';
 	$_select['alsaequal'] .= sprintf('<option value="%s" %s>%s</option>\n', $curve['curve_name'], $selected, $curveName);
+}
+// ALSA Crossfeed
+$_select['crossfeed'] .= "<option value=\"Off\" " . (($_SESSION['crossfeed'] == 'Off' OR $_SESSION['crossfeed'] == '') ? "selected" : "") . ">Off</option>\n";
+if ($_crossfeed_ctl_disabled == '') {
+	$_select['crossfeed'] .= "<option value=\"700 3.0\" " . (($_SESSION['crossfeed'] == '700 3.0') ? "selected" : "") . ">700 Hz 3.0 dB</option>\n";
+	$_select['crossfeed'] .= "<option value=\"700 4.5\" " . (($_SESSION['crossfeed'] == '700 4.5') ? "selected" : "") . ">700 Hz 4.5 dB</option>\n";
+	$_select['crossfeed'] .= "<option value=\"800 6.0\" " . (($_SESSION['crossfeed'] == '800 6.0') ? "selected" : "") . ">800 Hz 6.0 dB</option>\n";
+	$_select['crossfeed'] .= "<option value=\"730 6.2\" " . (($_SESSION['crossfeed'] == '730 6.2') ? "selected" : "") . ">730 Hz 6.2 dB</option>\n";
+	$_select['crossfeed'] .= "<option value=\"650 9.5\" " . (($_SESSION['crossfeed'] == '650 9.5') ? "selected" : "") . ">650 Hz 9.5 dB</option>\n";
 }
 
 waitWorker('snd-config');

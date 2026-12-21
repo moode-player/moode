@@ -182,6 +182,20 @@
                 </span>
 			</div>
 
+			<label class="control-label">Polarity inversion</label>
+			<div class="controls">
+				<div class="toggle">
+					<label class="toggle-radio toggle-invert-polarity" for="toggle-invert-polarity-2">ON </label>$_select[invert_polarity_on]
+					<label class="toggle-radio toggle-invert-polarity" for="toggle-invert-polarity-1">OFF</label>$_select[invert_polarity_off]
+				</div>
+				<button id="btn-set-invert-polarity" class="hide btn btn-primary btn-small config-btn-set btn-submit" type="submit" name="update_invert_polarity" value="novalue"><i class="fa fa-solid fa-sharp fa-arrow-turn-down-left"></i></button>
+				<a aria-label="Help" class="config-info-toggle" data-cmd="info_invert_polarity" href="#notarget"><i class="fa-regular fa-sharp fa-info-circle"></i></a>
+				<span id="info_invert_polarity" class="config-help-info">
+					Change the waveform on each channel from +/- to -/+.<br>
+					Turn this on if using the ProtoDAC TDA1387 X8 which outputs a signal with inverted polarity.
+	            </span>
+			</div>
+
 			<div $_feat_multiroom">
 				<label class="control-label">Multiroom</label>
 				<div class="controls">
@@ -340,14 +354,7 @@
 					Display dB volume next to the 0-100 level in the volume knob.
                 </span>
 			</div>
-		</div>
 
-		<div class="config-horiz-rule">MPD DSP</div>
-		<p class="sub-legend">
-			Note that Core DSP, Crossfeed, and Polarity inversion are mutually exclusive. Enabling one will disable the others.
-		</p>
-
-		<div class="control-group">
 			<label class="control-label" for="mpdcrossfade">Crossfade (secs)</label>
 			<div class="controls">
                 <input class="config-input-large" type="number" maxlength="2" min="0" max="15" id="mpdcrossfade" name="mpdcrossfade" value="$_mpdcrossfade" required>
@@ -355,40 +362,6 @@
 				<a aria-label="Help" class="config-info-toggle" data-cmd="info-mpdcrossfade" href="#notarget"><i class="fa-regular fa-sharp fa-info-circle"></i></a>
 				<span id="info-mpdcrossfade" class="config-help-info">
 					The MPD Audio buffer must be large enough to perform the requested number of seconds of crossfade for a given audio format. Set to 0 to disable crossfade.
-                </span>
-			</div>
-
-			<label class="control-label" for="crossfeed">Crossfeed</label>
-			<div class="controls">
-				<select id="crossfeed" class="config-select-large" name="crossfeed" onchange="autoClick('#btn-set-crossfeed');" $_crossfeed_ctl_disabled>
-					$_select[crossfeed]
-				</select>
-				<button id="btn-set-crossfeed" class="hide btn btn-primary btn-small config-btn-set btn-submit" type="submit" name="update_crossfeed" value="novalue" $_crossfeed_ctl_disabled><i class="fa fa-solid fa-sharp fa-arrow-turn-down-left"></i></button>
-				<a aria-label="Help" class="config-info-toggle" data-cmd="info-crossfeed" href="#notarget"><i class="fa-regular fa-sharp fa-info-circle"></i></a>
-				<span id="info-crossfeed" class="config-help-info">
-					<b>700 Hz, 3.0 dB - Linkwitz</b><br>
-					- Approximates an original Linkwitz crossfeeder with azimuth 40 degrees. Highest crossfeed level, lowest separation.<br>
-					<b>700 Hz, 4.5 dB - Bauer</b><br>
-					- Approximates a virtual speaker placement with azimuth 30 degrees at about 3 meters distance.<br>
-					<b>800 Hz, 6.0 dB - Chu Moy</b><br>
-					- Approximates a Chu Moy modified Linkwitz crossfeeder.<br>
-					<b>730 Hz, 6.2 dB - Liqube</b><br>
-					- Approximates Resonic's fine-tuned "Liqube" crossfeeder.<br>
-					<b>650 Hz, 9.5 dB - Jan Meier</b><br>
-					- Approximates a Jan Meier natural crossfeeder. Lowest crossfeed level, highest separation.<br>
-                </span>
-			</div>
-
-			<label class="control-label">Polarity inversion</label>
-			<div class="controls">
-				<div class="toggle">
-					<label class="toggle-radio toggle-invert-polarity" for="toggle-invert-polarity-2">ON </label>$_select[invert_polarity_on]
-					<label class="toggle-radio toggle-invert-polarity" for="toggle-invert-polarity-1">OFF</label>$_select[invert_polarity_off]
-				</div>
-				<button id="btn-set-invert-polarity" class="hide btn btn-primary btn-small config-btn-set btn-submit" type="submit" name="update_invert_polarity" value="novalue" $_invpolarity_ctl_disabled><i class="fa fa-solid fa-sharp fa-arrow-turn-down-left"></i></button>
-				<a aria-label="Help" class="config-info-toggle" data-cmd="info_invert_polarity" href="#notarget"><i class="fa-regular fa-sharp fa-info-circle"></i></a>
-				<span id="info_invert_polarity" class="config-help-info">
-					Change the waveform on each channel from +/- to -/+.<br>
                 </span>
 			</div>
 		</div>
@@ -444,11 +417,10 @@
 			</div>
 		</div>
 
-		<legend>CoreDSP</legend>
+		<legend>Digital Signal Processing (DSP)</legend>
 		<p class="sub-legend">
-			CoreDSP supports MPD, Bluetooth, AirPlay, Spotify Connect and Squeezelite renderers.
-			It is not available if Multiroom Sender or Receiver are On.
-			Note that CoreDSP and MPD Crossfeed and Polarity inversion are mutually exclusive. Enabling one will disable the others.
+			DSP can be used for building crossovers for active speakers, performing room correction, equalization, gain,
+			sound field expansion and many other types of audio signal processing.
 		</p>
 
 		<div class="config-horiz-rule">General Purpose DSP</div>
@@ -465,18 +437,8 @@
 					$_config_check
 				</span>
 				<span id="info-cdsp-mode" class="config-help-info">
-					CamillaDSP is a general purpose Digital Signal Processing engine for routing and filtering sound. It can be used for building crossovers for active speakers, performing room correction, equalization or volume control. CamillaDSP is maintained by Henrik Enquist. Integration into moOde was done by @bitlab.<br>
-					Feature summary:<br>
-					- IIR filters (BiQuad)<br>
-					- FIR filters (Convolution via FFT)<br>
-					- Built-in sample rate converter<br>
-					- Filters can be chained freely<br>
-					- Flexible routing<br>
-					- Simple YAML configuration<br>
-					- All calculations done with 64-bit floats<br>
-					- ARM Neon 64-bit instruction set is used<br>
-					- Pipeline editor with expert mode<br>
-					Configurations can be managed at the CamillaDSP settings page.
+					CamillaDSP is a general purpose DSP engine for routing and filtering sound.<br>
+					Created by Henrik Enquist. Integration into moOde by @bitlab.
                 </span>
 			</div>
 
@@ -486,31 +448,28 @@
 			</div>
 		</div>
 
-		<div class="config-horiz-rule">ALSA Equalizers</div>
-		<p class="sub-legend">
-			Note: Peppy display cannot be turned on if playing to a Bluetooth speaker with Graphic or Parametric EQ on.
-		</p>
+		<div class="config-horiz-rule">ALSA Equalizers (Legacy)</div>
 
 		<label class="control-label" for="alsaequal">Graphic EQ</label>
-		<div class="controls">
-			<select id="alsaequal" class="config-select-large" name="alsaequal" onchange="autoClick('#btn-set-alsaequal');" $_alsaequal_ctl_disabled>
-				$_select[alsaequal]
-			</select>
-			<button id="btn-set-alsaequal" class="hide btn btn-primary btn-small config-btn-set btn-submit" type="submit" name="update_alsaequal" value="novalue" $_alsaequal_ctl_disabled><i class="fa fa-solid fa-sharp fa-arrow-turn-down-left"></i></button>
-			<a aria-label="Help" class="config-info-toggle" data-cmd="info-alsaequal" href="#notarget"><i class="fa-regular fa-sharp fa-info-circle"></i></a>
-			<span id="info-alsaequal" class="config-help-info">
-				A classic octave-band, constant-Q, second-order filter design.
-				Frequency bands centered above Nyquist are automatically disabled.
-				This EQ uses the Eq10X2 component of the C Audio Plugin Suite (CAPS) suite of DSP programs written by Tim Goetze.
-			</span>
-		</div>
-
-		<div class="controls">
-			<a href="eqg-config.php"><button class="btn btn-medium btn-primary config-btn">Edit</button></a>
-			<span class="config-btn-after">EQ curve</span>
-		</div>
-
 		<div class="control-group">
+			<div class="controls">
+				<select id="alsaequal" class="config-select-large" name="alsaequal" onchange="autoClick('#btn-set-alsaequal');" $_alsaequal_ctl_disabled>
+					$_select[alsaequal]
+				</select>
+				<button id="btn-set-alsaequal" class="hide btn btn-primary btn-small config-btn-set btn-submit" type="submit" name="update_alsaequal" value="novalue" $_alsaequal_ctl_disabled><i class="fa fa-solid fa-sharp fa-arrow-turn-down-left"></i></button>
+				<a aria-label="Help" class="config-info-toggle" data-cmd="info-alsaequal" href="#notarget"><i class="fa-regular fa-sharp fa-info-circle"></i></a>
+				<span id="info-alsaequal" class="config-help-info">
+					A classic octave-band, constant-Q, second-order filter design.
+					Frequency bands centered above Nyquist are automatically disabled.
+					This EQ uses the Eq10X2 component of the C Audio Plugin Suite (CAPS) suite of DSP programs written by Tim Goetze.
+				</span>
+			</div>
+
+			<div class="controls">
+				<a href="eqg-config.php"><button class="btn btn-medium btn-primary config-btn">Edit</button></a>
+				<span class="config-btn-after">EQ curve</span>
+			</div>
+
 			<label class="control-label" for="eqfa12p">Parametric EQ</label>
 			<div class="controls">
 				<select id="eqfa12p" class="config-select-large" name="eqfa12p" onchange="autoClick('#btn-set-eqfa12p');" $_eqfa12p_ctl_disabled>
@@ -528,6 +487,27 @@
 			<div class="controls">
 				<a href="eqp-config.php"><button class="btn btn-medium btn-primary config-btn">Edit</button></a>
 				<span class="config-btn-after">EQ curve</span>
+			</div>
+
+			<label class="control-label" for="crossfeed">Crossfeed</label>
+			<div class="controls">
+				<select id="crossfeed" class="config-select-large" name="crossfeed" onchange="autoClick('#btn-set-crossfeed');" $_crossfeed_ctl_disabled>
+					$_select[crossfeed]
+				</select>
+				<button id="btn-set-crossfeed" class="hide btn btn-primary btn-small config-btn-set btn-submit" type="submit" name="update_crossfeed" value="novalue" $_crossfeed_ctl_disabled><i class="fa fa-solid fa-sharp fa-arrow-turn-down-left"></i></button>
+				<a aria-label="Help" class="config-info-toggle" data-cmd="info-crossfeed" href="#notarget"><i class="fa-regular fa-sharp fa-info-circle"></i></a>
+				<span id="info-crossfeed" class="config-help-info">
+					<b>700 Hz, 3.0 dB - Linkwitz</b><br>
+					- Approximates an original Linkwitz crossfeeder with azimuth 40 degrees. Highest crossfeed level, lowest separation.<br>
+					<b>700 Hz, 4.5 dB - Bauer</b><br>
+					- Approximates a virtual speaker placement with azimuth 30 degrees at about 3 meters distance.<br>
+					<b>800 Hz, 6.0 dB - Chu Moy</b><br>
+					- Approximates a Chu Moy modified Linkwitz crossfeeder.<br>
+					<b>730 Hz, 6.2 dB - Liqube</b><br>
+					- Approximates Resonic's fine-tuned "Liqube" crossfeeder.<br>
+					<b>650 Hz, 9.5 dB - Jan Meier</b><br>
+					- Approximates a Jan Meier natural crossfeeder. Lowest crossfeed level, highest separation.<br>
+				</span>
 			</div>
 		</div>
 	</form>
