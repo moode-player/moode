@@ -334,7 +334,7 @@ RENDERER_SETTINGS() {
 		echo -e "\nOutput channels\t\t= $apl_output_channels\c"
 		echo -e "\nEight ch mode\t\t= $apl_eight_channel_mode\c"
 		echo -e "\nSix ch mode\t\t= $apl_six_channel_mode\c"
-		echo -e "\nMixdown\t\t\t= $apl_six_channel_mode\c"
+		echo -e "\nMixdown\t\t\t= $apl_mixdown\c"
 		echo -e "\nOutput ch map\t\t= $apl_output_channel_mapping\c"
 		echo -e "\nIgnore volume ctl\t= $apl_ignore_volume_control\c"
 		echo -e "\nActive state timeout\t= $apl_active_state_timeout\c"
@@ -399,7 +399,14 @@ RENDERER_SETTINGS() {
 
 	if [ $(($feat_bitmask & $FEAT_SOLOIST)) -ne 0 ]; then
 		if [ -f /usr/local/bin/soloist ]; then
-			SOLVER="$(/usr/local/bin/soloist --version | awk -F" " '{print $2}')"
+			SOLVERSTR="$(/usr/local/bin/soloist --version)"
+			SOLRC=$?
+			SOLVER="$(echo "$SOLVERSTR" | awk -F" " '{print $2}')"
+			SOLBUILD=$(echo "$SOLVERSTR" | grep -o '([0-9]\{8\})' | tr -d '()')
+			if [[ -n "$SOLBUILD" ]]; then
+				SOLEXPIRE=$(date -d "$SOLBUILD +$SOLOIST_BUILD_LIFETIME days" +%Y-%m-%d)
+				[[ $SOLRC -eq 10 || ! "$(date +%Y-%m-%d)" < "$SOLEXPIRE" ]] && SOLEXPIRE="$SOLEXPIRE (expired)"
+			fi
 		else
 			SOLVER="Soloist is not installed"
 		fi
@@ -508,6 +515,9 @@ FEAT_BLUETOOTH=16384
 FEAT_MULTIROOM=65536
 FEAT_PEPPYDISPLAY=131072
 FEAT_SOLOIST=262144
+
+# Soloist build lifetime (days)
+SOLOIST_BUILD_LIFETIME=90
 
 # Selective resampling bitmask
 MPD_SOX_UPSAMPLE_ALL=3			# Upsample if source < target rate
@@ -863,7 +873,6 @@ peppy_scn_blank_active=${arr[68]}
 rotenc_params=${arr[70]}
 [[ "${arr[71]}" = "1" ]] && moodefiles_ignore="Yes" || moodefiles_ignore="No"
 alsaequal=${arr[72]}
-eqfa12p=${arr[73]}
 model=$(echo $HDWRREV | cut -c 4)
 # TODO: Add code for Pi-5
 if [[ $model == "3" || $model == "4" || $model == "5" || $model == "Z" ]]; then
@@ -936,7 +945,7 @@ library_albumview_sort=${arr[125]}
 library_thmgen_scan=${arr[126]}
 [[ "${arr[127]}" = "1" ]] && wake_display="On" || wake_display="Off"
 [[ "${arr[128]}" = "-1" ]] && rx_hostnames="Run discover" || rx_hostnames="${arr[128]}"
-[[ "${arr[128]}" = "-1" ]] && rx_addresses="Run discover" || rx_addresses="${arr[128]}"
+[[ "${arr[129]}" = "-1" ]] && rx_addresses="Run discover" || rx_addresses="${arr[129]}"
 library_tagview_covers=${arr[130]}
 library_tagview_sort=${arr[131]}
 library_ellipsis_limited_text=${arr[132]}
@@ -988,7 +997,7 @@ library_tagview_genres=${arr[161]}
 [[ "${arr[162]}" = "-on" ]] && auto_coverview="On" || auto_coverview="Off"
 maint_interval=${arr[163]}
 library_track_play=${arr[164]}
-playlist_pos==${arr[165]}
+playlist_pos=${arr[165]}
 plview_sort_group=${arr[166]}
 plv_sort_tag=$(awk -F"," '{print $1}' <<< $plview_sort_group)
 plv_group_method=$(awk -F"," '{print $2}' <<< $plview_sort_group)
@@ -1033,6 +1042,9 @@ value=$(moodeutl -d -gv eth0chk)
 value=$(moodeutl -d -gv lcdup)
 [[ "$value" = "1" ]] && lcdup="Yes" || lcdup="No"
 crossfeed=$(moodeutl -d -gv crossfeed)
+value=$(moodeutl -d -gv mpdcrossfade)
+[[ "$value" = "0" ]] && mpdcrossfade="Off" || mpdcrossfade=$value
+eqfa12p=$(moodeutl -d -gv eqfa12p)
 value=$(moodeutl -d -gv peppy_display_type)
 [[ "$value" = "meter" ]] && peppy_display_type="Meter" || peppy_display_type="Spectrum"
 keyboard=$(moodeutl -d -gv "keyboard")
