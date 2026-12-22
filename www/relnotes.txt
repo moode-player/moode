@@ -59,6 +59,7 @@ Bug fixes
 - FIX: Args passed to the shell in moodeutl not escaped (PR986 @Gjuju)
 - FIX: Part count check in detectSMBVersion() (PR984 @Gjuju)
 - FIX: Unset and misread values in sysinfo.sh (PR981 @Gjuju)
+- FIX: LCD updater remains on after being turned off (PR988 @Gjuju)
 - FIX: CPU load cap and cache option help in moodeutl (PR978 @akshaytheflash)
 
 ################################################################################
