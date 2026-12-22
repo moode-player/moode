@@ -4127,7 +4127,7 @@ function runQueuedJob() {
 			if ($_SESSION['w_queueargs'] == 1) {
 				startLcdUpdater();
 			} else {
-				sysCmd('killall lcdup.sh > /dev/null 2>&1');
+				sysCmd('killall lcd-updater.sh > /dev/null 2>&1');
  				sysCmd('killall inotifywait > /dev/null 2>&1');
 			}
 			break;
