@@ -26,6 +26,7 @@ import datetime
 import fnmatch
 import glob
 import os
+import shutil
 import sqlite3
 import subprocess
 from zipfile import ZipFile
@@ -54,6 +55,10 @@ class BackupManager(StationManager):
 	SEARCHES_PATTERN = 'libsearch_*.json'
 	SEARCHES_RESTORE_BASE = '/var/local'
 	PLUGINS_PATTERN = '*.deb'
+	HEADBOX_BASE = '/usr/share/headbox'
+	HEADBOX_FILES = {'headbox/peq.yml': '/var/lib/headbox/peq.yml',
+		'headbox/state.yml': '/var/lib/headbox/state.yml',
+		'headbox/sources.yml': '/etc/headbox/sources.yml'}
 
 	result = subprocess.run(["sudo", "moodeutl", "-d", "-gv", "home_dir"], capture_output=True, text=True)
 	HOME_DIR = result.stdout.strip()
@@ -61,14 +66,20 @@ class BackupManager(StationManager):
 	def __init__(self, db_file, backup_file):
 		super().__init__(db_file, backup_file)
 
-	# Archive entries in the layout do_backup writes: <prefix><file name>
-	def archive_names(self, backup, prefix, pattern = '*'):
+	# Archive entries in the layout do_backup writes: <prefix><file name>, or <prefix><sub dirs>/<file name> with subdirs
+	def archive_names(self, backup, prefix, pattern = '*', subdirs = False):
 		names = []
 		for name in backup.namelist():
 			file = name[len(prefix):]
-			if name.startswith(prefix) and file != '' and '/' not in file and fnmatch.fnmatch(file, pattern):
+			parts = file.split('/')
+			if (name.startswith(prefix) and '' not in parts and '..' not in parts and (subdirs or len(parts) == 1) and
+				fnmatch.fnmatch(parts[-1], pattern)):
 				names.append(name)
 		return names
+
+	def cdsp_names(self, backup):
+		return (self.archive_names(backup, 'camilladsp/configs/', subdirs = True) +
+			self.archive_names(backup, 'camilladsp/coeffs/', subdirs = True))
 
 	def do_backup(self, what, script_file, wlanpwd):
 
@@ -110,17 +121,17 @@ class BackupManager(StationManager):
 
 			# Backup camilladsp configurations
 			if BackupManager.OPT_CDSP in what:
-				if os.path.exists(BackupManager.CDSPCFG_BASE):
-					if os.path.exists(os.path.join(BackupManager.CDSPCFG_BASE, 'configs')):
-						print('Backup camilladsp configs')
-						for fpath, subdirs, files in os.walk(os.path.join(BackupManager.CDSPCFG_BASE, 'configs')):
+				for folder in ['configs', 'coeffs']:
+					if os.path.exists(os.path.join(BackupManager.CDSPCFG_BASE, folder)):
+						print('Backup camilladsp ' + folder)
+						for fpath, subdirs, files in os.walk(os.path.join(BackupManager.CDSPCFG_BASE, folder)):
 							for name in files:
-								backup.write(os.path.join(fpath, name), os.path.join('camilladsp', 'configs', name))
-					if os.path.exists(os.path.join(BackupManager.CDSPCFG_BASE, 'coeffs')):
-						print('Backup camilladsp coeffs')
-						for fpath, subdirs, files in os.walk(os.path.join(BackupManager.CDSPCFG_BASE, 'coeffs')):
-							for name in files:
-								backup.write(os.path.join(fpath, name), os.path.join('camilladsp', 'coeffs', name))
+								file = os.path.join(fpath, name)
+								backup.write(file, os.path.join('camilladsp', os.path.relpath(file, BackupManager.CDSPCFG_BASE)))
+				for name, file in BackupManager.HEADBOX_FILES.items():
+					if os.path.exists(file):
+						print('Backup ' + file)
+						backup.write(file, name)
 
 			# Backup playlists
 			if BackupManager.OPT_PL in what:
@@ -185,10 +196,22 @@ class BackupManager(StationManager):
 
 			# Restore CamillaDSP configs and IR files
 			if BackupManager.OPT_CDSP in what:
-				names = self.archive_names(backup, 'camilladsp/configs/') + self.archive_names(backup, 'camilladsp/coeffs/')
+				names = self.cdsp_names(backup)
 				if len(names) > 0:
 					print('Restore CamillaDSP configurations and IR files')
 					backup.extractall (BackupManager.CDSPCFG_RESTORE_BASE, names)
+				# Headbox settings, owned like the directory they are in (the Headbox service user for its state)
+				names = [name for name in BackupManager.HEADBOX_FILES if name in backup.namelist()]
+				if len(names) > 0 and os.path.exists(BackupManager.HEADBOX_BASE):
+					print('Restore Headbox settings')
+					for name in names:
+						file = BackupManager.HEADBOX_FILES[name]
+						os.makedirs(os.path.dirname(file), exist_ok = True)
+						with backup.open(name) as src, open(file, 'wb') as dst:
+							shutil.copyfileobj(src, dst)
+						dirStat = os.stat(os.path.dirname(file))
+						os.chown(file, dirStat.st_uid, dirStat.st_gid)
+					os.system('systemctl try-restart headbox')
 
 			# Restore playlists and covers
 			if BackupManager.OPT_PL in what:
@@ -265,7 +288,7 @@ class BackupManager(StationManager):
 				except KeyError:
 					pass
 
-				names = self.archive_names(backup, 'camilladsp/configs/') + self.archive_names(backup, 'camilladsp/coeffs/')
+				names = self.cdsp_names(backup)
 				cdspPresent = len( names) >= 1
 
 				names = self.archive_names(backup, 'playlists/')
