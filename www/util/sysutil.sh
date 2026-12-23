@@ -90,6 +90,7 @@ fi
 # Set CamillaDSP volume (dB) in the statefile read at CamillaDSP startup
 # The optional arg "live" also sets it on a running CamillaDSP
 if [[ $1 = "set-cdspvol" ]]; then
+	[[ $EUID -ne 0 ]] && { echo "This option requires sudo"; exit 1; }
 	sed -i "/^volume:/{n;s/^\( *\)- .*/\1- $2/}" /var/lib/cdsp/statefile.yml
 	if [[ $3 = "live" ]] && pgrep -x camilladsp > /dev/null; then
 		/var/www/util/cdsp_volume_update.py -d $2
