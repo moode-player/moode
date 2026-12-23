@@ -25,7 +25,7 @@
 REV=2.0
 
 # Check for sudo
-[[ $EUID -ne 0 ]] && { echo "Use sudo to run the script" ; exit 1 ; } ;
+[[ $EUID -ne 0 ]] && { echo "Use sudo to run the script"; exit 1; }
 #which expect >/dev/null || { echo "** expect must be installed to run the script!" ; exit 1 ; } ;
 
 # Sleep times in seconds

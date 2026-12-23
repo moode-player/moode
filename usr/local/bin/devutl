@@ -4,7 +4,7 @@
 # http://moodeaudio.org
 #
 function chk_sudo() {
-	[[ $EUID -ne 0 ]] && { echo "Use sudo to run the script" ; exit 1 ; } ;
+	[[ $EUID -ne 0 ]] && { echo "Use sudo to run the script"; exit 1; }
 }
 
 function readYnInput () {
