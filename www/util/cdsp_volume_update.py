@@ -21,7 +21,7 @@ from pathlib import Path
 from math import log10, exp, log
 import camilladsp
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 
 class CamillaDSPVolumeUpdater:
 	"""Updates CamillaDSP volume
@@ -31,8 +31,8 @@ class CamillaDSPVolumeUpdater:
 	# Used as default statefile value, when not present or invalid
 	CDSP_STATE_TEMPLATE = {
 		'config_path': '/usr/share/camilladsp/working_config.yml',
-		'mute': [ False, False, False, False, False],
-		'volume': [ -6.0, -6.0, -6.0, -6.0, -6.0]
+		'mute': [False, False, False, False, False],
+		'volume': [ -120.0, -6.0, -6.0, -6.0, -6.0]
 	}
 
 	def __init__(self, volume_state_file: Optional[Path]=None, host: str='127.0.0.1', port:int=1234):
@@ -61,7 +61,7 @@ class CamillaDSPVolumeUpdater:
 
 		return True
 
-	def update_cdsp_statefile(self, main_volume: float=-6.0, main_mute: bool=False):
+	def update_cdsp_statefile(self, main_volume: float=-120.0, main_mute: bool=False):
 		""" Update statefile from camilladsp. Used for CamillaDSP 2.x and higher."""
 		logging.info('update volume state file: %.2f dB, mute: %d', main_volume ,main_mute)
 		cdsp_state = dict(CamillaDSPVolumeUpdater.CDSP_STATE_TEMPLATE)
