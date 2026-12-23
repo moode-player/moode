@@ -8,6 +8,7 @@
 require_once __DIR__ . '/inc/common.php';
 require_once __DIR__ . '/inc/audio.php';
 require_once __DIR__ . '/inc/cdsp.php';
+require_once __DIR__ . '/inc/eq.php';
 require_once __DIR__ . '/inc/session.php';
 require_once __DIR__ . '/inc/sql.php';
 
@@ -161,7 +162,8 @@ if (
  	$_SESSION['eqfa12p'] != 'Off' ||
  	$_SESSION['alsaequal'] != 'Off' ||
 	$_SESSION['multiroom_tx'] == 'On' ||
-	$_SESSION['multiroom_rx'] == 'On')
+	$_SESSION['multiroom_rx'] == 'On' ||
+	Eq::isActive())
 {
 	$_save_disabled = 'disabled';
 	$_camilladsp_set_disabled_message = '';
@@ -177,6 +179,9 @@ $configs = $cdsp->getAvailableConfigs();
 foreach ($configs as $configFile => $configName) {
 	$selected = ($_SESSION['camilladsp'] == $configFile) ? 'selected' : '';
 	$_select['cdsp_mode'] .= sprintf("<option value='%s' %s>%s</option>\n", $configFile, $selected, ucfirst($configName));
+}
+if (Eq::isActive()) {
+	$_select['cdsp_mode'] .= "<option value='" . Eq::CONFIG_FILE . "' selected>Equalizer</option>\n";
 }
 $_config_description = $cdsp->getConfigDescription($_SESSION['camilladsp']);
 $_quickconv_hide = $cdsp->isQuickConvolutionActive() ? '' : 'hide';
