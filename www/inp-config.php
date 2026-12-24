@@ -22,6 +22,9 @@ if (isset($_POST['update_audio_input']) && $_POST['audio_input'] != $_SESSION['a
 		$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
 		$_SESSION['notify']['msg'] = 'Volume type must first be set to Hardware or Fixed (0dB).';
 		$_SESSION['notify']['duration'] = NOTIFY_DURATION_MEDIUM;
+	} else if (preg_match("/[^A-Za-z\/]/", $_POST['audio_input']) == 1) {
+		$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
+		$_SESSION['notify']['msg'] =  'Invalid input. Only letters and forward slash are allowed.';
 	} else {
 		phpSession('write', 'audioin', $_POST['audio_input']);
 		submitJob('audioin', $_POST['audio_input']);
@@ -33,8 +36,13 @@ if (isset($_POST['update_resume_mpd']) && $_POST['resume_mpd'] != $_SESSION['rsm
 }
 
 if (isset($_POST['update_audio_output']) && $_POST['audio_output'] != $_SESSION['audioout']) {
-	phpSession('write', 'audioout', $_POST['audio_output']);
-	submitJob('audioout', $_POST['audio_output']);
+	if (preg_match("/[^A-Za-z]/", $_POST['audio_output']) == 1) {
+		$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
+		$_SESSION['notify']['msg'] =  'Invalid input. Only letters are allowed.';
+	} else {
+		phpSession('write', 'audioout', $_POST['audio_output']);
+		submitJob('audioout', $_POST['audio_output']);
+	}
 }
 
 phpSession('close');

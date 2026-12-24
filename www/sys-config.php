@@ -33,8 +33,13 @@ chkVariables($_POST, array('fs_smb_pwd'));
 // Auto check for update
 if (isset($_POST['update_updater_auto_check'])) {
 	if (isset($_POST['updater_auto_check']) && $_POST['updater_auto_check'] != $_SESSION['updater_auto_check']) {
-		$_SESSION['updater_auto_check'] = $_POST['updater_auto_check'];
-		submitJob('updater_auto_check', $_POST['updater_auto_check']);
+		if (preg_match("/[^A-Za-z]/", $_POST['keyboard']) == 1) {
+			$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
+			$_SESSION['notify']['msg'] =  'Invalid input. Only letters are allowed.';
+		} else {
+			$_SESSION['updater_auto_check'] = $_POST['updater_auto_check'];
+			submitJob('updater_auto_check', $_POST['updater_auto_check']);
+		}
 	}
 }
 
@@ -85,7 +90,7 @@ if (isset($_POST['update_host_name'])) {
 	if (isset($_POST['hostname']) && $_POST['hostname'] != $_SESSION['hostname']) {
 		if (preg_match("/[^A-Za-z0-9-]/", $_POST['hostname']) == 1) {
 			$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
-			$_SESSION['notify']['msg'] =  'Invalid input. Host name can only contain A-Z, a-z, 0-9 or hyphen (-).';
+			$_SESSION['notify']['msg'] =  'Invalid input. Only letters, numbers and hyphen are allowed.';
 		} else {
 			submitJob('hostname', '"' . $_SESSION['hostname'] . '" ' . '"' . $_POST['hostname'] . '"', NOTIFY_TITLE_INFO, NOTIFY_MSG_SYSTEM_RESTART_REQD);
 			phpSession('write', 'hostname', $_POST['hostname']);
@@ -103,7 +108,7 @@ if (isset($_POST['update_time_zone'])) {
 	if (isset($_POST['timezone']) && $_POST['timezone'] != $_SESSION['timezone']) {
 		if (preg_match("/[^A-Za-z\/]/", $_POST['timezone']) == 1) {
 			$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
-			$_SESSION['notify']['msg'] =  'Invalid input. Timezone can only contain A-Z, a-z and /.';
+			$_SESSION['notify']['msg'] =  'Invalid input. Only letters and forward slash are allowed.';
 		} else {
 			$_SESSION['timezone'] = $_POST['timezone'];
 			submitJob('timezone', $_POST['timezone']);
@@ -115,7 +120,7 @@ if (isset($_POST['update_keyboard'])) {
     if (isset($_POST['keyboard']) && $_POST['keyboard'] != $_SESSION['keyboard']) {
 		if (preg_match("/[^A-Za-z]/", $_POST['keyboard']) == 1) {
 			$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
-			$_SESSION['notify']['msg'] =  'Invalid input. Keyboard can only contain A-Z, a-z.';
+			$_SESSION['notify']['msg'] =  'Invalid input. Only letters are allowed.';
 		} else {
 			$_SESSION['keyboard'] = $_POST['keyboard'];
 	        submitJob('keyboard', $_POST['keyboard'], NOTIFY_TITLE_INFO, NOTIFY_MSG_SYSTEM_RESTART_REQD);
@@ -132,12 +137,22 @@ if (isset($_POST['update_reduce_notifications'])) {
 // STARTUP OPTIONS
 // Performance
 if (isset($_POST['update_cpugov'])) {
-	submitJob('cpugov', $_POST['cpugov']);
-	phpSession('write', 'cpugov', $_POST['cpugov']);
+	if (preg_match("/[^A-Za-z]/", $_POST['cpugov']) == 1) {
+		$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
+		$_SESSION['notify']['msg'] =  'Invalid input. Only letters are allowed.';
+	} else {
+		submitJob('cpugov', $_POST['cpugov']);
+		phpSession('write', 'cpugov', $_POST['cpugov']);
+	}
 }
 if (isset($_POST['update_pci_express'])) {
-	$_SESSION['pci_express'] = $_POST['pci_express'];
-	submitJob('pci_express', $_POST['pci_express'], NOTIFY_TITLE_INFO, NOTIFY_MSG_SYSTEM_RESTART_REQD);
+	if (preg_match("/[^A-Za-z0-9]/", $_POST['pci_express']) == 1) {
+		$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
+		$_SESSION['notify']['msg'] =  'Invalid input. Only letters and numbers are allowed.';
+	} else {
+		$_SESSION['pci_express'] = $_POST['pci_express'];
+		submitJob('pci_express', $_POST['pci_express'], NOTIFY_TITLE_INFO, NOTIFY_MSG_SYSTEM_RESTART_REQD);
+	}
 }
 if (isset($_POST['update_tmp2ram']) && $_POST['tmp2ram'] != $_SESSION['tmp2ram']) {
 	$_SESSION['tmp2ram'] = $_POST['tmp2ram'];
@@ -157,33 +172,43 @@ if (isset($_POST['update_ready_script_wait'])) {
 }
 // Power management
 if (isset($_POST['reduce_power']) && $_POST['reduce_power'] != $_SESSION['reduce_power']) {
-	submitJob('reduce_power', $_POST['reduce_power'], NOTIFY_TITLE_INFO, NOTIFY_MSG_SYSTEM_RESTART_REQD);
-	phpSession('write', 'reduce_power', $_POST['reduce_power']);
+	if (preg_match("/[^A-Za-z]/", $_POST['reduce_power']) == 1) {
+		$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
+		$_SESSION['notify']['msg'] =  'Invalid input. Only letters are allowed.';
+	} else {
+		submitJob('reduce_power', $_POST['reduce_power'], NOTIFY_TITLE_INFO, NOTIFY_MSG_SYSTEM_RESTART_REQD);
+		phpSession('write', 'reduce_power', $_POST['reduce_power']);
+	}
 }
 if (isset($_POST['update_fan_temp0'])) {
 	if (isset($_POST['fan_temp0']) && $_POST['fan_temp0'] != $_SESSION['fan_temp0']) {
-		// Format is: Threshold 45-55, Target 40-50, Speed 75-125
-		$valid = true;
-		$parts = explode(',', $_POST['fan_temp0']);
-		if ($parts[0] < 45 || $parts[0] > 55) {
-			$valid = false;
-			$msg = 'Threshold must be between 45-55.';
-		} else if ($parts[1] < 40 || $parts[1] > 50) {
-			$valid = false;
-			$msg = 'Target must be between 40-50.';
-		} else if ($parts[1] >= $parts[0]) {
-			$valid = false;
-			$msg = 'Target must be less than threshold.';
-		} else if ($parts[2] < 75 || $parts[2] > 125) {
-			$valid = false;
-			$msg = 'Speed must be between 75-125.';
-		}
-		if ($valid == false) {
+		if (preg_match("/[^0-9,]/", $_POST['fan_temp0']) == 1) {
 			$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
-			$_SESSION['notify']['msg'] = $msg;
+			$_SESSION['notify']['msg'] =  'Invalid input. Only numbers and comma are allowed.';
 		} else {
-			submitJob('fan_temp0', formatFanTemp0Params($_POST['fan_temp0']), NOTIFY_TITLE_INFO, NOTIFY_MSG_SYSTEM_RESTART_REQD);
-			phpSession('write', 'fan_temp0', $_POST['fan_temp0']);
+			// Format is: Threshold 45-55, Target 40-50, Speed 75-125
+			$valid = true;
+			$parts = explode(',', $_POST['fan_temp0']);
+			if ($parts[0] < 45 || $parts[0] > 55) {
+				$valid = false;
+				$msg = 'Threshold must be between 45-55.';
+			} else if ($parts[1] < 40 || $parts[1] > 50) {
+				$valid = false;
+				$msg = 'Target must be between 40-50.';
+			} else if ($parts[1] >= $parts[0]) {
+				$valid = false;
+				$msg = 'Target must be less than threshold.';
+			} else if ($parts[2] < 75 || $parts[2] > 125) {
+				$valid = false;
+				$msg = 'Speed must be between 75-125.';
+			}
+			if ($valid == false) {
+				$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
+				$_SESSION['notify']['msg'] = $msg;
+			} else {
+				submitJob('fan_temp0', formatFanTemp0Params($_POST['fan_temp0']), NOTIFY_TITLE_INFO, NOTIFY_MSG_SYSTEM_RESTART_REQD);
+				phpSession('write', 'fan_temp0', $_POST['fan_temp0']);
+			}
 		}
 	}
 }
@@ -197,12 +222,22 @@ if (isset($_POST['update_pwrled']) && $_POST['pwrled'] != explode(',', $_SESSION
 }
 // Networking
 if (isset($_POST['p3wifi']) && $_POST['p3wifi'] != $_SESSION['p3wifi']) {
-	submitJob('p3wifi', $_POST['p3wifi'], NOTIFY_TITLE_INFO, NOTIFY_MSG_SYSTEM_RESTART_REQD);
-	phpSession('write', 'p3wifi', $_POST['p3wifi']);
+	if (preg_match("/[^A-Za-z]/", $_POST['p3wifi']) == 1) {
+		$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
+		$_SESSION['notify']['msg'] =  'Invalid input. Only letters are allowed.';
+	} else {
+		submitJob('p3wifi', $_POST['p3wifi'], NOTIFY_TITLE_INFO, NOTIFY_MSG_SYSTEM_RESTART_REQD);
+		phpSession('write', 'p3wifi', $_POST['p3wifi']);
+	}
 }
 if (isset($_POST['p3bt']) && $_POST['p3bt'] != $_SESSION['p3bt']) {
-	submitJob('p3bt', $_POST['p3bt'], NOTIFY_TITLE_INFO, NOTIFY_MSG_SYSTEM_RESTART_REQD);
-	phpSession('write', 'p3bt', $_POST['p3bt']);
+	if (preg_match("/[^A-Za-z]/", $_POST['p3bt']) == 1) {
+		$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
+		$_SESSION['notify']['msg'] =  'Invalid input. Only letters are allowed.';
+	} else {
+		submitJob('p3bt', $_POST['p3bt'], NOTIFY_TITLE_INFO, NOTIFY_MSG_SYSTEM_RESTART_REQD);
+		phpSession('write', 'p3bt', $_POST['p3bt']);
+	}
 }
 if (isset($_POST['update_ipaddr_timeout']) && $_POST['ipaddr_timeout'] != $_SESSION['ipaddr_timeout']) {
 	phpSession('write', 'ipaddr_timeout', $_POST['ipaddr_timeout']);

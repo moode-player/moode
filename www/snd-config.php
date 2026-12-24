@@ -280,13 +280,13 @@ if (isset($_POST['update_volume_db_display']) && $_POST['volume_db_display'] != 
 
 // MPD Crossfade
 if (isset($_POST['update_mpdcrossfade']) && $_POST['mpdcrossfade'] != $_SESSION['mpdcrossfade']) {
-	submitJob('mpdcrossfade', $_POST['mpdcrossfade']);
-	phpSession('write', 'mpdcrossfade', $_POST['mpdcrossfade']);
-}
-// Crossfeed
-if (isset($_POST['update_crossfeed']) && $_POST['crossfeed'] != $_SESSION['crossfeed']) {
-	$_SESSION['crossfeed'] = $_POST['crossfeed'];
-	submitJob('crossfeed', $_POST['crossfeed']);
+	if (preg_match("/[^0-9]/", $_POST['mpdcrossfade']) == 1) {
+		$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
+		$_SESSION['notify']['msg'] =  'Invalid input. Only numbers are allowed.';
+	} else {
+		submitJob('mpdcrossfade', $_POST['mpdcrossfade']);
+		phpSession('write', 'mpdcrossfade', $_POST['mpdcrossfade']);
+	}
 }
 
 // HTTP streaming
@@ -326,6 +326,21 @@ if (isset($_POST['update_cdsp_mode']) && $_POST['cdsp_mode'] != $_SESSION['camil
 	phpSession('write', 'camilladsp', $newMode);
 	$cdsp->activateConfig($newMode, $currentMode);
 }
+// Graphic eq
+// NOTE: Requires ALSA hw mode if Peppy is on
+if (isset($_POST['update_alsaequal']) && $_POST['alsaequal'] != $_SESSION['alsaequal']) {
+	if ($_POST['alsaequal'] != 'Off' && $_SESSION['peppy_display'] == '1' && $_SESSION['alsa_output_mode'] == 'plughw') {
+		$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
+		$_SESSION['notify']['msg'] = 'When Peppy is on, ALSA output mode cannot be "Default".';
+	} else if (preg_match("/[^A-Za-z0-9 -]/", $_POST['alsaequal']) == 1) {
+		$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
+		$_SESSION['notify']['msg'] =  'Invalid input. Only letters, numbers, space and hyphen are allowed.';
+	} else {
+		// Pass old,new curve name to worker job
+		phpSession('write', 'alsaequal', $_POST['alsaequal']);
+		submitJob('alsaequal', $_SESSION['alsaequal'] . ',' . $_POST['alsaequal']);
+	}
+}
 // Parametric eq
 // NOTE: Requires ALSA hw mode if Peppy is on
 $eqfa12p = Eqp12($dbh);
@@ -333,6 +348,9 @@ if (isset($_POST['update_eqfa12p']) && ((intval($_POST['eqfa12p']) ? "On" : "Off
 	if (intval($_POST['eqfa12p']) != 0 && $_SESSION['peppy_display'] == '1' && $_SESSION['alsa_output_mode'] == 'plughw') {
 		$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
 		$_SESSION['notify']['msg'] = 'When Peppy is on, ALSA output mode cannot be "Default".';
+	} else if (preg_match("/[^A-Za-z0-9 -]/", $_POST['eqfa12p']) == 1) {
+		$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
+		$_SESSION['notify']['msg'] =  'Invalid input. Only letters, numbers, space and hyphen are allowed.';
 	} else {
 		// Pass old,new curve name to worker job
 		$currentActive = $eqfa12p->getActivePresetIndex();
@@ -343,16 +361,14 @@ if (isset($_POST['update_eqfa12p']) && ((intval($_POST['eqfa12p']) ? "On" : "Off
 	}
 }
 unset($eqfa12p);
-// Graphic eq
-// NOTE: Requires ALSA hw mode if Peppy is on
-if (isset($_POST['update_alsaequal']) && $_POST['alsaequal'] != $_SESSION['alsaequal']) {
-	if ($_POST['alsaequal'] != 'Off' && $_SESSION['peppy_display'] == '1' && $_SESSION['alsa_output_mode'] == 'plughw') {
+// Crossfeed
+if (isset($_POST['update_crossfeed']) && $_POST['crossfeed'] != $_SESSION['crossfeed']) {
+	if (preg_match("/[^A-Za-z0-9 .-]/", $_POST['crossfeed']) == 1) {
 		$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
-		$_SESSION['notify']['msg'] = 'When Peppy is on, ALSA output mode cannot be "Default".';
+		$_SESSION['notify']['msg'] =  'Invalid input. Only letters, numbers, period, space and hyphen are allowed.';
 	} else {
-		// Pass old,new curve name to worker job
-		phpSession('write', 'alsaequal', $_POST['alsaequal']);
-		submitJob('alsaequal', $_SESSION['alsaequal'] . ',' . $_POST['alsaequal']);
+		$_SESSION['crossfeed'] = $_POST['crossfeed'];
+		submitJob('crossfeed', $_POST['crossfeed']);
 	}
 }
 

@@ -57,8 +57,13 @@ if (isset($_POST['update_alsa_loopback'])) {
 	}
 }
 if (isset($_POST['update_multiroom_initvol'])) {
-	$result = sqlQuery("UPDATE cfg_multiroom SET value='" . SQLite3::escapeString($_POST['multiroom_initvol']) . "' " . "WHERE param='initial_volume'", $dbh);
-	submitJob('multiroom_initvol', $_POST['multiroom_initvol'], NOTIFY_TITLE_INFO, 'Volume levels initialized.');
+	if (preg_match("/[^0-9]/", $_POST['multiroom_initvol']) == 1) {
+		$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
+		$_SESSION['notify']['msg'] =  'Invalid input. Only numbers are allowed.';
+	} else {
+		$result = sqlQuery("UPDATE cfg_multiroom SET value='" . SQLite3::escapeString($_POST['multiroom_initvol']) . "' " . "WHERE param='initial_volume'", $dbh);
+		submitJob('multiroom_initvol', $_POST['multiroom_initvol'], NOTIFY_TITLE_INFO, 'Volume levels initialized.');
+	}
 }
 if (isset($_POST['update_multiroom_tx_host'])) {
 	$result = sqlQuery("UPDATE cfg_multiroom SET value='" . SQLite3::escapeString($_POST['multiroom_tx_host']) . "' " . "WHERE param='tx_host'", $dbh);

@@ -38,12 +38,17 @@ if (isset($_POST['update_local_display'])) {
 
 if (isset($_POST['update_local_display_url'])) {
     if (isset($_POST['local_display_url']) && $_POST['local_display_url'] != $_SESSION['local_display_url']) {
-		phpSession('write', 'local_display_url', $_POST['local_display_url']);
-		if ($_SESSION['local_display'] == '1') {
-			submitJob('local_display_url', $_POST['local_display_url'], NOTIFY_TITLE_INFO, NAME_LOCALDISPLAY . NOTIFY_MSG_SVC_RESTARTED);
-        } else {
-            submitJob('local_display_url', $_POST['local_display_url']);
-        }
+		if (preg_match("/[^A-Za-z0-9:.\/_-]/", $_POST['local_display_url']) == 1) {
+			$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
+			$_SESSION['notify']['msg'] =  'Invalid input. Only letters, numbers, forward slash, colon, underscore and hyphen are allowed.';
+		} else {
+			phpSession('write', 'local_display_url', $_POST['local_display_url']);
+			if ($_SESSION['local_display'] == '1') {
+				submitJob('local_display_url', $_POST['local_display_url'], NOTIFY_TITLE_INFO, NAME_LOCALDISPLAY . NOTIFY_MSG_SVC_RESTARTED);
+	        } else {
+	            submitJob('local_display_url', $_POST['local_display_url']);
+	        }
+		}
     }
 }
 
@@ -133,11 +138,16 @@ $displayName = $_SESSION['local_display'] == '1' ? NAME_LOCALDISPLAY : NAME_PEPP
 
 if (isset($_POST['update_scn_blank'])) {
     if (isset($_POST['scn_blank']) && $_POST['scn_blank'] != $_SESSION['scn_blank']) {
-        $_SESSION['scn_blank'] = $_POST['scn_blank'];
-		if ($displayOn) {
-			submitJob('scn_blank', $_POST['scn_blank'], NOTIFY_TITLE_INFO, $displayName . NOTIFY_MSG_SVC_RESTARTED);
+		if (preg_match("/[^A-Za-z0-9]/", $_POST['scn_blank']) == 1) {
+			$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
+			$_SESSION['notify']['msg'] =  'Invalid input. Only letters and numbers are allowed.';
 		} else {
-			submitJob('scn_blank', $_POST['scn_blank']);
+	        $_SESSION['scn_blank'] = $_POST['scn_blank'];
+			if ($displayOn) {
+				submitJob('scn_blank', $_POST['scn_blank'], NOTIFY_TITLE_INFO, $displayName . NOTIFY_MSG_SVC_RESTARTED);
+			} else {
+				submitJob('scn_blank', $_POST['scn_blank']);
+			}
 		}
     }
 }
@@ -225,8 +235,13 @@ if (isset($_POST['update_dsi_port'])) {
 
 if (isset($_POST['update_dsi_scn_brightness'])) {
     if (isset($_POST['dsi_scn_brightness']) && $_POST['dsi_scn_brightness'] != $_SESSION['dsi_scn_brightness']) {
-        $_SESSION['dsi_scn_brightness'] = $_POST['dsi_scn_brightness'];
-    	submitJob('dsi_scn_brightness', $_POST['dsi_scn_brightness']);
+		if (preg_match("/[^0-9]/", $_POST['dsi_scn_brightness']) == 1) {
+			$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
+			$_SESSION['notify']['msg'] =  'Invalid input. Only numbers are allowed.';
+		} else {
+	        $_SESSION['dsi_scn_brightness'] = $_POST['dsi_scn_brightness'];
+	    	submitJob('dsi_scn_brightness', $_POST['dsi_scn_brightness']);
+		}
     }
 }
 
@@ -262,8 +277,13 @@ if (isset($_POST['update_rotenc'])) {
 // Rotary encoder settings
 if (isset($_POST['update_rotenc_params'])) {
 	if (isset($_POST['rotenc_params']) && $_POST['rotenc_params'] != $_SESSION['rotenc_params']) {
-		phpSession('write', 'rotenc_params', $_POST['rotenc_params']);
-		submitJob('rotaryenc', $_POST['rotaryenc']);
+		if (preg_match("/[^0-9 ]/", $_POST['rotenc_params']) == 1) {
+			$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
+			$_SESSION['notify']['msg'] =  'Invalid input. Only numbers and space are allowed.';
+		} else {
+			phpSession('write', 'rotenc_params', $_POST['rotenc_params']);
+			submitJob('rotaryenc', $_POST['rotaryenc']);
+		}
 	}
 }
 

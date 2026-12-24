@@ -27,13 +27,15 @@ $curveConfig = null;
 $_selected_curve_id = null;
 
 function postData2Config($data, $bands) {
+	workerLog(print_r($data,true));
+	workerLog($bands);
 	$config = [];
 	$config['bands'] = [];
 
 	for($i = 1; $i <= $bands; $i++) {
 		$bandConfig = [];
-		$bandConfig['enabled'] = $data['band' . $i . '_enabled'] ;
-        $bandConfig['frequency'] = $data['band' . $i . '_freq'];
+		$bandConfig['enabled'] = (int)$data['band' . $i . '_enabled'];
+        $bandConfig['frequency'] = (int)$data['band' . $i . '_freq'];
         $bandConfig['q'] = (float)$data['band' . $i . '_q'];
 		$bandConfig['gain'] = (float)$data['band' . $i . '_gain'];
 		array_push($config['bands'], $bandConfig);
