@@ -15,12 +15,16 @@
 #
 ################################################################################
 
+New features
+- NEW: Headbox 0.7.3 custom control panel for CamillaDSP
+
 Packages
-- UPD: MPD 0.25.2-1moode1
-- UPD: pibuz 2.10.0-1moode1
-- UPD: shairport-sync 5.8.2-1moode1
-- UPD: mpd2cdspvolume 3.0.0-1moode1
-- UPD: alsa-lib 1.2.14-1+rpt1moode3
+- UPD: MPD				0.25.2-1moode1
+- UPD: Pibuz			2.10.0-1moode1
+- UPD: Shairport-sync	5.8.2-1moode1
+- UPD: Mpd2cdspvolume 	3.0.0-1moode1
+- UPD: Alsa-lib			1.2.14-1+rpt1moode3
+- UPD: CamillaDSP		5.0.0-beta.3
 
 Security
 - UPD: Validate btcmd parameter and HTML escape the command output
