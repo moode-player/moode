@@ -22,7 +22,7 @@ Packages
 - UPD: MPD				0.25.2-1moode1
 - UPD: Pibuz			2.10.0-1moode1
 - UPD: Shairport-sync	5.8.2-1moode1
-- UPD: Mpd2cdspvolume 	3.0.0-1moode1
+- UPD: Mpd2cdspvolume	3.0.0-1moode1
 - UPD: Alsa-lib			1.2.14-1+rpt1moode3
 - UPD: CamillaDSP		5.0.0-beta.3
 
@@ -34,7 +34,8 @@ Security
 - UPD: Pass the autocfg names and the ready-script wait as plain shell arguments (PR964 @Gjuju)
 - UPD: Radio Browser: only fetch station logos from public addresses (PR962 @Gjuju)
 - UPD: Escape quoted names sent to MPD (PR971 @gbh-uk, PR973 @Gjuju)
-- UPD: Block newline in chkValue() regex
+- UPD: Add newline to the regex pattern in chkValue() that handles shell characters
+- UPD: Add validation for post variables that end up as args in syscmd()
 
 Radio stations
 - NEW: Solar Radio
