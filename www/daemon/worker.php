@@ -11,6 +11,7 @@ require_once __DIR__ . '/../inc/alsa.php';
 require_once __DIR__ . '/../inc/audio.php';
 require_once __DIR__ . '/../inc/autocfg.php';
 require_once __DIR__ . '/../inc/cdsp.php';
+require_once __DIR__ . '/../inc/eq.php';
 require_once __DIR__ . '/../inc/eqp.php';
 require_once __DIR__ . '/../inc/mpd.php';
 require_once __DIR__ . '/../inc/mqtt.php';
@@ -927,6 +928,10 @@ if (!isset($_SESSION['usb_otg_mode'])) {
 	$_SESSION['usb_otg_mode'] = '0';
 }
 $cdsp = new CamillaDsp($_SESSION['camilladsp'], $_SESSION['cardnum'], $_SESSION['camilladsp_quickconv']);
+if (Eq::isActive()) {
+	$eq = new Eq($dbh);
+	$eq->writeConfig();
+}
 $cdsp->selectConfig($_SESSION['camilladsp']);
 if ($_SESSION['cdsp_fix_playback'] == 'Yes' ) {
 	$cdsp->setPlaybackDevice($_SESSION['cardnum'], $_SESSION['alsa_output_mode']);

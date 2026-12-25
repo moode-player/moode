@@ -476,6 +476,16 @@ function autoConfigSettings() {
 			}
 			return $str;
 		}],
+		'Equalizer',
+		['requires' => ['eq_curve_name', 'eq_curve_settings', 'eq_curve_active'], 'handler' => function($values) {
+			require_once __DIR__ . '/eq.php';
+			$eq = new Eq(sqlConnect());
+			$eq->import($values);
+		}, 'custom_write' => function($values) {
+			require_once __DIR__ . '/eq.php';
+			$eq = new Eq(sqlConnect());
+			return $eq->export();
+		}],
 		//
 		// Audio renderers
 		//
