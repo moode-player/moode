@@ -3517,22 +3517,32 @@ $(document).on('click', '.context-menu a', function(e) {
         case 'camilladsp_config':
     		var selectedConfig = $(this).data('cdspconfig');
 
-    		$.ajax({
-    			type: 'POST',
-    			url: 'command/camilla.php?cmd=cdsp_set_config',
-    			async: true,
-    			cache: false,
-    			data: {'cdspconfig': selectedConfig},
-    			success: function(data) {
-                    $('.dropdown-cdsp-line span').remove();
-                    var selectedHTML = $('a[data-cdspconfig="' + selectedConfig + '"]').html();
-                    $('a[data-cdspconfig="' + selectedConfig + '"]').html(selectedHTML +
-                        '<span id="menu-check-cdsp"><i class="fa-solid fa-sharp fa-check"></i></span>');
-    			},
-    			error: function() {
-                    notify(NOTIFY_TITLE_ALERT, 'cdsp_config_update_failed', selectedConfig, NOTIFY_DURATION_MEDIUM);
-    			}
-    		});
+			if (selectedConfig == 'headbox.yml') {
+				$('#icon-headbox-open').show();
+			} else {
+				$('#icon-headbox-open').hide();
+			}
+
+			if (!$(this).html().includes('fa-check')) {
+				// DEBUG:
+				//console.log('change to ' + selectedConfig);
+				$.ajax({
+	    			type: 'POST',
+	    			url: 'command/camilla.php?cmd=cdsp_set_config',
+	    			async: true,
+	    			cache: false,
+	    			data: {'cdspconfig': selectedConfig},
+	    			success: function(data) {
+	                    $('.dropdown-cdsp-line span').remove();
+	                    var selectedHTML = $('a[data-cdspconfig="' + selectedConfig + '"]').html();
+	                    $('a[data-cdspconfig="' + selectedConfig + '"]').html(selectedHTML +
+	                        '<span id="menu-check-cdsp"><i class="fa-solid fa-sharp fa-check"></i></span>');
+	    			},
+	    			error: function() {
+	                    notify(NOTIFY_TITLE_ALERT, 'cdsp_config_update_failed', selectedConfig, NOTIFY_DURATION_MEDIUM);
+	    			}
+	    		});
+			}
             break;
         //
         // Main menu items
