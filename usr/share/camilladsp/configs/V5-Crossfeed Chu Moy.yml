@@ -1,42 +1,47 @@
 description: Ebert-Hanke implementation of Pow Chu Moy Crossfeed based on Linkwitz.
 devices:
-  adjust_period: 3
+  adjust_interval_s: 3.0
   capture:
-    type: Stdin
     channels: 2
     extra_samples: null
     format: S32_LE
+    labels: null
     read_bytes: null
     skip_bytes: null
+    type: Stdin
   capture_samplerate: 44100
   chunksize: 4096
   enable_rate_adjust: false
+  multithreaded: null
   playback:
-    type: Alsa
     channels: 2
     device: hw:0,0
     format: S32_LE
+    type: Alsa
   queuelimit: 1
-  rate_measure_interval: null
+  rate_measure_interval_s: null
+  resampler: null
   samplerate: 44100
-  silence_threshold: 0
-  silence_timeout: 0
+  silence_threshold: 0.0
+  silence_timeout_s: 0.0
   stop_on_rate_change: null
   target_level: 1024
-  volume_ramp_time: 150
+  volume_limit: null
+  volume_ramp_time_ms: 150.0
+  worker_threads: null
 filters:
   XF_Cross_Lowpass:
     description: null
     parameters:
-      freq: 700
+      freq: 700.0
       q: 0.5
       type: Lowpass
     type: Biquad
   XF_Direct_Highshelf:
     description: null
     parameters:
-      freq: 950
-      gain: 2
+      freq: 950.0
+      gain: 2.0
       type: HighshelfFO
     type: Biquad
 mixers:
@@ -45,12 +50,13 @@ mixers:
       in: 2
       out: 4
     description: null
+    labels: null
     mapping:
     - dest: 0
       mute: false
       sources:
       - channel: 0
-        gain: -8
+        gain: -8.0
         inverted: false
         mute: false
         scale: null
@@ -58,7 +64,7 @@ mixers:
       mute: false
       sources:
       - channel: 0
-        gain: -2
+        gain: -2.0
         inverted: false
         mute: false
         scale: null
@@ -66,7 +72,7 @@ mixers:
       mute: false
       sources:
       - channel: 1
-        gain: -2
+        gain: -2.0
         inverted: false
         mute: false
         scale: null
@@ -74,7 +80,7 @@ mixers:
       mute: false
       sources:
       - channel: 1
-        gain: -8
+        gain: -8.0
         inverted: false
         mute: false
         scale: null
@@ -83,17 +89,18 @@ mixers:
       in: 4
       out: 2
     description: null
+    labels: null
     mapping:
     - dest: 0
       mute: false
       sources:
       - channel: 1
-        gain: 0
+        gain: 0.0
         inverted: false
         mute: false
         scale: null
       - channel: 3
-        gain: 0
+        gain: 0.0
         inverted: false
         mute: false
         scale: null
@@ -101,12 +108,12 @@ mixers:
       mute: false
       sources:
       - channel: 2
-        gain: 0
+        gain: 0.0
         inverted: false
         mute: false
         scale: null
       - channel: 0
-        gain: 0
+        gain: 0.0
         inverted: false
         mute: false
         scale: null

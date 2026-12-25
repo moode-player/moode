@@ -24,12 +24,13 @@ MS-Matrix Narrow		- M-S (Mid-Side) matrix with side signal reduced
 
 MS-Matrix Wide			- M-S (Mid-Side) matrix with side signal increased
 
-PEQ 10-Band			- Generic example of a 10 band parametric equalizer
+Parametric EQ 10-Band		- Generic example of a 10 band parametric equalizer
 
 Polarity Inversion		- Invert +/- polarity on both channels
 
-ProtoDAC			- ProtoDAC TDA1387 X8 Non-oversampling DAC. Invert +/- signal polarity on both channels and apply Flat dither to
-  16 bit samples.
+ProtoDAC			- ProtoDAC TDA1387 X8 Non-oversampling DAC. Invert +/- polarity on both channels and apply Flat dither to 16 bit samples.
+
+Revox B251 Tone Ctl With Haas   - Models the circuit topology of the Revox B251 amplifier which provides EQ but leaves the midrange untouched.
 
 Trifield 3-channel		- Michael Gerzon derived Trifield decoder. Requires at least 3 channels available for output
 				  https://www.meridian-audio.info/public/trifield%5B2563%5D.pdf

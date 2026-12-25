@@ -1,107 +1,158 @@
-description: Mikhail Naganov, customize with own IR correction.
+description: Bs2b from Wang-Yue which contains 5 setting sets.
 devices:
-  adjust_period: 3
+  adjust_interval_s: 3.0
   capture:
-    type: Stdin
     channels: 2
     extra_samples: null
     format: S32_LE
+    labels: null
     read_bytes: null
     skip_bytes: null
+    type: Stdin
   capture_samplerate: 44100
   chunksize: 4096
   enable_rate_adjust: false
+  multithreaded: null
   playback:
-    type: Alsa
     channels: 2
     device: hw:0,0
     format: S32_LE
+    type: Alsa
   queuelimit: 1
-  rate_measure_interval: 1
+  rate_measure_interval_s: null
+  resampler: null
   samplerate: 44100
-  silence_threshold: 0
-  silence_timeout: 0
-  stop_on_rate_change: false
+  silence_threshold: 0.0
+  silence_timeout_s: 0.0
+  stop_on_rate_change: null
   target_level: 1024
-  volume_ramp_time: 150
+  volume_limit: null
+  volume_ramp_time_ms: 150.0
+  worker_threads: null
 filters:
-  XF_Cross_Highshelf:
+  cx1_hi:
     description: null
     parameters:
-      freq: 750
-      gain: -0.3
-      type: HighshelfFO
+      freq: 954.4
+      gain: -0.75
+      q: 0.5
+      type: Lowshelf
     type: Biquad
-  XF_Cross_Peaking_EQ:
+  cx1_lo:
     description: null
     parameters:
-      freq: 180
-      gain: 0.5
-      q: 0.55
-      type: Peaking
+      freq: 650.0
+      type: LowpassFO
     type: Biquad
-  XF_Direct_Highshelf:
+  cx1_lo_gain:
     description: null
     parameters:
-      freq: 200
-      gain: 2.3
-      type: HighshelfFO
-    type: Biquad
-  ir_hpcf:
-    description: null
-    parameters:
-      channel: 0
-      filename: ../coeffs/Sennheiser_HD800S_HpCF_A.wav
-      type: Wav
-    type: Conv
-  ir_l_input_l_ear:
-    description: null
-    parameters:
-      channel: 0
-      filename: ../coeffs/BRIR_R02_P1_E0_A-30.wav
-      type: Wav
-    type: Conv
-  ir_l_input_r_ear:
-    description: null
-    parameters:
-      channel: 1
-      filename: ../coeffs/BRIR_R02_P1_E0_A-30.wav
-      type: Wav
-    type: Conv
-  ir_r_input_l_ear:
-    description: null
-    parameters:
-      channel: 0
-      filename: ../coeffs/BRIR_R02_P1_E0_A+30.wav
-      type: Wav
-    type: Conv
-  ir_r_input_r_ear:
-    description: null
-    parameters:
-      channel: 1
-      filename: ../coeffs/BRIR_R02_P1_E0_A+30.wav
-      type: Wav
-    type: Conv
-  mastergain:
-    description: null
-    parameters:
-      gain: -18
+      gain: -14.25
       inverted: false
-      mute: false
+      mute: null
+      scale: null
+    type: Gain
+  cx2_hi:
+    description: null
+    parameters:
+      freq: 824.7
+      gain: -1.4
+      q: 0.5
+      type: Lowshelf
+    type: Biquad
+  cx2_lo:
+    description: null
+    parameters:
+      freq: 650.0
+      type: LowpassFO
+    type: Biquad
+  cx2_lo_gain:
+    description: null
+    parameters:
+      gain: -10.92
+      inverted: false
+      mute: null
+      scale: null
+    type: Gain
+  cx3_hi:
+    description: null
+    parameters:
+      freq: 868.97
+      gain: -2.0
+      q: 0.5
+      type: Lowshelf
+    type: Biquad
+  cx3_lo:
+    description: null
+    parameters:
+      freq: 700.0
+      type: LowpassFO
+    type: Biquad
+  cx3_lo_gain:
+    description: null
+    parameters:
+      gain: -8.0
+      inverted: false
+      mute: null
+      scale: null
+    type: Gain
+  cx4_hi:
+    description: null
+    parameters:
+      freq: 873.89
+      gain: -2.25
+      q: 0.5
+      type: Lowshelf
+    type: Biquad
+  cx4_lo:
+    description: null
+    parameters:
+      freq: 700.0
+      type: LowpassFO
+    type: Biquad
+  cx4_lo_gain:
+    description: null
+    parameters:
+      gain: -6.75
+      inverted: false
+      mute: null
+      scale: null
+    type: Gain
+  cx5_hi:
+    description: null
+    parameters:
+      freq: 884.29
+      gain: -2.5
+      q: 0.5
+      type: Lowshelf
+    type: Biquad
+  cx5_lo:
+    description: null
+    parameters:
+      freq: 700.0
+      type: LowpassFO
+    type: Biquad
+  cx5_lo_gain:
+    description: null
+    parameters:
+      gain: -5.5
+      inverted: false
+      mute: null
       scale: null
     type: Gain
 mixers:
-  XF_IN:
+  2to4:
     channels:
       in: 2
       out: 4
     description: null
+    labels: null
     mapping:
     - dest: 0
       mute: false
       sources:
       - channel: 0
-        gain: -9.9
+        gain: 0.0
         inverted: false
         mute: false
         scale: null
@@ -109,7 +160,7 @@ mixers:
       mute: false
       sources:
       - channel: 0
-        gain: -2.3
+        gain: 0.0
         inverted: false
         mute: false
         scale: null
@@ -117,7 +168,7 @@ mixers:
       mute: false
       sources:
       - channel: 1
-        gain: -2.3
+        gain: 0.0
         inverted: false
         mute: false
         scale: null
@@ -125,96 +176,81 @@ mixers:
       mute: false
       sources:
       - channel: 1
-        gain: -9.9
+        gain: 0.0
         inverted: false
         mute: false
         scale: null
-  XF_OUT:
+  4to2:
     channels:
       in: 4
       out: 2
     description: null
+    labels: null
     mapping:
     - dest: 0
       mute: false
       sources:
-      - channel: 1
-        gain: 0
+      - channel: 0
+        gain: 0.0
         inverted: false
         mute: false
         scale: null
-      - channel: 3
-        gain: -3
+      - channel: 2
+        gain: 0.0
         inverted: false
         mute: false
         scale: null
     - dest: 1
       mute: false
       sources:
-      - channel: 2
-        gain: 0
+      - channel: 1
+        gain: 0.0
         inverted: false
         mute: false
         scale: null
-      - channel: 0
-        gain: -3
+      - channel: 3
+        gain: 0.0
         inverted: false
         mute: false
         scale: null
 pipeline:
 - bypassed: null
   description: null
-  name: XF_IN
+  name: 2to4
   type: Mixer
 - bypassed: null
   channels:
   - 0
   description: null
   names:
-  - XF_Cross_Highshelf
-  - XF_Cross_Peaking_EQ
-  - ir_l_input_r_ear
+  - cx5_hi
   type: Filter
 - bypassed: null
   channels:
   - 1
   description: null
   names:
-  - XF_Direct_Highshelf
+  - cx5_lo
+  - cx5_lo_gain
   type: Filter
 - bypassed: null
   channels:
   - 2
   description: null
   names:
-  - XF_Direct_Highshelf
+  - cx5_lo
+  - cx5_lo_gain
   type: Filter
 - bypassed: null
   channels:
   - 3
   description: null
   names:
-  - XF_Cross_Highshelf
-  - XF_Cross_Peaking_EQ
-  - ir_r_input_l_ear
+  - cx5_hi
   type: Filter
 - bypassed: null
   description: null
-  name: XF_OUT
+  name: 4to2
   type: Mixer
-- bypassed: null
-  channels:
-  - 0
-  description: null
-  names:
-  - ir_hpcf
-  type: Filter
-- bypassed: null
-  channels:
-  - 1
-  description: null
-  names:
-  - ir_hpcf
-  type: Filter
 processors: null
-title: Crossfeed Mikhail
+title: Crossfeed Bs2b

@@ -1,34 +1,52 @@
-description: Invert +/- signal polarity of both channels.
+description: Loudness volume curve with 3dB high boost, 6dB low boost and -3dB gain.
 devices:
-  adjust_period: null
+  adjust_interval_s: null
   capture:
-    type: Stdin
     channels: 2
     extra_samples: null
     format: S32_LE
+    labels: null
     read_bytes: null
     skip_bytes: null
+    type: Stdin
   capture_samplerate: null
   chunksize: 4096
   enable_rate_adjust: null
+  multithreaded: null
   playback:
-    type: Alsa
     channels: 2
     device: hw:0,0
     format: S32_LE
+    type: Alsa
   queuelimit: 1
-  rate_measure_interval: null
+  rate_measure_interval_s: null
+  resampler: null
   samplerate: 44100
   silence_threshold: null
-  silence_timeout: null
+  silence_timeout_s: null
   stop_on_rate_change: null
   target_level: null
-  volume_ramp_time: 150
+  volume_limit: null
+  volume_ramp_time_ms: 150.0
+  worker_threads: null
 filters:
+  Loudness:
+    description: null
+    parameters:
+      attenuate_mid: false
+      fader: Main
+      high_boost: 3.0
+      high_freq: null
+      high_q: null
+      low_boost: 6.0
+      low_freq: null
+      low_q: null
+      reference_level: -6.0
+    type: Loudness
   Master gain:
     description: null
     parameters:
-      gain: 0
+      gain: -3.0
       inverted: false
       mute: false
       scale: dB
@@ -39,21 +57,22 @@ mixers:
       in: 2
       out: 2
     description: null
+    labels: null
     mapping:
     - dest: 0
       mute: false
       sources:
       - channel: 0
-        gain: 0
-        inverted: true
+        gain: 0.0
+        inverted: false
         mute: false
         scale: dB
     - dest: 1
       mute: false
       sources:
       - channel: 1
-        gain: 0
-        inverted: true
+        gain: 0.0
+        inverted: false
         mute: false
         scale: dB
 pipeline:
@@ -63,6 +82,7 @@ pipeline:
   description: null
   names:
   - Master gain
+  - Loudness
   type: Filter
 - bypassed: null
   channels:
@@ -70,6 +90,7 @@ pipeline:
   description: null
   names:
   - Master gain
+  - Loudness
   type: Filter
 processors: null
-title: Polarity Inversion
+title: Loudness

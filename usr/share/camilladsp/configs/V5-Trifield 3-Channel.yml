@@ -1,56 +1,60 @@
-description: Michael Gerzon derived Trifield decoder. Requires at least 3 channels.
-  available for output.
+description: Michael Gerzon derived Trifield decoder. Requires at least 3 channels. available for output.
 devices:
-  adjust_period: 10
+  adjust_interval_s: 10.0
   capture:
-    type: Stdin
     channels: 2
     extra_samples: null
     format: S32_LE
+    labels: null
     read_bytes: null
     skip_bytes: null
+    type: Stdin
   capture_samplerate: null
   chunksize: 4096
   enable_rate_adjust: false
+  multithreaded: null
   playback:
-    type: Alsa
     channels: 3
     device: hw:0,0
     format: S32_LE
+    type: Alsa
   queuelimit: 1
-  rate_measure_interval: 1
+  rate_measure_interval_s: 1.0
+  resampler: null
   samplerate: 44100
-  silence_threshold: -60
-  silence_timeout: 3
+  silence_threshold: -60.0
+  silence_timeout_s: 3.0
   stop_on_rate_change: false
   target_level: 0
-  volume_ramp_time: 150
+  volume_limit: null
+  volume_ramp_time_ms: 150.0
+  worker_threads: null
 filters:
   AP:
     description: null
     parameters:
-      freq: 5000
+      freq: 5000.0
       q: 0.5
       type: Allpass
     type: Biquad
   HP:
     description: null
     parameters:
-      freq: 5000
+      freq: 5000.0
       q: 0.5
       type: Highpass
     type: Biquad
   LP:
     description: null
     parameters:
-      freq: 5000
+      freq: 5000.0
       q: 0.5
       type: Lowpass
     type: Biquad
   pregain:
     description: null
     parameters:
-      gain: -3
+      gain: -3.0
       inverted: false
       mute: false
       scale: null
@@ -61,17 +65,18 @@ mixers:
       in: 3
       out: 3
     description: null
+    labels: null
     mapping:
     - dest: 0
       mute: false
       sources:
       - channel: 0
-        gain: -3
+        gain: -3.0
         inverted: false
         mute: false
         scale: null
       - channel: 1
-        gain: -3
+        gain: -3.0
         inverted: false
         mute: false
         scale: null
@@ -79,12 +84,12 @@ mixers:
       mute: false
       sources:
       - channel: 0
-        gain: -3
+        gain: -3.0
         inverted: true
         mute: false
         scale: null
       - channel: 1
-        gain: -3
+        gain: -3.0
         inverted: true
         mute: false
         scale: null
@@ -92,7 +97,7 @@ mixers:
       mute: false
       sources:
       - channel: 2
-        gain: -1
+        gain: -1.0
         inverted: false
         mute: false
         scale: null
@@ -101,12 +106,13 @@ mixers:
       in: 3
       out: 3
     description: null
+    labels: null
     mapping:
     - dest: 0
       mute: false
       sources:
       - channel: 0
-        gain: 0
+        gain: 0.0
         inverted: false
         mute: false
         scale: null
@@ -114,12 +120,12 @@ mixers:
       mute: false
       sources:
       - channel: 1
-        gain: -3
+        gain: -3.0
         inverted: false
         mute: false
         scale: null
       - channel: 2
-        gain: -3
+        gain: -3.0
         inverted: false
         mute: false
         scale: null
@@ -127,12 +133,12 @@ mixers:
       mute: false
       sources:
       - channel: 1
-        gain: -3
+        gain: -3.0
         inverted: false
         mute: false
         scale: null
       - channel: 2
-        gain: -3
+        gain: -3.0
         inverted: true
         mute: false
         scale: null
@@ -141,17 +147,18 @@ mixers:
       in: 2
       out: 3
     description: null
+    labels: null
     mapping:
     - dest: 0
       mute: false
       sources:
       - channel: 0
-        gain: -3
+        gain: -3.0
         inverted: false
         mute: false
         scale: null
       - channel: 1
-        gain: -3
+        gain: -3.0
         inverted: false
         mute: false
         scale: null
@@ -159,12 +166,12 @@ mixers:
       mute: false
       sources:
       - channel: 0
-        gain: -3
+        gain: -3.0
         inverted: false
         mute: false
         scale: null
       - channel: 1
-        gain: -3
+        gain: -3.0
         inverted: false
         mute: false
         scale: null
@@ -172,12 +179,12 @@ mixers:
       mute: false
       sources:
       - channel: 0
-        gain: -3
+        gain: -3.0
         inverted: false
         mute: false
         scale: null
       - channel: 1
-        gain: -3
+        gain: -3.0
         inverted: true
         mute: false
         scale: null

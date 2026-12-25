@@ -1,54 +1,60 @@
-description: Revox B251 Tone Control With Haas effect. This pipeline is modeled after the hardware circuit topology of the Revox B251 amplifier. It consists of two parametric equalizers with fixed center frequencies and Q-factors, where only the boost/cut level is variable. Its main advantage is that it leaves the midrange completely untouched, which is critical for preserving the definition of the stereo soundstage. To ensure highly accurate emulation of this tone control use the Selective Resampling option in MPD Config to resample the input to either 88.2kHz or 96kHz depending on the input base frequency. Set "Sample rate (kHz)" to 96 and "Selective resampling" to "Resample (adhere to base freq)".
+description: Revox B251 Tone Control With Haas Effect. This pipeline is modeled after the hardware circuit topology of the Revox B251 amplifier. It consists of two parametric equalizers with fixed center frequencies and Q-factors, where only the boost/cut level is variable. Its main advantage is that it leaves the midrange completely untouched, which is critical for preserving the definition of the stereo soundstage. To ensure highly accurate emulation of this tone control use the Selective Resampling option in MPD Config to resample the input to either 88.2kHz or 96kHz depending on the input base frequency. Set "Sample rate (kHz)" to 96 and "Selective resampling" to "Resample (adhere to base freq)".
 devices:
-  adjust_period: 10
+  adjust_interval_s: 10.0
   capture:
-    type: Stdin
     channels: 2
+    extra_samples: null
     format: S32_LE
+    labels: null
+    read_bytes: null
+    skip_bytes: null
+    type: Stdin
+  capture_samplerate: null
   chunksize: 4096
   enable_rate_adjust: false
   multithreaded: true
   playback:
-    type: Alsa
     channels: 2
     device: plughw:2,0
     format: S32_LE
+    type: Alsa
   queuelimit: 1
-  rate_measure_interval: ~
+  rate_measure_interval_s: null
+  resampler: null
   samplerate: 44100
-  silence_threshold: 0
-  silence_timeout: 0
+  silence_threshold: 0.0
+  silence_timeout_s: 0.0
   stop_on_rate_change: false
   target_level: 0
   volume_limit: null
-  volume_ramp_time: 150
+  volume_ramp_time_ms: 150.0
   worker_threads: 2
 filters:
   haas_high:
     description: null
     parameters:
-      freq: 4000
+      freq: 4000.0
       q: 0.5
       type: Lowpass
     type: Biquad
   haass_low:
     description: null
     parameters:
-      freq: 250
+      freq: 250.0
       q: 0.5
       type: Highpass
     type: Biquad
   hass_delay:
     description: null
     parameters:
-      delay: 20
+      delay: 20.0
+      delay_unit: ms
       subsample: true
-      unit: ms
     type: Delay
   hass_wet_gain:
     description: null
     parameters:
-      gain: 3
+      gain: 3.0
       inverted: true
       mute: false
       scale: dB
@@ -56,16 +62,16 @@ filters:
   revox-b251_bass:
     description: null
     parameters:
-      freq: 33
-      gain: 8
+      freq: 33.0
+      gain: 8.0
       q: 0.8
       type: Peaking
     type: Biquad
   revox-b251_trebble:
     description: null
     parameters:
-      freq: 13000
-      gain: 6
+      freq: 13000.0
+      gain: 6.0
       q: 0.35
       type: Peaking
     type: Biquad
@@ -85,7 +91,7 @@ mixers:
       mute: false
       sources:
       - channel: 0
-        gain: 0
+        gain: 0.0
         inverted: false
         mute: false
         scale: dB
@@ -93,7 +99,7 @@ mixers:
       mute: false
       sources:
       - channel: 1
-        gain: 0
+        gain: 0.0
         inverted: false
         mute: false
         scale: dB
@@ -101,7 +107,7 @@ mixers:
       mute: false
       sources:
       - channel: 0
-        gain: 0
+        gain: 0.0
         inverted: false
         mute: false
         scale: dB
@@ -109,7 +115,7 @@ mixers:
       mute: false
       sources:
       - channel: 1
-        gain: 0
+        gain: 0.0
         inverted: false
         mute: false
         scale: dB
@@ -126,12 +132,12 @@ mixers:
       mute: false
       sources:
       - channel: 0
-        gain: 0
+        gain: 0.0
         inverted: false
         mute: false
         scale: dB
       - channel: 3
-        gain: 0
+        gain: 0.0
         inverted: false
         mute: false
         scale: dB
@@ -139,12 +145,12 @@ mixers:
       mute: false
       sources:
       - channel: 1
-        gain: 0
+        gain: 0.0
         inverted: false
         mute: false
         scale: dB
       - channel: 2
-        gain: 0
+        gain: 0.0
         inverted: false
         mute: false
         scale: dB
@@ -161,7 +167,7 @@ mixers:
       mute: null
       sources:
       - channel: 0
-        gain: 0
+        gain: 0.0
         inverted: false
         mute: null
         scale: null
@@ -169,7 +175,7 @@ mixers:
       mute: null
       sources:
       - channel: 1
-        gain: 0
+        gain: 0.0
         inverted: false
         mute: null
         scale: null
