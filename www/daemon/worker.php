@@ -934,7 +934,7 @@ if ($_SESSION['cdsp_fix_playback'] == 'Yes' ) {
 $cdspCaptureFormat = $cdsp->getCamillaDspFormat('capture');
 $cdspPlaybackFormat = $cdsp->getCamillaDspFormat('playback');
 unset($cdsp);
-workerLog('worker: CamillaDSP:    ' . rtrim($_SESSION['camilladsp'], '.yml'));
+workerLog('worker: CamillaDSP:    ' . str_replace('.yml', '', $_SESSION['camilladsp']));
 workerLog('worker: CDSP formats:  ' . 'C:' . $cdspCaptureFormat . ', P:' . $cdspPlaybackFormat);
 workerLog('worker: CDSP volume:   ' . CamillaDSP::getCDSPVol() . 'dB');
 workerLog('worker: CDSP volrange: ' . $_SESSION['camilladsp_volume_range'] . 'dB');
