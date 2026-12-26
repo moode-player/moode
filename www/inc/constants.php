@@ -275,8 +275,18 @@ const FEAT_DEVTWEAKS    = 32768;	//   Developer tweaks
 const FEAT_MULTIROOM    = 65536;	// y Multiroom audio
 const FEAT_PEPPYDISPLAY = 131072;	// y Peppy display
 const FEAT_SOLOIST      = 262144;	// y Spotify Soloist renderer
-//						 -------
-//						  488439
+const FEAT_SENDSPIN      = 524288;	// x SendSpin (external fork) - bit reserved, see note below
+//						-------
+//						  1012727
+
+
+// NOTE (fork reservation): bit 524288 is reserved for the external
+// SendSpin fork (kiwipaulrob/moode, sendspin-advanced). The fork used
+// 262144 for this feature before r1038 assigned that bit to Soloist,
+// so the fork migrated to 524288 with an installer-side DB migration.
+// Please do not reassign 524288 upstream without coordinating, so
+// fork installs keep working across releases. No upstream behaviour
+// changes: the constant is declared but unused by stock code.
 
 // Selective resampling bitmask
 const SOX_UPSAMPLE_ALL			= 3; // Upsample if source < target rate

@@ -24,8 +24,9 @@ const FEAT_DEVTWEAKS    = 32768;	//   Developer tweaks
 const FEAT_MULTIROOM    = 65536;	// y Multiroom audio
 const FEAT_PEPPYDISPLAY = 131072;	// y Peppy display
 const FEAT_SOLOIST      = 262144;	// y Spotify Soloist renderer
-//						 -------
-//						  488439
+const FEAT_SENDSPIN      = 524288;	// x SendSpin (external fork) - reserved bit
+//						-------
+//						  1012727
 
 const VOL_KNOB_DEBOUNCE = 150; // ms, coalesce a knob drag's intermediate values
 
