@@ -445,7 +445,7 @@ jQuery(document).ready(function($) { 'use strict';
         }
 
 		// Headbox header icon
-		if (SESSION.json['camilladsp'] == 'headbox.yml' && !UI.mobile) {
+		if (SESSION.json['camilladsp'] == 'headbox.yml' && !UI.mobile && !GLOBAL.chromium) {
 			$('#icon-headbox-open').show();
 		} else {
 			$('#icon-headbox-open').hide();

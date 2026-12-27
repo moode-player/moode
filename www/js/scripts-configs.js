@@ -421,16 +421,16 @@ jQuery(document).ready(function($){ 'use strict';
 	// Open Headbox control panel
 	$('#icon-headbox-open').hide();
 	$('#btn-headbox-open').click(function(e) {
-		if (GLOBAL.headboxWindow === null || GLOBAL.headboxWindow.closed) {
-			console.log('open');
-			GLOBAL.headboxWindow = window.open(
-				'http://' + SESSION.json['ipaddress'] + ':9090',
-				'headboxWindow',
-				'popup=yes,width=' + HEADBOX_DEFAULT_W + ',height=' + HEADBOX_DEFAULT_H + ',top=100'
-			);
-		} else {
-			console.log('focus');
-			GLOBAL.headboxWindow.focus();
+		if (!GLOBAL.chromium) {
+			if (GLOBAL.headboxWindow === null || GLOBAL.headboxWindow.closed) {
+				GLOBAL.headboxWindow = window.open(
+					'http://' + SESSION.json['ipaddress'] + ':9090',
+					'headboxWindow',
+					'popup=yes,width=' + HEADBOX_DEFAULT_W + ',height=' + HEADBOX_DEFAULT_H + ',top=100'
+				);
+			} else {
+				GLOBAL.headboxWindow.focus();
+			}
 		}
 	});
 
