@@ -11,7 +11,7 @@ devices:
     type: Alsa
   queuelimit: 1
   samplerate: 44100
-  volume_ramp_time: 150
+  volume_ramp_time_ms: 150
 filters:
   mastergain:
     parameters:
