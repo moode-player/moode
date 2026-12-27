@@ -932,8 +932,9 @@ function setDisplay($argv) {
 			}
 			// Switch to WebUI
  			if ($peppyOn == '1' && $set2webui == '1') {
-				$process = $_SESSION['peppy_display_type'] == 'meter' ? 'peppymeter.py' : 'spectrum.py';
-				sysCmd('pkill -f ' . $process . ' > /dev/null 2>&1');
+				// Peppy drops a SIGTERM received while it is starting
+				$process = $_SESSION['peppy_display_type'] == 'meter' ? '[p]eppymeter.py' : '[s]pectrum.py';
+				sysCmd("pkill -9 -f '" . $process . "' > /dev/null 2>&1");
 				$result = sysCmdStr('pgrep -c chromium');
 				if ($result == 0) {
 					sysCmd('systemctl restart localdisplay');
