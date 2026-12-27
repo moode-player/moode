@@ -1498,7 +1498,8 @@ function renderUI() {
             // Play
             var mpdJsonOutput = SESSION.json['audioout'] == 'Bluetooth' ? '16/44.1 kHz, 2ch' : MPD.json['output'];
             if (MPD.json['artist'] == DEFAULT_STATION_NAME) {
-                if (typeof(RADIO.json[MPD.json['file']]['format']) == 'undefined' ||
+                if (typeof(RADIO.json[MPD.json['file']]) === 'undefined' ||
+                    typeof(RADIO.json[MPD.json['file']]['format']) == 'undefined' ||
                     RADIO.json[MPD.json['file']]['format'] == '') {
                     var format = 'VBR';
                 } else {
@@ -1536,13 +1537,15 @@ function renderUI() {
             $('#currentsong').css('margin-top', '');
             $('#currentartist').html('<span class="playback-hires-badge"></span>' + MPD.json['album']);
             // Playbar
-            $('#playbar-currentalbum').html('<span id="playbar-hires-badge"></span>' + (MPD.json['file'].indexOf('somafm') != -1 ?
+            $('#playbar-currentalbum').html('<span id="playbar-hires-badge"></span>' + (MPD.json['file'].indexOf('somafm') != -1 &&
+                typeof(RADIO.json[MPD.json['file']]) !== 'undefined' ?
                 encodeHTMLEntities(RADIO.json[MPD.json['file']]['name']) : MPD.json['album']));
             $('#playbar-currentsong').html(MPD.json['title']);
             // CoverView
             $('#ss-currentsong').html(MPD.json['title']);
             $('#ss-currentartist').text('');
-            $('#ss-currentalbum').html('<span id="ss-hires-badge"></span>' + (MPD.json['file'].indexOf('somafm') != -1 ?
+            $('#ss-currentalbum').html('<span id="ss-hires-badge"></span>' + (MPD.json['file'].indexOf('somafm') != -1 &&
+                typeof(RADIO.json[MPD.json['file']]) !== 'undefined' ?
                 encodeHTMLEntities(RADIO.json[MPD.json['file']]['name']) : MPD.json['album']));
         } else {
             // For albums
@@ -1613,7 +1616,8 @@ function renderUI() {
     	}
 
     	// Set current = new for next cycle
-    	UI.currentFile = MPD.json['file'];
+    	// Radio: 'blank' so the cover is redrawn if the same file turns out to be a track (UPnP)
+    	UI.currentFile = MPD.json['artist'] == DEFAULT_STATION_NAME ? 'blank' : MPD.json['file'];
     	UI.currentHash = MPD.json['cover_art_hash'];
     	UI.currentSongId = MPD.json['songid'];
 
@@ -1748,7 +1752,8 @@ function genSearchUrl (artist, title, album) {
     }
     // Station does not transmit title
     else if (title == DEFAULT_STATION_NAME) {
-        if (/^https?:\/\//i.test(RADIO.json[MPD.json['file']]['home_page'])) {
+        if (typeof(RADIO.json[MPD.json['file']]) !== 'undefined' &&
+            /^https?:\/\//i.test(RADIO.json[MPD.json['file']]['home_page'])) {
             var returnStr =  '<a id="coverart-link" class="target-blank-link" href=' + '"' + encodeHTMLEntities(RADIO.json[MPD.json['file']]['home_page']) + '"' + ' target="_blank">'+ title + '</a>';
         }
         else {
