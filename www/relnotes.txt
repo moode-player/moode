@@ -11,7 +11,7 @@
 
 ################################################################################
 #
-# 2026-12-26 moOde 10.3.9 (Trixie)
+# 2026-12-27 moOde 10.3.9 (Trixie)
 #
 ################################################################################
 
@@ -23,7 +23,7 @@ Packages
 - UPD: Pibuz			2.10.0-1moode1 (user install)
 - UPD: Shairport-sync	5.8.2-1moode1
 - UPD: Mpd2cdspvolume	3.0.0-1moode1
-- UPD: Alsa-lib			1.2.14-1+rpt1moode3
+- UPD: Alsa-lib			1.2.14-1+rpt1moode4
 - UPD: CamillaDSP		5.0.0-beta.3
 
 Security
