@@ -114,7 +114,7 @@ switch ($cmd[0]) {
 			$resp = readMpdResp($sock);
 
 			// Submit POST to queue.php
-			$item = $itemType == 'Playlist' ? rtrim($item, '.m3u') : $item;
+			$item = $itemType == 'Playlist' ? basename($item, '.m3u') : $item;
 			$url = 'http://' . $_SESSION['ipaddress'] . '/command/queue.php?cmd=' . $cmd[0];
 			$options = array(
 				'http' => array(
