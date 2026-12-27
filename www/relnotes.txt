@@ -67,6 +67,10 @@ Bug fixes
 - FIX: Unset and misread values in sysinfo.sh (PR981 @Gjuju)
 - FIX: LCD updater remains on after being turned off (PR988 @Gjuju)
 - FIX: CPU load cap and cache option help in moodeutl (PR978 @akshaytheflash)
+- FIX: Play_item REST API cutting off letters in playlist names (PR991 @monlex13)
+- FIX: Chmod of Radio Browser logo files (PR992 @Gjuju)
+- FIX: Fail on a radio stream that is not a saved station (PR994 @Gjuju)
+- FIX: Empty output device for the EQs and Crossfeed (PR995 @Gjuju)
 
 ################################################################################
 #
