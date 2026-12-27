@@ -259,9 +259,9 @@ function updDspAndBtInConfs($cardNum, $outputMode) {
 	}
 
 	// Update configs
-	sysCmd("sed -i 's/.*#device.*/slave.pcm \"" . $alsaDevice1 . "\" #device/' " . ALSA_PLUGIN_PATH . '/alsaequal.conf');
-	sysCmd("sed -i 's/.*#device.*/slave.pcm \"" . $alsaDevice1 . "\" #device/' " . ALSA_PLUGIN_PATH . '/crossfeed.conf');
-	sysCmd("sed -i 's/.*#device.*/slave.pcm \"" . $alsaDevice1 . "\" #device/' " . ALSA_PLUGIN_PATH . '/eqfa12p.conf');
+	sysCmd("sed -i 's/.*#device.*/slave.pcm \"" . $alsaDevice . "\" #device/' " . ALSA_PLUGIN_PATH . '/alsaequal.conf');
+	sysCmd("sed -i 's/.*#device.*/slave.pcm \"" . $alsaDevice . "\" #device/' " . ALSA_PLUGIN_PATH . '/crossfeed.conf');
+	sysCmd("sed -i 's/.*#device.*/slave.pcm \"" . $alsaDevice . "\" #device/' " . ALSA_PLUGIN_PATH . '/eqfa12p.conf');
 
 	// CamillaDSP: can use any ALSA output mode, getAlsaIEC958Device() is called in function setPlaybackDevice()
 	$cdsp = new CamillaDsp($_SESSION['camilladsp'], $cardNum, $_SESSION['camilladsp_quickconv']);
