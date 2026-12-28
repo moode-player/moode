@@ -11,12 +11,12 @@
 
 ################################################################################
 #
-# 2026-12-27 moOde 10.3.9 (Trixie)
+# 2026-12-28 moOde 10.3.9 (Trixie)
 #
 ################################################################################
 
 New features
-- NEW: Headbox 0.7.3 custom control panel for CamillaDSP
+- NEW: Headbox 0.7.4 custom control panel for CamillaDSP
 
 Packages
 - UPD: MPD				0.25.2-1moode1
@@ -25,6 +25,7 @@ Packages
 - UPD: Mpd2cdspvolume	3.0.0-1moode1
 - UPD: Alsa-lib			1.2.14-1+rpt1moode4
 - UPD: CamillaDSP		5.0.0-beta.3
+- UPD: Alsa-cdsp		1.3.1-1moode1
 
 Security
 - UPD: Validate btcmd parameter and HTML escape the command output
@@ -71,6 +72,8 @@ Bug fixes
 - FIX: Chmod of Radio Browser logo files (PR992 @Gjuju)
 - FIX: Fail on a radio stream that is not a saved station (PR994 @Gjuju)
 - FIX: Empty output device for the EQs and Crossfeed (PR995 @Gjuju)
+- FIX: Peppy sometimes not stopping when switching to WebUI (PR996 @Gjuju)
+- FIX: Scroll bars of the CamillaDSP and Radio Browser menus (PR997 @Gjuju)
 
 ################################################################################
 #
