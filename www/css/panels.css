@@ -335,7 +335,7 @@ body.rmwide #renderer-oformat.ss-npicon:before {
 #mblur {letter-spacing:-.56em;color:transparent;text-shadow:0 0 2px var(--btnshade4);transform:translate(calc(-50% - .28em));opacity:.75;}
 #menu-cdsp {font-size:1.25rem;}
 #dropdown-cdsp-btn {right:5.8rem!important;top:env(safe-area-inset-top)!important;}
-#dropdown-cdsp-menu {max-height:calc(100vh - 12rem);overflow:scroll;min-width:20rem!important;padding-top:.5em;}
+#dropdown-cdsp-menu {max-height:calc(100vh - 12rem);overflow-x:hidden;overflow-y:auto;min-width:20rem!important;padding-top:.5em;}
 .cdsp-menu-background {background-image:url(../images/camilladsp.svg);background-repeat:no-repeat;background-position-y:top;background-position-x:50%;background-blend-mode:difference;background-size:5em;background-origin:content-box;}
 #icon-headbox-open {
 	position:absolute;
@@ -1240,8 +1240,9 @@ body.cv .timeline-thm input[type='range']::-webkit-slider-thumb {
 #rb-search {display:block;float:left;margin:0;z-index:1001;position:relative;}
 #rb-search input {margin-left:.5em;padding:0;height:2.5rem;border:none;font-size:inherit;width:20vw;}
 #rb-filters {float:left;}
-#rb-country-menu, #rb-genre-menu {height:70vh;overflow:scroll;background-color:var(--adaptmbg);}
-#rb-country-list, #rb-genre-list {color:var(--adapttext);}
+/* Transparent background-image: Chrome then paints background-color under the scroll bar too */
+#rb-country-menu, #rb-genre-menu {height:70vh;overflow-x:hidden;overflow-y:auto;background-color:var(--adaptmbg);background-image:linear-gradient(transparent,transparent);}
+#rb-country-list, #rb-genre-list {backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--adapttext);}
 .rb-select:not([class*=span]) {width:15vw;margin:0 .85em 0 0;}
 .btnlist-top-ra .rb-toggle-btn, .btnlist-top-rb .rb-toggle-btn {float:right;}
 .rb-tab-pane {position:relative;}
