@@ -660,10 +660,16 @@ function engineCmd() {
                     break;
                 case 'cdsp_update_config':
                     notify(NOTIFY_TITLE_INFO, 'cdsp_update_config', cmd[1], NOTIFY_DURATION_DEFAULT);
+                    // Switching to/from Off: the config is not in the command
+                    $.getJSON('command/cfg-table.php?cmd=get_cfg_system_value', {'param': 'camilladsp'}, function(data) {
+                        SESSION.json['camilladsp'] = data;
+                        updHeadboxIcon(data);
+                    });
                     break;
                 case 'cdsp_config_updated':
                     if (typeof(cmd[1]) != 'undefined') {
                         SESSION.json['camilladsp'] = cmd[1];
+                        updHeadboxIcon(cmd[1]);
                     }
                     break;
                 case 'cdsp_config_update_failed':
@@ -741,6 +747,19 @@ function engineCmd() {
 			}, ENGINE_TIMEOUT);
 		}
     });
+}
+
+// Headbox header icon, only on the Playback/Library pages
+function updHeadboxIcon(cdspConfig) {
+	if (GLOBAL.scriptSection != 'panels') {
+		return;
+	}
+	if (cdspConfig == 'headbox.yml') {
+		$('#icon-headbox-open').show();
+	} else {
+		$('#icon-headbox-open').hide();
+		Headbox.close();
+	}
 }
 
 // Bluetooth pairing confirmation modal. bt_pairing_agent.py pushes a pairreq; the
@@ -3522,12 +3541,7 @@ $(document).on('click', '.context-menu a', function(e) {
         case 'camilladsp_config':
     		var selectedConfig = $(this).data('cdspconfig');
 
-			if (selectedConfig == 'headbox.yml') {
-				$('#icon-headbox-open').show();
-			} else {
-				$('#icon-headbox-open').hide();
-				Headbox.close();
-			}
+			updHeadboxIcon(selectedConfig);
 
 			if (!$(this).html().includes('fa-check')) {
 				// DEBUG:
