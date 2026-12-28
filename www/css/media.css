@@ -72,7 +72,8 @@ body {
 	}
 	.btnlist-top-db,
 	.btnlist-top-pl,
-	.btnlist-top-ra {
+	.btnlist-top-ra,
+	.btnlist-top-rb {
 		margin-top:.75em;
 	}
 	.busy-spinner svg {

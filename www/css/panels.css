@@ -1257,6 +1257,7 @@ body.cv .timeline-thm input[type='range']::-webkit-slider-thumb {
 .btnlist-top-rb .rb-toggle-btn.active {border-top-right-radius:var(--btn-border-radius);border-bottom-right-radius:var(--btn-border-radius);}
 #rb-search {display:block;float:left;margin:0;z-index:1001;position:relative;}
 #rb-search input {margin-left:.5em;padding:0;height:2.5rem;border:none;font-size:inherit;width:20vw;}
+#btn-rb-search-reset.hide {display:none;}
 #rb-filters {float:left;}
 /* Transparent background-image: Chrome then paints background-color under the scroll bar too */
 #rb-country-menu, #rb-genre-menu {height:70vh;overflow-x:hidden;overflow-y:auto;background-color:var(--adaptmbg);background-image:linear-gradient(transparent,transparent);}
