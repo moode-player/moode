@@ -157,6 +157,19 @@
 	</div>
 </div>
 
+<!-- HEADBOX -->
+<!-- NOTE: Must be before reconnect so that reconnect is shown on top of it -->
+<div id="headbox-overlay" class="headbox" role="dialog" aria-label="Headbox" style="display:none;">
+	<div class="headbox-header">
+		<span class="headbox-title"><img class="headbox-logo" alt="" style="display:none;">Headbox</span>
+		<button type="button" class="headbox-popout" aria-label="Open in own window" title="Open in own window"><i class="fa-solid fa-sharp fa-arrow-up-right-from-square"></i></button>
+		<button type="button" class="headbox-close" aria-label="Close" title="Close"><i class="fa-solid fa-sharp fa-xmark"></i></button>
+	</div>
+	<div class="headbox-body">
+		<div class="headbox-msg" style="display:none;"><span></span><button type="button" class="headbox-retry">Retry</button></div>
+	</div>
+</div>
+
 <!-- RECONNECT/RESTART/SHUTDOWN -->
 <div id="reconnect" class="hide">
 	<div class="reconnect-bg"></div>

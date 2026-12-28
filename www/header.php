@@ -64,6 +64,11 @@
 	<script src="js/analog-clock.js" defer></script>
 	<!-- endbuild -->
 
+	<!-- Headbox, a separate bundle because it's also used by headbox.php -->
+	<!-- build:js js/headbox.min.js defer -->
+	<script src="js/headbox.js" defer></script>
+	<!-- endbuild -->
+
 	<!-- Playback / Library -->
 	<!--removeIf(GENINDEXDEV)-->
 	<?php if ($section == 'index') { ?>
