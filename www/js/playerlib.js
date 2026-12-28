@@ -101,10 +101,6 @@ const DEFAULT_RX_COVER = 'images/default-rx-cover.jpg'; // DEPRECATED
 // Radio Browser
 const RB_API = 'command/radio-browser.php';
 
-// Headbox
-const HEADBOX_DEFAULT_W = 1357;
-const HEADBOX_DEFAULT_H = 388;
-
 var UI = {
     knob: null,
     path: '',
@@ -209,8 +205,7 @@ var GLOBAL = {
     npIcon: '',
     coverViewActive: false,
     userAgent: '',
-    ralbumClickedClearPlay: false,
-	headboxWindow: null
+    ralbumClickedClearPlay: false
 };
 
 // All Library filters
@@ -641,6 +636,10 @@ function engineCmd() {
                     break;
                 case 'scnactive1':
                 case 'scnactive0':
+					// The use of Headbox is not seen by the screen saver timeout
+					if (cmd[0] == 'scnactive1' && Headbox.isOpen()) {
+						break;
+					}
     				screenSaver(cmd[0]);
                     break;
                 case 'toggle_coverview1':
@@ -1105,6 +1104,7 @@ function screenSaver(cmd) {
 		return;
 	} else if (cmd.slice(-1) == '1') {
         // Show CoverView
+		Headbox.close();
         GLOBAL.coverViewActive = true; // Reset in scripts-panels $('#screen-saver
         if (GLOBAL.chromium) {
             $.post('command/playback.php?cmd=upd_toggle_coverview', {'toggle_value': '-on'});
@@ -3526,6 +3526,7 @@ $(document).on('click', '.context-menu a', function(e) {
 				$('#icon-headbox-open').show();
 			} else {
 				$('#icon-headbox-open').hide();
+				Headbox.close();
 			}
 
 			if (!$(this).html().includes('fa-check')) {
