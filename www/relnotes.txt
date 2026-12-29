@@ -25,10 +25,12 @@ Security
 - UPD:
 
 Updates
-- UPD:
+- UPD: Update the Headbox header icon in all open sessions (PR1000 @Gjuju)
 
 Bug fixes
-- FIX:
+- FIX: Multiroom sender ALSA open fail / faad decoder FLOAT_LE (PR1002 @Gjuju)
+- FIX: Radio Browser toggle button line-wraps on narrow screens (PR1001 @Gjuju)
+
 
 ################################################################################
 #
