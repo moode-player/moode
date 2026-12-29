@@ -193,6 +193,8 @@ function updMpdConf() {
 	$data .= "stop_dsd_silence \"" . $stopDsdSilence . "\"\n";
     $data .= "close_on_pause \"" . $closeOnPause . "\"\n";
 	$data .= $bufferTime == $bufferTimeDefault ? '' : "buffer_time \"" . $bufferTime . "\"\n";
+	// Multiroom sender: convert to the fixed format that trx-tx reads
+	$data .= $outputIface == AO_TRXSEND ? "format \"48000:16:2\"\n" : '';
 	$data .= "}\n\n";
 
 	// ALSA bluetooth
