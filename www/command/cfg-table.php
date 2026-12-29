@@ -73,7 +73,8 @@ switch ($_GET['cmd']) {
 			foreach ($result as $row) {
 				$cfgRadio[$row['station']] = array('name' => $row['name'], 'type' => $row['type'],
 					'logo' => $row['logo'], 'bitrate' => $row['bitrate'], 'format' => $row['format'],
-					'home_page' => $row['home_page'], 'monitor' => $row['monitor']);
+					'home_page' => $row['home_page'], 'monitor' => $row['monitor'],
+					'logo_time' => @filemtime(RADIO_LOGOS_ROOT . 'thumbs/' . $row['name'] . '.jpg'));
 			}
 			$data['cfg_radio'] = $cfgRadio;
 		}
