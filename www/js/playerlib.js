@@ -673,6 +673,16 @@ function engineCmd() {
 					// DEBUG:
 					//console.log('local_display_onoff=' + SESSION.json['local_display_onoff']);
 					break;
+				case 'clkradio_updated':
+					$.getJSON('command/cfg-table.php?cmd=get_cfg_system', function(data) {
+						for (var param in data) {
+							if (param.startsWith('clkradio_')) {
+								SESSION.json[param] = data[param];
+							}
+						}
+						updClockRadioIcon();
+					});
+					break;
 				case 'reset_view':
 				case 'refresh_screen':
 					setTimeout(function() {
@@ -746,6 +756,15 @@ function updHeadboxIcon(cdspConfig) {
 	} else {
 		$('#icon-headbox-open').hide();
 		Headbox.close();
+	}
+}
+
+// Clock radio header icon
+function updClockRadioIcon() {
+	if (SESSION.json['clkradio_mode'] == 'Clock Radio' || SESSION.json['clkradio_mode'] == 'Sleep Timer') {
+		$('#clockradio-icon').removeClass('clockradio-off').addClass('clockradio-on');
+	} else {
+		$('#clockradio-icon').removeClass('clockradio-on').addClass('clockradio-off');
 	}
 }
 
@@ -3695,13 +3714,7 @@ $('#btn-clockradio-update').click(function(e){
 	SESSION.json['clkradio_action'] = $('#clockradio-action span').text();
 
  	// Header badge
-	if (SESSION.json['clkradio_mode'] == 'Clock Radio' || SESSION.json['clkradio_mode'] == 'Sleep Timer') {
-		$('#clockradio-icon').removeClass('clockradio-off');
-		$('#clockradio-icon').addClass('clockradio-on');
-	} else {
-		$('#clockradio-icon').removeClass('clockradio-on');
-		$('#clockradio-icon').addClass('clockradio-off');
-	}
+	updClockRadioIcon();
 
 	// NOTE: UI.dbEntry[0] = Queue song pos or -1 depending on whether modal was launched from
 	// context menu "Set for clock radio" or Configuration modal "Clock radio"

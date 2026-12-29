@@ -256,13 +256,7 @@ jQuery(document).ready(function($) { 'use strict';
 		}
 
 	 	// Set clock radio icon state
-		if (SESSION.json['clkradio_mode'] == 'Clock Radio' || SESSION.json['clkradio_mode'] == 'Sleep Timer') {
-			$('#clockradio-icon').removeClass('clockradio-off')
-			$('#clockradio-icon').addClass('clockradio-on')
-		} else {
-			$('#clockradio-icon').removeClass('clockradio-on')
-			$('#clockradio-icon').addClass('clockradio-off')
-		}
+		updClockRadioIcon();
 
 		// Set volume control state
 		if (SESSION.json['mpdmixer'] == 'none') {

@@ -86,6 +86,7 @@ switch ($_GET['cmd']) {
 		phpSession('close');
 		break;
 	case 'upd_clock_radio':
+		sendFECmd('clkradio_updated');
 		if (submitJob($_GET['cmd'])) {
 			echo json_encode('job submitted');
 		} else {
