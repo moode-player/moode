@@ -1250,9 +1250,6 @@ jQuery(document).ready(function($) { 'use strict';
 			notify(NOTIFY_TITLE_INFO, 'creating_station');
 			$.post('command/radio.php?cmd=new_station', {'path': path}, function(msg) {
 				if (msg == 'OK') {
-					RADIO.json[path['url']] = {'name': path['name'], 'type': path['type'], 'logo': path['logo'],
-					'bitrate': path['bitrate'], 'format': path['format'], 'home_page': path['home_page'],
-					'monitor': path['monitor']};
 					notify(NOTIFY_TITLE_INFO, 'new_station', NOTIFY_DURATION_SHORT);
 				} else {
 					notify(NOTIFY_TITLE_ALERT, 'validation_check', msg + '.', NOTIFY_DURATION_MEDIUM);
@@ -1291,9 +1288,6 @@ jQuery(document).ready(function($) { 'use strict';
 			notify(NOTIFY_TITLE_INFO, 'updating_station');
 			$.post('command/radio.php?cmd=upd_station', {'path': path}, function(msg) {
 				if (msg == 'OK') {
-					RADIO.json[path['url']] = {'name': path['name'], 'type': path['type'], 'logo': path['logo'],
-					'bitrate': path['bitrate'], 'format': path['format'], 'home_page': path['home_page'],
-					'monitor': path['monitor']};
 					notify(NOTIFY_TITLE_INFO, 'upd_station', NOTIFY_DURATION_SHORT);
 				} else {
 					notify(NOTIFY_TITLE_ALERT, 'validation_check', msg + '.');
@@ -1304,8 +1298,6 @@ jQuery(document).ready(function($) { 'use strict';
 	});
 	// Delete station
 	$('#btn-del-station').click(function(e){
-		var stationName = UI.dbEntry[0].slice(0,UI.dbEntry[0].lastIndexOf('.')).substr(6); // Trim RADIO/ and .pls
-		deleteRadioStationObject(stationName);
 		$.post('command/radio.php?cmd=del_station', {'path': UI.dbEntry[0]}, function() {
 			notify(NOTIFY_TITLE_INFO, 'del_station', NOTIFY_DURATION_SHORT);
 			UI.radioPos = -1;

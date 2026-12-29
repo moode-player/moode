@@ -608,5 +608,9 @@ function rbRegisterStation($station) {
 	// For new logo 'set_rblogo_image' job is submitted to worker
 	rbEnsureLogo($name, $favicon);
 
+	if (!is_array($exists)) {
+		sendFECmd('radio_station_registered');
+	}
+
 	return array('name' => $name, 'format' => $format, 'bitrate' => $bitrate, 'homepage' => $homepage);
 }

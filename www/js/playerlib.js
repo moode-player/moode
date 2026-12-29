@@ -639,6 +639,24 @@ function engineCmd() {
 					$('.busy-spinner').hide();
 					loadLibrary();
 					break;
+				case 'radio_stations_updated':
+					$('.busy-spinner').hide();
+					if (GLOBAL.scriptSection == 'panels') {
+						renderRadioView();
+						// Radio Browser is shown: render again when returning to the Radio view
+						if (!$('#container-radio-browser').hasClass('hide')) {
+							RB.favoritesDirty = true;
+						}
+					}
+					break;
+				case 'radio_station_registered':
+					// Radio Browser station: not listed in the Radio view
+					if (GLOBAL.scriptSection == 'panels') {
+						$.getJSON('command/radio.php?cmd=get_stations', function(data) {
+							updRadioStations(data);
+						});
+					}
+					break;
 				case 'set_cover_image1':
 					$('.busy-spinner').show();
 					break;
@@ -2273,6 +2291,8 @@ function getDirDisplayName(dirName) {
 function renderRadioView(lazyLoad = true) {
 	var data = '';
 	$.getJSON('command/radio.php?cmd=get_stations', function(data) {
+		updRadioStations(data);
+
 		// Lazyload method
 		var radioViewLazy = GLOBAL.nativeLazyLoad ? '<div class="thumbHW"><img loading="lazy" src="' : '<div class="thumbHW"><img class="lazy-radioview" data-original="';
 		// Sort/Group and Show/Hide options
@@ -5480,13 +5500,15 @@ function formatExtraTagsString () {
 	return output;
 }
 
-// Delete station from RADIO.json object array
-function deleteRadioStationObject (stationName) {
-	for (let [key, value] of Object.entries(RADIO.json)) {
-		if (value.name == stationName) {
-			delete RADIO.json[key];
-		}
+// Load RADIO.json from the station list
+function updRadioStations(stations) {
+	var radioJson = {};
+	for (var i = 0; i < stations.length; i++) {
+		radioJson[stations[i].station] = {'name': stations[i].name, 'type': stations[i].type, 'logo': stations[i].logo,
+			'bitrate': stations[i].bitrate, 'format': stations[i].format, 'home_page': stations[i].home_page,
+			'monitor': stations[i].monitor};
 	}
+	RADIO.json = radioJson;
 }
 
 // Return key or value from included map tables
