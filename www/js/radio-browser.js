@@ -251,11 +251,31 @@ function rbToggleFavorite(li) {
 function rbSetFavoriteState(url, added) {
 	$('#container-radio-browser .database-radio li').each(function() {
 		if ($(this).data('url') === url) {
-			var $t = $(this).find('.rb-fav-toggle');
-			$t.toggleClass('added', added);
-			$t.find('i').toggleClass('fa-solid', added).toggleClass('fa-regular', !added);
+			rbSetHeart(this, added);
 		}
 	});
+}
+function rbSetHeart(li, added) {
+	var $t = $(li).find('.rb-fav-toggle');
+	$t.toggleClass('added', added);
+	$t.find('i').toggleClass('fa-solid', added).toggleClass('fa-regular', !added);
+}
+
+// Sync the heart state of all tiles with RADIO.json (favorite changed in another session)
+function rbSyncFavorites() {
+	var favUrls = {};
+	for (var url in RADIO.json) {
+		if (RADIO.json[url].type == 'fb') {
+			favUrls[rbNormalizeUrl(url)] = true;
+		}
+	}
+	$('#container-radio-browser .database-radio li').each(function() {
+		rbSetHeart(this, favUrls[rbNormalizeUrl($(this).data('url'))] === true);
+	});
+}
+// Same rule as rbNormalizeUrl() in inc/radio-browser.php
+function rbNormalizeUrl(url) {
+	return String(url).trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/+$/, '');
 }
 
 // --- Tabs / view activation ----------------------------------------------

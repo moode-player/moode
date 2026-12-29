@@ -5509,6 +5509,7 @@ function updRadioStations(stations) {
 			'monitor': stations[i].monitor};
 	}
 	RADIO.json = radioJson;
+	rbSyncFavorites();
 }
 
 // Return key or value from included map tables
