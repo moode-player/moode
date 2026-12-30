@@ -472,8 +472,22 @@ function getCurrentSong($sock) {
 		}*/
 
 		$array['artist_count'] = $artistCount;
-		return $array;
+		return formatRadioTitle($array);
 	}
+}
+
+// Radio stations that send separate Artist and Title tags: set Title to "Artist - Title"
+function formatRadioTitle($song) {
+	if (substr($song['file'], 0, 4) == 'http' && isset($song['Name']) && !empty($song['Artist']) && isset($song['Title'])) {
+		$title = trim($song['Title']);
+		// Leave the titles that enhanceMetadata() replaces with the default one
+		if ($title != '' && $title != '-' && substr($title, 0, 4) != 'BBC ' &&
+			stripos($title, $song['Artist'] . ' - ') !== 0) {
+			$song['Title'] = $song['Artist'] . ' - ' . $title;
+		}
+	}
+
+	return $song;
 }
 
 // Format MPD status output
