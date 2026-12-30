@@ -647,7 +647,7 @@ function engineCmd() {
 				case 'radio_stations_updated':
 					$('.busy-spinner').hide();
 					if (GLOBAL.scriptSection == 'panels') {
-						renderRadioView();
+						refreshRadioViewKeepPosition();
 						// Radio Browser is shown: render again when returning to the Radio view
 						if (!$('#container-radio-browser').hasClass('hide')) {
 							RB.favoritesDirty = true;
