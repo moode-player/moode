@@ -2311,6 +2311,32 @@ function getDirDisplayName(dirName) {
 	return dirDisplayName;
 }
 
+// Redraw Radio view after a station has been changed, without moving the list
+function refreshRadioViewKeepPosition() {
+	UI.radioPos = -1; // So lazyLode() does not scroll to the station
+	storeRadioPos(UI.radioPos);
+	renderRadioView();
+}
+
+// Scroll Radio view only if the station is not fully visible
+function scrollRadioStationIntoView(name) {
+	var list = $('#database-radio');
+	var item = $('#radio-covers li').filter(function() {return $(this).attr('data-name') === name;});
+	if (item.length == 0) {
+		return; // Hidden station
+	}
+
+	var top = item.offset().top - list.offset().top;
+	var height = item.outerHeight();
+	var visible = list.height();
+	if ($('#playbar').is(':visible')) { // The playbar covers the bottom of the list
+		visible = Math.min(visible, $('#playbar').offset().top - list.offset().top);
+	}
+	if (top < 0 || top + height > visible) {
+		list.scrollTo(Math.max(0, list.scrollTop() + top - (visible - height) / 2), 200);
+	}
+}
+
 // Render Radio view
 function renderRadioView(lazyLoad = true) {
 	var data = '';
@@ -2576,6 +2602,11 @@ function renderRadioView(lazyLoad = true) {
 		// Render the list
 		var element = document.getElementById('radio-covers');
 		element.innerHTML = output;
+
+		if (UI.radioShowStation) {
+			scrollRadioStationIntoView(UI.radioShowStation);
+			UI.radioShowStation = '';
+		}
 
 		// NOTE: On page refresh (scripts-panels.js) lazyLoad is passed as false
 		// otherwise it defaults to true

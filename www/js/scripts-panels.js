@@ -1245,10 +1245,11 @@ jQuery(document).ready(function($) { 'use strict';
 			$.post('command/radio.php?cmd=new_station', {'path': path}, function(msg) {
 				if (msg == 'OK') {
 					notify(NOTIFY_TITLE_INFO, 'new_station', NOTIFY_DURATION_SHORT);
+					UI.radioShowStation = path['name']; // Bring into view after redraw
 				} else {
 					notify(NOTIFY_TITLE_ALERT, 'validation_check', msg + '.', NOTIFY_DURATION_MEDIUM);
 				}
-				$('#btn-ra-refresh').click();
+				refreshRadioViewKeepPosition();
 			}, 'json');
 		}
 	});
@@ -1286,7 +1287,7 @@ jQuery(document).ready(function($) { 'use strict';
 				} else {
 					notify(NOTIFY_TITLE_ALERT, 'validation_check', msg + '.');
 				}
-				$('#btn-ra-refresh').click();
+				refreshRadioViewKeepPosition();
 			}, 'json');
 		}
 	});
