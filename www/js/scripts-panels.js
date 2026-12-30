@@ -1254,10 +1254,11 @@ jQuery(document).ready(function($) { 'use strict';
 					'bitrate': path['bitrate'], 'format': path['format'], 'home_page': path['home_page'],
 					'monitor': path['monitor']};
 					notify(NOTIFY_TITLE_INFO, 'new_station', NOTIFY_DURATION_SHORT);
+					UI.radioShowStation = path['name']; // Bring into view after redraw
 				} else {
 					notify(NOTIFY_TITLE_ALERT, 'validation_check', msg + '.', NOTIFY_DURATION_MEDIUM);
 				}
-				$('#btn-ra-refresh').click();
+				refreshRadioViewKeepPosition();
 			}, 'json');
 		}
 	});
@@ -1298,7 +1299,7 @@ jQuery(document).ready(function($) { 'use strict';
 				} else {
 					notify(NOTIFY_TITLE_ALERT, 'validation_check', msg + '.');
 				}
-				$('#btn-ra-refresh').click();
+				refreshRadioViewKeepPosition();
 			}, 'json');
 		}
 	});

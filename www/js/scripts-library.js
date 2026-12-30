@@ -1394,10 +1394,6 @@ $('#database-radio').on('click', 'img', function(e) {
 			sendQueueCmd('clear_play_item', path);
 		}
 	}
-
-	setTimeout(function() {
-		customScroll('radio', UI.radioPos, 200);
-	}, DEFAULT_TIMEOUT);
 });
 
 // This removes the station from Radio view Favorites and refreshes the list
@@ -1426,7 +1422,7 @@ $('#database-radio').on('click', '.rb-fav-toggle', function(e) {
 			setTimeout(function() { $('.busy-spinner').hide(); }, ONE_SEC_TIMEOUT);
 			// Refresh list
 			setTimeout(function() {
-				$('#btn-ra-refresh').click();
+				refreshRadioViewKeepPosition();
 				$('#btn-rb-refresh').click();
 			}, DEFAULT_TIMEOUT);
 		}
