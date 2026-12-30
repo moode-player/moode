@@ -331,8 +331,7 @@ function engineMpd() {
 			try {
 				MPD.json = JSON.parse(data);
 				//console.log(MPD.json);
-			}
-			catch (e) {
+			} catch (e) {
 				MPD.json['error'] = e;
 			}
 
@@ -353,21 +352,17 @@ function engineMpd() {
 					if (MPD.json['idle_timeout_event'] == 'changed: update') {
 						if (typeof(MPD.json['updating_db']) != 'undefined') {
 							$('.busy-spinner').show();
-						}
-						else {
+						} else {
 							$('.busy-spinner').hide();
 						}
-					}
-					// Render volume
-					else if (MPD.json['idle_timeout_event'] == 'changed: mixer') {
+					} else if (MPD.json['idle_timeout_event'] == 'changed: mixer') {
+						// Render volume
 						renderUIVol();
-					}
-					// When last item in playlist finishes just update a few things
-					else if (MPD.json['idle_timeout_event'] == 'changed: player' && MPD.json['file'] == null) {
+					} else if (MPD.json['idle_timeout_event'] == 'changed: player' && MPD.json['file'] == null) {
+						// When last item in playlist finishes just update a few things
 						resetPlayCtls();
-					}
-					// Render full UI
-					else {
+					} else {
+						// Render full UI
 						if (MPD.json['date']) MPD.json['date'] = MPD.json['date'].slice(0,4); // should fix in php but...
 						renderUI();
 					}
@@ -378,9 +373,8 @@ function engineMpd() {
 				}
 
 				engineMpd();
-			}
-			// Error of some sort
-			else {
+			} else {
+				// Error of some sort
 				debugLog('engineMpd(): success branch: error=(' + MPD.json['error']['code'] + ' ' + MPD.json['error']['message'] + ')');
 
 				// JSON parse errors @ohinckel https: //github.com/moode-player/moode/pull/14/files
@@ -396,21 +390,17 @@ function engineMpd() {
 					} else if (MPD.json['error']['message'] != 'Socket timed out') {
 						notify(NOTIFY_TITLE_ALERT, 'mpd_error', MPD.json['error']['message'] + errorCode);
 					}
-				}
-				// MPD output -> Bluetooth but no actual BT connection
-				else if (MPD.json['error'] == 'Failed to open "ALSA bluetooth" (alsa); Failed to open ALSA device "btstream": No such device') {
+				} else if (MPD.json['error'] == 'Failed to open "ALSA bluetooth" (alsa); Failed to open ALSA device "btstream": No such device') {
+					// MPD output -> Bluetooth but no actual BT connection
 					notify(NOTIFY_TITLE_ALERT, 'mpd_error', 'Output is set to Bluetooth speaker but there is no connection or configured device.');
-				}
-				// Client connects before MPD started by worker ?
-				else if (MPD.json['error'] == 'SyntaxError: JSON Parse error: Unexpected EOF') {
+				} else if (MPD.json['error'] == 'SyntaxError: JSON Parse error: Unexpected EOF') {
+					// Client connects before MPD started by worker ?
 					notify(NOTIFY_TITLE_ALERT, 'mpd_error', 'JSON Parse error: Unexpected EOF.');
-				}
-				// MPD bug may have been fixed in 0.20.20 ?
-				else if (MPD.json['error'] == 'Not seekable') {
+				} else if (MPD.json['error'] == 'Not seekable') {
+					// MPD bug may have been fixed in 0.20.20 ?
 					// NOP
-				}
-				// Other MPD or network errors
-				else {
+				} else {
+					// Other MPD or network errors
 					if (MPD.json['error'].includes('Unknown error 524') && MPD.json['error'].includes('Failed to open ALSA device')) {
 						// 'Failed to open "ALSA Default" (alsa); Failed to open ALSA device "_audioout": Unknown error 524'
 						var msg = 'Output is set to HDMI but no audio device was detected on the HDMI port.';
@@ -464,8 +454,7 @@ function engineMpdLite() {
 			// Always have valid json
 			try {
 				MPD.json = JSON.parse(data);
-			}
-			catch (e) {
+			} catch (e) {
 				MPD.json['error'] = e;
 			}
 
@@ -482,16 +471,14 @@ function engineMpdLite() {
 					// Database update
 					if (typeof(MPD.json['updating_db']) != 'undefined') {
 						$('.busy-spinner').show();
-					}
-					else {
+					} else {
 						$('.busy-spinner').hide();
 					}
 				}
 
 				engineMpdLite();
-			}
-			// Error of some sort
-			else {
+			} else {
+				// Error of some sort
 				setTimeout(function(data) {
 					// Client connects before MPD started by worker, various other issues
 					debugLog('engineMpd(): success branch: error=(' + MPD.json['error']['code'] + ' ' + MPD.json['error']['message'] + ')');
@@ -1016,8 +1003,7 @@ function updateInpsrcMeta(cmd, data) {
 		var metadata = JSON.parse(data);
 		// DEBUG:
 		//console.log('metadata', metadata);
-	}
-	catch (e) {
+	} catch (e) {
 		if (data) {
 			console.log('updateInpsrcMeta(): JSON parse error:', e.message);
 			console.log('updateInpsrcMeta(): data=(' + data + ')');
@@ -1227,14 +1213,11 @@ function renderReconnect() {
 	//console.log('renderReconnect(): UI.restart=(' + UI.restart + ')');
 	if (UI.restart == 'restart') {
 		$('#restart').show();
-	}
-	else if (UI.restart == 'shutdown') {
+	} else if (UI.restart == 'shutdown') {
 		$('#shutdown').show();
-	}
-	else if (GLOBAL.backupCreate) {
+	} else if (GLOBAL.backupCreate) {
 		// Don't display the screen when a backup is being created/downloaded
-	}
-	else {
+	} else {
 		$('#reconnect').show();
 	}
 
@@ -1774,22 +1757,19 @@ function genSearchUrl (artist, title, album) {
 		if (typeof(RADIO.json[MPD.json['file']]) !== 'undefined' &&
 			/^https?:\/\//i.test(RADIO.json[MPD.json['file']]['home_page'])) {
 			var returnStr =  '<a id="coverart-link" class="target-blank-link" href=' + '"' + encodeHTMLEntities(RADIO.json[MPD.json['file']]['home_page']) + '"' + ' target="_blank">'+ title + '</a>';
-		}
-		else {
+		} else {
 			returnStr = title;
 		}
-	}
-	// Title has info
-	else {
+	} else {
+		// Title has info
 		var rawTitle = decodeHTMLEntities(title);
 		// Radio station
 		if (typeof(artist) === 'undefined' || artist === DEFAULT_STATION_NAME) {
 			var searchStr = rawTitle.replace(/-/g, ' ');
 			searchStr = searchStr.replace(/&/g, ' ');
 			searchStr = searchStr.replace(/\s+/g, '+');
-		}
-		// Song file
-		else {
+		} else {
+			// Song file
 			var rawArtist = decodeHTMLEntities(artist);
 			var rawAlbum = decodeHTMLEntities(album);
 			var searchStr = rawArtist + '+' + rawAlbum;
@@ -1820,8 +1800,7 @@ function genSearchUrl (artist, title, album) {
 				// Override default search str
 				if (typeof(artist) === 'undefined' || artist === DEFAULT_STATION_NAME) {
 					searchStr = 'tag-lookup.artist=' + rawTitle.split(' - ')[0].replace(/&/g, ' '); // Artist
-				}
-				else {
+				} else {
 					searchStr = 'tag-lookup.artist=' + rawArtist + '&tag-lookup.release=' + rawAlbum;
 				}
 				break;
@@ -1836,8 +1815,7 @@ function genSearchUrl (artist, title, album) {
 				// Override default search str
 				if (typeof(artist) === 'undefined' || artist === DEFAULT_STATION_NAME) {
 					searchStr = rawTitle.split(' - ')[0].replace(/&/g, ' '); // Artist
-				}
-				else {
+				} else {
 					searchStr = rawArtist;
 				}
 				break;
@@ -2231,8 +2209,7 @@ function renderFolderView(data, path, searchstr) {
 				output += data[i].Title + ' <span class="songtime">' + data[i].TimeMMSS + '</span>';
 				output += '<span>' + (data[i].Artist != data[i].AlbumArtist ? data[i].Artist : '') + '</span>';
 				output += '</div>';
-			}
-			else {
+			} else {
 				// Playlist item
 				output += '<li id="db-' + (i + 1) + '" data-path="' + encodeHTMLEntities(data[i].file) + '">';
 				if (data[i].file.substr(data[i].file.lastIndexOf('.') + 1).toLowerCase() == 'cue') {
@@ -2241,14 +2218,12 @@ function renderFolderView(data, path, searchstr) {
 					output += '<a class="btn" href="#notarget" data-toggle="context" data-target="#context-menu-savedpl-item">';
 					output += '<i class="fa-solid fa-sharp fa-list-music icon-root db-browse-icon"></i></a></div>';
 					output += '<div class="db-entry db-song db-browse" data-toggle="context" data-target="#context-menu-savedpl-item">';
-				}
-				else {
+				} else {
 					// Song file or radio station item
 					if (data[i].file.substr(0,4) == 'http') {
 						var itemType = typeof(RADIO.json[data[i].file]) === 'undefined' ? DEFAULT_STATION_NAME : RADIO.json[data[i].file]['name'];
 						var iconClass = 'fa-microphone';
-					}
-					else {
+					} else {
 						var itemType = 'Music file';
 						var iconClass = 'fa-file-music';
 					}
@@ -2261,8 +2236,7 @@ function renderFolderView(data, path, searchstr) {
 				// File name
 				if (data[i].file.substr(0,4) == 'http') {
 					var fileName = data[i].file;
-				}
-				else {
+				} else {
 					var fileName = data[i].file.replace(path + '/', '').slice(0, data[i].file.lastIndexOf('.'));
 				}
 
@@ -2378,8 +2352,7 @@ function renderRadioView(lazyLoad = true) {
 					if (parseInt(data[i].id) < 499 ) {
 						hiddenMoodeStations[m] = data[i];
 						m = m + 1;
-					}
-					else {
+					} else {
 						hiddenOtherStations[n] = data[i];
 						n = n + 1;
 					}
@@ -2495,9 +2468,8 @@ function renderRadioView(lazyLoad = true) {
 			// Output Favorites first
 			if (groupMethod.includes('Favorites') && data[i].type.substring(0, 1) == 'f') {
 				//NOP
-			}
-			// Change to Sort tag grouping unless method is No grouping or Favorites first
-			else if (groupMethod != 'No grouping' && groupMethod != 'Favorites first') {
+			} else if (groupMethod != 'No grouping' && groupMethod != 'Favorites first') {
+				// Change to Sort tag grouping unless method is No grouping or Favorites first
 				groupMethod = 'Sort tag';
 			}
 
@@ -2520,15 +2492,12 @@ function renderRadioView(lazyLoad = true) {
 					if (isNaN(currentChr1) === false && numericHeaderPrinted === false) {
 						output += '<li class="horiz-rule-radioview">0-9</li>';
 						numericHeaderPrinted = true;
-					}
-					else if (isNaN(currentChr1) === true) {
+					} else if (isNaN(currentChr1) === true) {
 						output += '<li class="horiz-rule-radioview">' + encodeHTMLEntities(currentChr1) + '</li>';
 					}
-				}
-				else if (sortTag == 'genre' && data[i][sortTag].split(', ')[0] != lastSortTagValue.split(', ')[0]) {
+				} else if (sortTag == 'genre' && data[i][sortTag].split(', ')[0] != lastSortTagValue.split(', ')[0]) {
 					output += '<li class="horiz-rule-radioview">' + encodeHTMLEntities(data[i][sortTag].split(', ')[0]) + '</li>';
-				}
-				else if (sortTag != 'name' && sortTag != 'genre' && data[i][sortTag] != lastSortTagValue) {
+				} else if (sortTag != 'name' && sortTag != 'genre' && data[i][sortTag] != lastSortTagValue) {
 					output += '<li class="horiz-rule-radioview">' + encodeHTMLEntities(data[i][sortTag]) + (sortTag == 'bitrate' ? ' kbps' : '') + '</li>';
 				}
 			}
@@ -2589,11 +2558,9 @@ function renderPlaylistView () {
 		playlists.sort(function(a, b) {
 			if (sortTag == 'name') {
 				return collator.compare(removeArticles(a[sortTag]), removeArticles(b[sortTag]));
-			}
-			else if (sortTag == 'genre') {
+			} else if (sortTag == 'genre') {
 				return collator.compare(removeArticles(a[sortTag].split(', ')[0]), removeArticles(b[sortTag].split(', ')[0]));
-			}
-			else {
+			} else {
 				return collator.compare(a[sortTag], b[sortTag]);
 			}
 		});
@@ -2625,15 +2592,12 @@ function renderPlaylistView () {
 					if (isNaN(currentChr1) === false && numericHeaderPrinted === false) {
 						output += '<li class="horiz-rule-playlistview">0-9</li>';
 						numericHeaderPrinted = true;
-					}
-					else if (isNaN(currentChr1) === true) {
+					} else if (isNaN(currentChr1) === true) {
 						output += '<li class="horiz-rule-playlistview">' + currentChr1 + '</li>';
 					}
-				}
-				else if (sortTag == 'genre' && playlists[i][sortTag].split(', ')[0] != lastSortTagValue.split(', ')[0]) {
+				} else if (sortTag == 'genre' && playlists[i][sortTag].split(', ')[0] != lastSortTagValue.split(', ')[0]) {
 					output += '<li class="horiz-rule-playlistview">' + playlists[i][sortTag].split(', ')[0] + '</li>';
-				}
-				else if (sortTag != 'name' && sortTag != 'genre' && playlists[i][sortTag] != lastSortTagValue) {
+				} else if (sortTag != 'name' && sortTag != 'genre' && playlists[i][sortTag] != lastSortTagValue) {
 					output += '<li class="horiz-rule-playlistview">' + playlists[i][sortTag] + '</li>';
 				}
 			}
@@ -2689,8 +2653,7 @@ function renderPlaylistNames (path) {
 				output += '<span>' + playlists[i].name + '</span>';
 				output += '</li>';
 			}
-		}
-		else {
+		} else {
 			output = 'There are no playlists';
 		}
 
@@ -2722,8 +2685,7 @@ function updKnobStartFrom(startFrom, state) {
 	if (state == 'play' || state == 'pause') {
 		if (SESSION.json['timecountup'] == "1" || parseInt(MPD.json['time']) == 0) {
 			$('#countdown-display').countdown({since: -(startFrom), compact: true, format: 'hMS', layout: '{h<}{hn}{sep}{h>}{mnn}{sep}{snn}'});
-		}
-		else {
+		} else {
 			$('#countdown-display').countdown({until: startFrom, compact: true, format: 'hMS', layout: '{h<}{hn}{sep}{h>}{mnn}{sep}{snn}'});
 		}
 
@@ -2746,9 +2708,8 @@ function updKnobAndTimeTrack() {
 	// Playback
 	else if (currentView.indexOf('playback') !== -1){
 		$('#time').val(GLOBAL.initTime * 10).trigger('change');
-	}
-	// Library
-	else {
+	} else {
+		// Library
 		$('#playbar-timetrack').val(GLOBAL.initTime * 10).trigger('change');
 	}
 
@@ -2757,33 +2718,28 @@ function updKnobAndTimeTrack() {
 		if (UI.mobile) {
 			$('#m-total, #m-countdown, #playbar-mcount').text('00:00');
 			$('#playbar-mtotal').html('&nbsp;/&nbsp;00:00');
-		}
-		else {
+		} else {
 			$('#playbar-total, #playbar-countdown, #countdown-display').html('00:00');
 			$('#playbar-timeline').css('display', 'none');
 			$('#playbar-title').css('padding-bottom', '0');
 			$('#ss-countdown').text('');
 		}
-	}
-	// Radio station (never has a duration)
-	else if (MPD.json['artist'] == DEFAULT_STATION_NAME && typeof(MPD.json['duration']) === 'undefined') {
+	} else if (MPD.json['artist'] == DEFAULT_STATION_NAME && typeof(MPD.json['duration']) === 'undefined') {
+		// Radio station (never has a duration)
 		$('#ss-countdown').css('display', 'none');
 
 		if (UI.mobile) {
 			$('#timeline').hide();
-		}
-		else {
+		} else {
 			$('#playbar-timeline').css('display', 'none');
 			$('#playbar-title').css('padding-bottom', '0');
 		}
-	}
-	// Song file
-	else {
+	} else {
+		// Song file
 		if (UI.mobile) {
 			$('#timeline').show();
 			$('#playbar-mcount, #m-countdown').text($('#countdown-display').text());
-		}
-		else {
+		} else {
 			$('#playbar-timeline').show();
 			$('#playbar-countdown, #ss-countdown').text($('#countdown-display').text());
 			$('#playbar-title').css('padding-bottom', '1rem');
@@ -2815,8 +2771,7 @@ function updKnobAndTimeTrack() {
 		   		ti.val(GLOBAL.initTime * 10).trigger('change');
 			}
 		}, delta * 1000);
-	}
-	else if (MPD.json['state'] === 'pause' ) {
+	} else if (MPD.json['state'] === 'pause' ) {
 		syncTimers();
 		$('#time, #timetrack, #playbar-timetrack').val(GLOBAL.initTime * 10).trigger('change');
 	}
@@ -2860,8 +2815,7 @@ function formatSongTime(seconds) {
 
 	if(isNaN(parseInt(seconds))) {
 		str = ''; // So song time is not displayed for radio stations listed in the Queue
-	}
-	else {
+	} else {
 		hours = Math.floor(seconds / 3600);
 		minutes = Math.floor(seconds / 60);
 		minutes = (minutes < 60) ? minutes : (minutes % 60);
@@ -2995,8 +2949,7 @@ function customScroll(list, itemNum, speed) {
 	//console.log($(listSelector + ' ul li:nth-child(' + itemNum + ')').position());
 	if ($(listSelector + ' ul li:nth-child(' + itemNum + ')').position() != undefined) {
 		itemPos = $(listSelector + ' ul li:nth-child(' + itemNum + ')').position().top;
-	}
-	else {
+	} else {
 		itemPos = 0;
 	}
 
@@ -3008,18 +2961,15 @@ function customScroll(list, itemNum, speed) {
 
 	if (scrollCalc > scrollTop) {
 		scrollOffset = '+=' + Math.abs(scrollCalc - scrollTop) + 'px';
-	}
-	else {
+	} else {
 		scrollOffset = '-=' + Math.abs(scrollCalc - scrollTop) + 'px';
 	}
 
 	if (itemNum == 0) {
 		$(scrollSelector).scrollTo(0, speed);
-	}
-	else if (scrollCalc > 0) {
+	} else if (scrollCalc > 0) {
 		$(scrollSelector).scrollTo(scrollOffset, speed);
-	}
-	else {
+	} else {
 		$(scrollSelector).scrollTo(0, speed);
 	}
 }
@@ -3748,8 +3698,7 @@ $('#btn-clockradio-update').click(function(e){
 	if (SESSION.json['clkradio_mode'] == 'Clock Radio' || SESSION.json['clkradio_mode'] == 'Sleep Timer') {
 		$('#clockradio-icon').removeClass('clockradio-off');
 		$('#clockradio-icon').addClass('clockradio-on');
-	}
-	else {
+	} else {
 		$('#clockradio-icon').removeClass('clockradio-on');
 		$('#clockradio-icon').addClass('clockradio-off');
 	}
@@ -4240,13 +4189,11 @@ function setClkRadioCtls(ctlValue) {
 		$('#clockradio-ctl-grp-1 *').prop('disabled', true);
 		$('#clockradio-ctl-grp-2 *').prop('disabled', true);
 		$('#clockradio-ctl-grp-3 *').prop('disabled', true);
-	}
-	else if (ctlValue == 'Sleep Timer') {
+	} else if (ctlValue == 'Sleep Timer') {
 		$('#clockradio-ctl-grp-1 *').prop('disabled', true);
 		$('#clockradio-ctl-grp-2 *').prop('disabled', false);
 		$('#clockradio-ctl-grp-3 *').prop('disabled', true);
-	}
-	else {
+	} else {
 		$('#clockradio-ctl-grp-1 *').prop('disabled', false);
 		$('#clockradio-ctl-grp-2 *').prop('disabled', false);
 		$('#clockradio-ctl-grp-3 *').prop('disabled', false);
@@ -4298,14 +4245,11 @@ function rgbToHsl(color){
 
 	if (max === min) {
 		h = 0;
-	}
-	else if (r === max) {
+	} else if (r === max) {
 		h = (g - b) / delta;
-	}
-	else if (g === max) {
+	} else if (g === max) {
 		h = 2 + (b - r) / delta;
-	}
-	else if (b === max) {
+	} else if (b === max) {
 		h = 4 + (r - g) / delta;
 	}
 
@@ -4319,11 +4263,9 @@ function rgbToHsl(color){
 
 	if (max === min) {
 		s = 0;
-	}
-	else if (l <= 0.5) {
+	} else if (l <= 0.5) {
 		s = delta / (max + min);
-	}
-	else {
+	} else {
 		s = delta / (2 - max - min);
 	}
 	h = h / 360;
@@ -4348,8 +4290,7 @@ function hslToRgb(color){
 
 	if (l < 0.5) {
 		t2 = l * (1 + s);
-	}
-	else {
+	} else {
 		t2 = l + s - l * s;
 	}
 
@@ -4367,14 +4308,11 @@ function hslToRgb(color){
 
 		if (6 * t3 < 1) {
 			val = t1 + (t2 - t1) * 6 * t3;
-		}
-		else if (2 * t3 < 1) {
+		} else if (2 * t3 < 1) {
 			val = t2;
-		}
-		else if (3 * t3 < 2) {
+		} else if (3 * t3 < 2) {
 			val = t1 + (t2 - t1) * (2 / 3 - t3) * 6;
-		}
-		else {
+		} else {
 			val = t1;
 		}
 
@@ -4401,8 +4339,7 @@ function hslToRgba(color, alpha){
 
 	if (l < 0.5) {
 		t2 = l * (1 + s);
-	}
-	else {
+	} else {
 		t2 = l + s - l * s;
 	}
 
@@ -4420,14 +4357,11 @@ function hslToRgba(color, alpha){
 
 		if (6 * t3 < 1) {
 			val = t1 + (t2 - t1) * 6 * t3;
-		}
-		else if (2 * t3 < 1) {
+		} else if (2 * t3 < 1) {
 			val = t2;
-		}
-		else if (3 * t3 < 2) {
+		} else if (3 * t3 < 2) {
 			val = t1 + (t2 - t1) * (2 / 3 - t3) * 6;
-		}
-		else {
+		} else {
 			val = t1;
 		}
 
@@ -4528,20 +4462,10 @@ function getYIQ(color) {
 function setColors() {
 	document.body.style.setProperty('--themebg', themeBack);
 	var yiqBool = getYIQ(themeBack) > 127 ? true : false;
-
-	/*DELETEif (currentView.indexOf('playback') !== -1 && SESSION.json['adaptive'] == 'Yes') {
-		yiqBool = getYIQ(adaptBack) > 127 ? true : false;
-		document.body.style.setProperty('--adaptbg', adaptBack);
-		document.body.style.setProperty('--adapttext', adaptMcolor);
-		document.body.style.setProperty('--adaptmbg', adaptMback);
-		btnbarfix(adaptBack, adaptColor);
-	}
-	else {*/
-		document.body.style.setProperty('--adaptbg', themeBack);
-		document.body.style.setProperty('--adapttext', themeMcolor);
-		document.body.style.setProperty('--adaptmbg', themeMback);
-		btnbarfix(themeBack, themeColor);
-	//}
+	document.body.style.setProperty('--adaptbg', themeBack);
+	document.body.style.setProperty('--adapttext', themeMcolor);
+	document.body.style.setProperty('--adaptmbg', themeMback);
+	btnbarfix(themeBack, themeColor);
 
 	if (lastYIQ !== yiqBool) {
 		lastYIQ = yiqBool;
@@ -4558,8 +4482,7 @@ function setColors() {
 					"fgColor":UI.accenta
 				});
 			}, DEFAULT_TIMEOUT);
-		}
-		else {
+		} else {
 			document.body.style.setProperty('--npicon', 'url("../images/npicon/' + GLOBAL.npIcon + '-light' + npIconExt + '")');
 			document.body.style.setProperty('--timethumb', 'url("' + thumbw + '")');
 			document.body.style.setProperty('--fatthumb', 'url("' + fatthumbw + '")');
@@ -4603,8 +4526,7 @@ $(window).on('scroll', function(e) {
 			$('#playbar-toggles .add-item-to-favorites').show();
 			$('#random-album').hide();
 			showMenuTopW = true;
-		}
-		else if (UI.mobile && $(window).scrollTop() == '0' ) {
+		} else if (UI.mobile && $(window).scrollTop() == '0' ) {
 			$('#container-playqueue').css('visibility','hidden');
 			$('#playback-controls').css('display', '');
 			$('#panel-footer').hide();
@@ -4741,8 +4663,7 @@ function listLook(selector, list, searchText) {
 				if (text.substr(0, 1) == searchText) {return false;}
 				itemNum++;
 			});
-		}
-		else if (list == 'radio_exclude_favorites') {
+		} else if (list == 'radio_exclude_favorites') {
 			list = 'radio';
 			$('#' + selector).each(function() {
 				var type = $(this).children('.station-type').text();
@@ -4752,22 +4673,19 @@ function listLook(selector, list, searchText) {
 					itemNum++;
 				}
 			});
-		}
-		else if (list == 'radio_headers') {
+		} else if (list == 'radio_headers') {
 			$('#' + selector).each(function() {
 				var text = $(this).hasClass('horiz-rule-radioview') ? removeArticles($(this).text().toLowerCase()) : '';
 				if (text != 'favorites' && text.substr(0, 1) == searchText) {return false;}
 				itemNum++;
 			});
-		}
-		else if (list == 'playlist_headers') {
+		} else if (list == 'playlist_headers') {
 			$('#' + selector).each(function() {
 				var text = $(this).hasClass('horiz-rule-playlistview') ? removeArticles($(this).text().toLowerCase()) : '';
 				if (text.substr(0, 1) == searchText) {return false;}
 				itemNum++;
 			});
-		}
-		else {
+		} else {
 			$('#' + selector).each(function() {
 				var text = removeArticles($(this).text().toLowerCase());
 				if (text.substr(0, 1) == searchText) {return false;}
@@ -4818,15 +4736,13 @@ $('#coverart-url, #playback-switch').click(function(e){
 
 	if (currentView == 'radio') {
 		makeActive('.radio-view-btn', '#radio-panel', currentView);
-	}
-	else if (currentView == 'tag') {
+	} else if (currentView == 'tag') {
 		makeActive('.tag-view-btn', '#library-panel', currentView);
 
 		if (!GLOBAL.libRendered) {
 			loadLibrary();
 		}
-	}
-	else if (currentView == 'album') {
+	} else if (currentView == 'album') {
 		makeActive('.album-view-btn', '#library-panel', currentView);
 		if (UI.libPos[1] >= 0) {
 			if ($('#tracklist-toggle').text().trim() == 'Hide tracks') {
@@ -4839,12 +4755,10 @@ $('#coverart-url, #playback-switch').click(function(e){
 		if (!GLOBAL.libRendered) {
 			loadLibrary();
 		}
-	}
-	else if (currentView == 'playlist') {
+	} else if (currentView == 'playlist') {
 		makeActive('.playlist-view-btn', '#playlist-panel', currentView);
-	}
-	// Default to folder view
-	else {
+	} else {
+		// Default to folder view
 		makeActive('.folder-view-btn', '#folder-panel', 'folder');
 	}
 });
@@ -4865,8 +4779,7 @@ $('#playbar-switch, #playbar-cover, #playbar-title').click(function(e){
 	if (currentView.indexOf('playback') == 0) {
 		// Already in playback means mobile and view has scrolled, so scroll to top
 		$(window).scrollTop(0);
-	}
-	else {
+	} else {
 		currentView = 'playback,' + currentView;
 		$.post('command/cfg-table.php?cmd=upd_cfg_system', {'current_view': currentView});
 
@@ -4895,8 +4808,7 @@ $('#playbar-switch, #playbar-cover, #playbar-title').click(function(e){
 			$('#content').css('height', 'unset');
 			$('#container-playqueue').css('visibility','hidden');
 			var a = $('#countdown-display').text() ? $('#m-countdown').text(a) : $('#m-countdown').text('00:00');
-		}
-		else {
+		} else {
 			customScroll('playqueue', parseInt(MPD.json['song']), 0);
 		}
 		$('#folder-panel, #radio-panel, #playlist-panel, #library-panel').removeClass('active');
@@ -4914,13 +4826,11 @@ $('#context-backdrop').click(function(e){
 		//console.log(UI.dbPos[UI.dbPos[10]], UI.dbEntry[3]);
 		if (UI.dbEntry[3]) {$('#' + UI.dbEntry[3]).removeClass('active');}
 		$('#db-search-results').css('font-weight', 'normal');
-	}
-	else if (currentView == 'tag') {
+	} else if (currentView == 'tag') {
 		$('#lib-song-' + (UI.dbEntry[0] + 1).toString()).removeClass('active');
 		$('img.lib-coverart, #lib-coverart-meta-area').removeClass('active');
 		$('#songsList .lib-disc a, #songsList .lib-album-heading a').removeClass('active');
-	}
-	else if (currentView == 'album') {
+	} else if (currentView == 'album') {
 		$('#albumcovers .lib-entry').eq(UI.libPos[1]).removeClass('active');
 		$('#songsList .lib-disc a, #songsList .lib-album-heading a').removeClass('active');
 	}
@@ -4930,8 +4840,7 @@ $('#context-backdrop').click(function(e){
 $('#edit-playlist-modal').click(function(e) {
 	if (isNaN(UI.dbEntry[0])) {
 		return;
-	}
-	else if (typeof($(e.target).attr('class')) == 'undefined' || !$(e.target).attr('class').includes('pl-item')) {
+	} else if (typeof($(e.target).attr('class')) == 'undefined' || !$(e.target).attr('class').includes('pl-item')) {
 		$('#pl-item-' + (UI.dbEntry[0] + 1).toString()).removeClass('active');
 		$('#edit-playlist-items').css('margin-top', '0');
 		$('#delete-playlist-item').hide();
@@ -4972,14 +4881,12 @@ function syncTimers() {
 	if (a != GLOBAL.lastTimeCount) { // Only update if time has changed
 		if (UI.mobile) { // Only change when needed to save work
 			$('#m-countdown, #playbar-mcount').text(a);
-		}
-		else if (GLOBAL.coverViewActive || currentView.indexOf('playback') == -1) {
+		} else if (GLOBAL.coverViewActive || currentView.indexOf('playback') == -1) {
 			$('#playbar-countdown, #ss-countdown').text(a);
 			GLOBAL.initTime < 50 ? g = GLOBAL.initTime + 1 : g = GLOBAL.initTime - 1; // Adjust for thumb
 			$('#playbar-timetrack').val(GLOBAL.initTime * 10); // min = 0, max = 1000
 			$('#playbar-timeline .timeline-progress').css('width', g + '%');
-		}
-		else {
+		} else {
 			UI.knobPainted = false;
 		}
 		GLOBAL.lastTimeCount = a;
@@ -5047,8 +4954,7 @@ function makeActive (vswitch, panel, view) {
 				$('#bottom-row').css('display', 'flex')
 				$('#lib-albumcover').css('height', 'calc(50% - env(safe-area-inset-top) - 2.75rem)'); // Was 1.75em
 				$('#index-albumcovers').attr('style', 'display:none!important');
-			}
-			else {
+			} else {
 				$('#bottom-row').css('display', '');
 				$('#lib-albumcover').css('height', '100%');
 				$('#index-albumcovers').show();
@@ -5093,8 +4999,7 @@ function setLibMenuAndHeader () {
 			$('.view-recents span').show();
 			LIB.recentlyAddedClicked = true;
 			headerText = 'Added in last ' + getKeyOrValue('key', SESSION.json['library_recently_added']).toLowerCase();
-		}
-		else {
+		} else {
 			$('.view-all span').show();
 			LIB.recentlyAddedClicked = false;
 		}
@@ -5111,17 +5016,14 @@ function setLibMenuAndHeader () {
 			// Advanced search
 			if (SESSION.json['library_flatlist_filter'] == 'tags') {
 				headerText = 'Filtered by Advanced search';
-			}
-			// Lossless or Lossy
-			else if (GLOBAL.oneArgFilters.includes(SESSION.json['library_flatlist_filter'])) {
+			} else if (GLOBAL.oneArgFilters.includes(SESSION.json['library_flatlist_filter'])) {
+				// Lossless or Lossy
 				headerText = 'Filtered by (' + filterCapitilized + ')';
-			}
-			// Two arg filter with emoty second arg
-			else if (GLOBAL.twoArgFilters.includes(SESSION.json['library_flatlist_filter']) && SESSION.json['library_flatlist_filter_str'] == '') {
+			} else if (GLOBAL.twoArgFilters.includes(SESSION.json['library_flatlist_filter']) && SESSION.json['library_flatlist_filter_str'] == '') {
+				// Two arg filter with emoty second arg
 				headerText = 'Filtered by Any: ' + filterCapitilized;
-			}
-			// Two arg filter with second arg
-			else {
+			} else {
+				// Two arg filter with second arg
 				headerText = 'Filtered by '+ filterCapitilized + ': ' + SESSION.json['library_flatlist_filter_str'];
 			}
 		}
@@ -5280,8 +5182,7 @@ function volMuteSwitch() {
 		SESSION.json['volmute'] = '1'
 		var newVol = 0;
 		var volEvent = 'mute';
-	}
-	else {
+	} else {
 		SESSION.json['volmute'] = '0'
 		var newVol = SESSION.json['volknob'];
 		var volEvent = 'unmute';
@@ -5302,8 +5203,7 @@ function submitLibraryUpdate (path = '') {
 			//console.log(data);
 		});
 		notify(NOTIFY_TITLE_INFO, 'update_library', (path == '' ? '' : '<br>' + encodeHTMLEntities(path)));
-	}
-	else {
+	} else {
 		notify(NOTIFY_TITLE_ALERT, 'library_updating');
 	}
 }
@@ -5410,8 +5310,7 @@ function splitStringAtFirstSpace (str) {
 
 	if (str.indexOf(' ') == -1) {
 		strArray[0] = str;
-	}
-	else {
+	} else {
 		strArray[0] = str.substr(0, str.indexOf(' '));
 		strArray[1] = str.substr(str.indexOf(' ') + 1);
 	}

@@ -313,8 +313,7 @@ jQuery(document).ready(function($) { 'use strict';
 				if (SESSION.json['recorder_status'] == 'On') {
 					$('.playback-context-menu i').addClass('recorder-on');
 					$('#menu-check-recorder').css('display', 'inline');
-				}
-				else {
+				} else {
 					$('.playback-context-menu i').removeClass('recorder-on');
 					$('#menu-check-recorder').css('display', 'none');
 				}
@@ -378,8 +377,7 @@ jQuery(document).ready(function($) { 'use strict';
 			if (UI.mobile) {
 				$('#container-playqueue').css('visibility','hidden');
 				$('#playback-controls').show();
-			}
-			else {
+			} else {
 				customScroll('playqueue', parseInt(MPD.json['song']));
 			}
 
@@ -387,9 +385,8 @@ jQuery(document).ready(function($) { 'use strict';
 
 			// Multiroom sender header icon
 			SESSION.json['multiroom_tx'] == 'On' ? $('#multiroom-sender').show() : $('#multiroom-sender').hide();
-		}
-		// Library
-		else {
+		} else {
+			// Library
 			$('#panel-header').css('margin-right', '0');
 			$('#panel-footer, #viewswitch').css('display', 'flex');
 			$('#playback-switch').hide();
@@ -458,8 +455,7 @@ jQuery(document).ready(function($) { 'use strict';
 			$('.container-radio-native').addClass('hide');
 			$('#container-radio-browser').removeClass('hide');
 			rbOnViewActive();
-		}
-		else {
+		} else {
 			$('#container-radio-browser').addClass('hide');
 			$('.container-radio-native').removeClass('hide');
 			// Refresh the now-visible native grid if a favorite changed while RB was on
@@ -536,8 +532,7 @@ jQuery(document).ready(function($) { 'use strict';
 	$(document).on('click', '.volume-popup-btn', function(e) {
 		if ($('#volume-popup').css('display') == 'block') {
 			$('#volume-popup').modal('toggle');
-		}
-		else {
+		} else {
 			if (SESSION.json['mpdmixer'] == 'none') {
 				$('.volume-display').css('opacity', '.3');
 			}
@@ -553,8 +548,7 @@ jQuery(document).ready(function($) { 'use strict';
 			if (MPD.json['file'].substr(0, 4).toLowerCase() == 'http') {
 				// Pause if upnp url
 				var cmd = MPD.json['artist'] == DEFAULT_STATION_NAME ? 'stop' : 'pause';
-			}
-			else {
+			} else {
 				// Song file
 				var cmd = 'pause';
 			}
@@ -567,8 +561,7 @@ jQuery(document).ready(function($) { 'use strict';
 		else if (MPD.json['state'] == 'stop') {
 			if (SESSION.json['timecountup'] == '1' || parseInt(MPD.json['time']) == 0) {
 				$('#countdown-display').countdown({since: 0, compact: true, format: 'hMS', layout: '{h<}{hn}{sep}{h>}{mnn}{sep}{snn}'});
-			}
-			else {
+			} else {
 				$('#countdown-display').countdown({until: 0, compact: true, format: 'hMS', layout: '{h<}{hn}{sep}{h>}{mnn}{sep}{snn}'});
 			}
 			if (!UI.mobile) {
@@ -646,8 +639,7 @@ jQuery(document).ready(function($) { 'use strict';
 			$('.random').toggleClass('btn-primary');
 			$('.consume').toggleClass('btn-primary');
 			sendMpdCmd('consume ' + toggleValue);
-		}
-		else {
+		} else {
 			if (cmd == 'consume') {
 				$('#menu-check-consume').toggle();
 			}
@@ -667,12 +659,10 @@ jQuery(document).ready(function($) { 'use strict';
 				var seekto = Math.floor((value * parseInt(MPD.json['time'])) / 1000);
 				if (SESSION.json['timecountup'] == '1' || parseInt(MPD.json['time']) == 0) {
 					$('#countdown-display').html(formatSongTime(seekto)); // count up
-				}
-				else {
+				} else {
 					$('#countdown-display').html(formatSongTime(parseInt(MPD.json['time']) - seekto)); // count down
 				}
-			}
-			else {
+			} else {
 				$('#time').val(0);
 			}
 
@@ -686,8 +676,7 @@ jQuery(document).ready(function($) { 'use strict';
 				sendMpdCmd('seek ' + MPD.json['song'] + ' ' + seekto);
 				if (SESSION.json['timecountup'] == '1' || parseInt(MPD.json['time']) == 0) {
 					$('#countdown-display').countdown({since: -seekto, compact: true, format: 'hMS', layout: '{h<}{hn}{sep}{h>}{mnn}{sep}{snn}'});
-				}
-				else {
+				} else {
 					$('#countdown-display').countdown({until: seekto, compact: true, format: 'hMS', layout: '{h<}{hn}{sep}{h>}{mnn}{sep}{snn}'});
 				}
 			}
@@ -723,8 +712,7 @@ jQuery(document).ready(function($) { 'use strict';
 				if (SESSION.json['timecountup'] == '1' || parseInt(MPD.json['time']) == 0) {
 					// Count up
 					updKnobStartFrom(parseInt(data['elapsed']), MPD.json['state']);
-				}
-				else {
+				} else {
 					// Count down
 					updKnobStartFrom(parseInt(MPD.json['time'] - parseInt(data['elapsed'])), MPD.json['state']);
 				}
@@ -763,8 +751,7 @@ jQuery(document).ready(function($) { 'use strict';
 			var station = line2.substr((line2.indexOf('</i>') + 4));
 			UI.dbEntry[5] = station.trim();
 			$('#context-menu-goto-folder').hide();
-		}
-		else {
+		} else {
 			// Song file
 			var title = $('#pq-' + (UI.dbEntry[0] + 1) + ' .pll1').html().trim();
 			var artist = $('#pq-' + (UI.dbEntry[0] + 1) + ' .pll2').text();
@@ -956,8 +943,7 @@ jQuery(document).ready(function($) { 'use strict';
 			var cutpos = path.lastIndexOf('/');
 			if (cutpos !=-1) {
 				path = path.slice(0,cutpos);
-			}
-			else {
+			} else {
 				path = '';
 			}
 			$.getJSON('command/music-library.php?cmd=lsinfo', {'path': path}, function(data) {
@@ -1753,8 +1739,7 @@ jQuery(document).ready(function($) { 'use strict';
 			$('.playqueue li').each(function(){
 				if ($(this).text().search(new RegExp(filter, 'i')) < 0) {
 					$(this).hide();
-				}
-				else {
+				} else {
 					$(this).show();
 					count++;
 				}
@@ -1896,8 +1881,7 @@ jQuery(document).ready(function($) { 'use strict';
 				$('#cv-playqueue ul').html('');
 				$('#cv-playqueue').hide();
 			}, CV_QUEUE_TIMEOUT);
-		}
-		else {
+		} else {
 			e.preventDefault();
 			$('#cv-playqueue ul').html('');
 			window.clearTimeout(GLOBAL.cvQueueTimer);
@@ -2197,8 +2181,7 @@ jQuery(document).ready(function($) { 'use strict';
 		var spanId = '#' + $(this).data('cmd');
 		if ($(spanId).hasClass('hide')) {
 			$(spanId).removeClass('hide');
-		}
-		else {
+		} else {
 			$(spanId).addClass('hide');
 		}
 	});

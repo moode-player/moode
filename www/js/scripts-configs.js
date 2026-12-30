@@ -60,20 +60,15 @@ jQuery(document).ready(function($){ 'use strict';
 
 		if ($('.lib-config').length) {
 			$('#lib-config-btn').addClass('active');
-		}
-		else if ($('.snd-config').length) {
+		} else if ($('.snd-config').length) {
 			$('#snd-config-btn').addClass('active');
-		}
-		else if ($('.net-config').length) {
+		} else if ($('.net-config').length) {
 			$('#net-config-btn').addClass('active');
-		}
-		else if ($('.sys-config').length) {
+		} else if ($('.sys-config').length) {
 			$('#sys-config-btn').addClass('active');
-		}
-		else if ($('.ren-config').length) {
+		} else if ($('.ren-config').length) {
 			$('#ren-config-btn').addClass('active');
-		}
-		else if ($('.per-config').length) {
+		} else if ($('.per-config').length) {
 			$('#per-config-btn').addClass('active');
 		}
 
@@ -139,11 +134,9 @@ jQuery(document).ready(function($){ 'use strict';
 			eqGainUpdInterval = setInterval(function() {
 				updEqpMasterGainSlider(selector);
 			},50); // ms
-		}
-		else if (e.type == 'mouseup') {
+		} else if (e.type == 'mouseup') {
 			clearInterval(eqGainUpdInterval);
-		}
-		else if (e.type == 'click') {
+		} else if (e.type == 'click') {
 			updEqpMasterGainSlider($(this).attr('id'));
 		}
 	});
@@ -254,8 +247,7 @@ jQuery(document).ready(function($){ 'use strict';
 			$('#rw-size').show();
 			$('#options').val('ro,noserverino,dir_mode=0777,file_mode=0777');
 			//$('#info-mount-flags').html('vers=2.0 or 3.0 may be needed and/or sec=ntlm/ntlmssp removed depending on what the NAS requires.');
-		}
-		else if ($(this).val() == LIB_MOUNT_TYPE_NFS) {
+		} else if ($(this).val() == LIB_MOUNT_TYPE_NFS) {
 			$('#userid-password').hide();
 			//$('#scan-btn').hide();
 			$('#edit-server').show();

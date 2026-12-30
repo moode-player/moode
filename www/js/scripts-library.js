@@ -170,8 +170,7 @@ function reduceArtists(acc, track) {
 			// Album Artist or Album Artist+
 			return acc;
 		}
-	}
-	else {
+	} else {
 		// track.album_artist not set, define album_artist for comparison below
 		var album_artist = null;
 	}
@@ -439,20 +438,23 @@ function filterAlbums() {
 		/*if (SESSION.json['library_tagview_artist'] == 'Album Artist') {
 			filteredAlbums = filteredAlbums.filter(filterByArtist);
 			filteredAlbumCovers = filteredAlbumCovers.filter(filterByArtist);
-		}
-		// Artist or Album Artist+
-		// @Atair: deactivated condition, because
-		//		 when Folderpath album key is set and
-		//		 an album contains tracks with different album_artists (which all appear in the artists column),
-		//		 the album would not be displayed for either album_artist when being clicked.
-		//		 The else case might be more expensive, but does  basically the same job as the if clause,
-		//		 but for all artists
-		else {*/
+		} else {
+			// Artist or Album Artist+
+			// @Atair: deactivated condition, because
+			//		 when Folderpath album key is set and
+			//		 an album contains tracks with different album_artists (which all appear in the artists column),
+			//		 the album would not be displayed for either album_artist when being clicked.
+			//		 The else case might be more expensive, but does  basically the same job as the if clause,
+			//		 but for all artists
 			var artistSongs = allSongs.filter(filterByArtist);
 			var songKeys = artistSongs.map(function(a) {return a.key;});
 			filteredAlbums = filteredAlbums.filter(function(item){return songKeys.includes(keyAlbum(item));});
 			filteredAlbumCovers = filteredAlbumCovers.filter(function(item){return songKeys.includes(keyAlbum(item));});
-		//}
+		}*/
+		var artistSongs = allSongs.filter(filterByArtist);
+		var songKeys = artistSongs.map(function(a) {return a.key;});
+		filteredAlbums = filteredAlbums.filter(function(item){return songKeys.includes(keyAlbum(item));});
+		filteredAlbumCovers = filteredAlbumCovers.filter(function(item){return songKeys.includes(keyAlbum(item));});
 	}
 	// Filter by file last-updated timestamp
 	if (LIB.recentlyAddedClicked) {
@@ -550,12 +552,10 @@ function clickedLibItem(event, item, currentFilter, renderFunc) {
 		currentIndex = currentFilter.indexOf(item);
 		if (currentIndex >= 0) {
 			currentFilter.splice(currentIndex, 1);
-		}
-		else {
+		} else {
 			currentFilter.push(item);
 		}
-	}
-	else {
+	} else {
 		currentFilter.length = 0;
 		currentFilter.push(item);
 	}
@@ -622,8 +622,7 @@ var renderAlbums = function() {
 	if (GLOBAL.nativeLazyLoad) {
 		var tagViewLazy = '<img loading="lazy" src="';
 		var albumViewLazy = '<div class="thumbHW"><img loading="lazy" src="' ;
-	}
-	else {
+	} else {
 		var tagViewLazy = '<img class="lazy-tagview" data-original="';
 		var albumViewLazy = '<div class="thumbHW"><img class="lazy-albumview" data-original="';
 	}
@@ -679,8 +678,7 @@ var renderAlbums = function() {
 				+ '<span class="album-year">' + tagViewYear + '</span><span class="album-comment">' + tagViewComment + '</span></div>'
 				+ tagViewNvDiv
 				+ '</li>';
-		}
-		else {
+		} else {
 			output += '<li class="lib-entry no-tagview-covers">'
 				+ '<span class="album-name">' + filteredAlbums[i].album
 				+ '</span><span class="artist-name-art">' + filteredAlbums[i].album_artist + '</span><span class="album-year">' + tagViewYear + '</span><span class="album-comment">' + tagViewComment + '</span>' + '</li>'  // @Atair: Should be album_artist
@@ -721,8 +719,7 @@ var renderAlbums = function() {
 		// only scroll the visible list
 		if ($('.tag-view-btn').hasClass('active')) {
 			$('#lib-album').scrollTo(0, 200);
-		}
-		else {
+		} else {
 			$('#lib-albumcover').scrollTo(0, 200);
 		}
 	}
@@ -770,8 +767,7 @@ var renderSongs = function(albumPos) {
 					orderedSongs.push(filteredSongs[j]);
 				}
 			}
-		}
-		else {
+		} else {
 			for (i = 0; i < filteredAlbums.length; i++) {
 				for (j = 0; j < filteredSongs.length; j++) {
 					if (filteredSongs[j].key == filteredAlbums[i].key) {
@@ -805,11 +801,9 @@ var renderSongs = function(albumPos) {
 			// Optionally append either comment or MBRZ albumid to the album header
 			if (miscLibOptions[0] == 'Yes') { // Comment tag included
 				var comment = filteredSongs[i].comment != '' ? ' (' + filteredSongs[i].comment + ')' : '';
-			}
-			else if (miscLibOptions[1] == 'Yes') { // MBRZ albumid tag included
+			} else if (miscLibOptions[1] == 'Yes') { // MBRZ albumid tag included
 				var comment = filteredSongs[i].mb_albumid != '0' ? ' (' + filteredSongs[i].mb_albumid.slice(0, 8) + ')' : '';
-			}
-			else {
+			} else {
 				var comment = '';
 			}
 			var album = filteredSongs[i].album + comment;
@@ -822,8 +816,7 @@ var renderSongs = function(albumPos) {
 					' heading-key="' + filteredSongs[i].mb_albumid + '"' +
 					'><a class="btn" href="#notarget" data-toggle="context" data-target="#context-menu-lib-album-heading">' + album + '</a></div>';
 				lastAlbum = album;
-			}
-			else {
+			} else {
 				albumDiv = '';
 			}
 
@@ -841,8 +834,7 @@ var renderSongs = function(albumPos) {
 							+ discSubtitle
 							+ '</a></div>'
 					lastDisc = filteredSongs[i].disc;
-				}
-				else {
+				} else {
 					discDiv = '';
 				}
 			}
@@ -866,8 +858,7 @@ var renderSongs = function(albumPos) {
 
 			LIB.totalTime += parseSongTime(filteredSongs[i].time);
 		}
-	}
-	else {
+	} else {
 		for (i = 0; i < filteredSongs.length; i++) {
 			LIB.totalTime += parseSongTime(filteredSongs[i].time);
 		}
@@ -999,8 +990,7 @@ function restoreLibSelection(sel) {
 				if (currentView == 'tag') {
 					$('#albumsList .lib-entry').eq(albumPos).click();
 					customScroll('albums', albumPos, 200);
-				}
-				else {
+				} else {
 					// Not a simulated click: a cover click also runs the one-touch action, which may start playback
 					LIB.albumClicked = true;
 					UI.libPos[0] = albumPos;
@@ -1010,8 +1000,7 @@ function restoreLibSelection(sel) {
 					clickedLibItem({}, sel.albums[0], LIB.filters.albums, renderSongs);
 					if (sel.tracksShown) {
 						showHideTracks(true); // Also scrolls to the selected album
-					}
-					else {
+					} else {
 						customScroll('albumcovers', coverPos, 200);
 					}
 				}
@@ -1024,8 +1013,7 @@ function restoreLibSelection(sel) {
 				}
 			}
 		}
-	}
-	catch (err) {
+	} catch (err) {
 		console.error('restoreLibSelection:', err);
 	}
 	// Album view: close the track list if there is no selected album to show tracks for
@@ -1059,8 +1047,7 @@ $('#genreheader, #library-header').on('click', function(e) {
 		$('#tracklist-toggle').html('<i class="fa-regular fa-sharp fa-list sx"></i> Show tracks');
 		if ($('#lib-album-filter').val() != '') {
 			$('#search-reset-library').show();
-		}
-		else {
+		} else {
 			$("#search-reset-library").hide();
 		}
 		// The menu header leaves Recently Added. The Genres header only clears the selection.
@@ -1216,16 +1203,14 @@ $('#albumsList').on('click', '.lib-entry', function(e) {
 			if (expanded) {
 				filterSongs();
 				renderSongs()
-			}
-				else {
+			} else {
 				LIB.filters.artists.push(albumobj.album_artist);
 				filterSongs();
 				LIB.filters.artists.pop();
 				renderSongs()
 			}
 		}
-	}
-	else {
+	} else {
 		clickedLibItem(e, keyAlbum(albumobj), LIB.filters.albums, renderSongs);
 	}
 	$('#bottom-row').css('display', 'flex')
@@ -1251,8 +1236,7 @@ $('#random-album').click(function(e) {
 		UI.libPos[0] = pos;
 		UI.libPos[1] = filteredAlbumCovers.map(function(e) {return e.key;}).indexOf(filteredAlbums[pos].key);
 		var albumobj = filteredAlbums[pos];
-	}
-	else {
+	} else {
 		var itemSelector = '#albumcovers .lib-entry';
 		var scrollSelector = 'albumcovers';
 		UI.libPos[0] = filteredAlbums.map(function(e) {return e.key;}).indexOf(filteredAlbumCovers[pos].key);
@@ -1469,8 +1453,7 @@ $('#btn-ra-manager').click(function(e) {
 			var recorderStatusList =
 			'<li class="modal-dropdown-text"><a href="#notarget" data-cmd="recorder-status-sel"><span class="text">Not installed</span></a></li>' +
 			'<li class="modal-dropdown-text"><a href="#notarget" data-cmd="recorder-status-sel"><span class="text">Install recorder</span></a></li>'
-		}
-		else {
+		} else {
 			var recorderStatusList =
 			'<li class="modal-dropdown-text"><a href="#notarget" data-cmd="recorder-status-sel"><span class="text">On</span></a></li>' +
 			'<li class="modal-dropdown-text"><a href="#notarget" data-cmd="recorder-status-sel"><span class="text">Off</span></a></li>' +
@@ -1507,8 +1490,7 @@ $('#btn-ra-manager').click(function(e) {
 		});
 
 		$('#radio-manager-modal').modal();
-	}
-	else {
+	} else {
 		$('#radio-manager-modal').modal();
 	}
 });
@@ -1829,8 +1811,7 @@ $('#songsList').on('click', '.lib-track', function(e) {
 	if (SESSION.json['library_track_play'] == 'Track') {
 		$('#play-track').html(' <i class="fa-regular fa-sharp fa-play sx"></i> Play');
 		$('#clear-play-track').html(' <i class="fa-regular fa-sharp fa-chevron-square-right sx"></i> Clear/Play');
-	}
-	else {
+	} else {
 		$('#play-track').html(' <i class="fa-regular fa-sharp fa-play sx"></i> Play+');
 		$('#clear-play-track').html(' <i class="fa-regular fa-sharp fa-chevron-square-right sx"></i> Clear/Play+');
 	}
@@ -1933,8 +1914,7 @@ $('#context-menu-playback a').click(function(e) {
 			if ($('#menu-check-recorder').css('display') == 'block') {
 				SESSION.json['recorder_status'] = 'On';
 				$('.playback-context-menu i').addClass('recorder-on');
-			}
-			else {
+			} else {
 				SESSION.json['recorder_status'] = 'Off';
 				$('.playback-context-menu i').removeClass('recorder-on');
 			}
@@ -1962,8 +1942,7 @@ $('#context-menu-lib-item a').click(function(e) {
 				// Track: Play only the selected track
 				var cmd = $(this).data('cmd');
 				var files = filteredSongs[UI.dbEntry[0]].file;
-			}
-			else {
+			} else {
 				// Track+: Play selected track and all following tracks in the album
 				var cmd = $(this).data('cmd') == 'play_item' ? 'play_group' : 'play_group_next';
 				var files = [];
@@ -1984,8 +1963,7 @@ $('#context-menu-lib-item a').click(function(e) {
 				// Track: Play only the selected track
 				var cmd = $(this).data('cmd');
 				var files = filteredSongs[UI.dbEntry[0]].file;
-			}
-			else {
+			} else {
 				// Track+: Play selected track and all following tracks in the album
 				var cmd = 'clear_play_group';
 				var files = [];
@@ -2154,16 +2132,14 @@ function showHideTracks(posChange) {
 		$('#lib-albumcover').css('height', 'calc(50% - env(safe-area-inset-top) - 2.75rem)'); // Was 1.75em
 		$('#index-albumcovers').attr('style', 'display:none!important');
 		customScroll('tracks', 0, 200);
-	}
-	// Toggle
-	else if ($('#bottom-row').css('display') == 'none') {
+	} else if ($('#bottom-row').css('display') == 'none') {
+		// Toggle
 		$('#tracklist-toggle').html('<i class="fa-regular fa-sharp fa-list sx"></i> Hide tracks');
 		$('#bottom-row').css('display', 'flex')
 		$('#lib-albumcover').css('height', 'calc(50% - env(safe-area-inset-top) - 2.75rem)'); // Was 1.75em
 		$('#index-albumcovers').attr('style', 'display:none!important');
 		customScroll('tracks', 0, 200);
-	}
-	else {
+	} else {
 		$('#tracklist-toggle').html('<i class="fa-regular fa-sharp fa-list sx"></i> Show tracks');
 		$('#bottom-row').css('display', '')
 		$('#lib-albumcover').css('height', '100%');
