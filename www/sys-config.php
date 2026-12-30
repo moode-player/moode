@@ -7,6 +7,7 @@
 
 require_once __DIR__ . '/inc/common.php';
 require_once __DIR__ . '/inc/keyboard.php';
+require_once __DIR__ . '/inc/mqtt.php';
 require_once __DIR__ . '/inc/network.php';
 require_once __DIR__ . '/inc/session.php';
 require_once __DIR__ . '/inc/sql.php';
@@ -594,7 +595,9 @@ $_select['external_antenna_on']  .= "<input type=\"radio\" name=\"external_anten
 $_select['external_antenna_off'] .= "<input type=\"radio\" name=\"external_antenna\" id=\"toggle-external-antenna-2\" value=\"0\" " . (($_SESSION['external_antenna'] == 0) ? "checked=\"checked\"" : "") . $autoClick . ">\n";
 
 // MQTT
-$autoClick = " onchange=\"autoClick('#btn-set-mqtt');\"";
+// Can still be turned off if the host was cleared while on
+$_mqtt_btn_disable = (mqttHostIsSet($dbh) || $_SESSION['mqttsvc'] == '1') ? '' : 'disabled';
+$autoClick = " onchange=\"autoClick('#btn-set-mqtt');\" " . $_mqtt_btn_disable;
 $_select['mqtt_on']  .= "<input type=\"radio\" name=\"mqttsvc\" id=\"toggle-mqtt-1\" value=\"1\" " . (($_SESSION['mqttsvc'] == '1') ? "checked=\"checked\"" : "") . $autoClick . ">\n";
 $_select['mqtt_off'] .= "<input type=\"radio\" name=\"mqttsvc\" id=\"toggle-mqtt-2\" value=\"0\" " . (($_SESSION['mqttsvc'] == '0') ? "checked=\"checked\"" : "") . $autoClick . ">\n";
 

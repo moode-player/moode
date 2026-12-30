@@ -154,7 +154,7 @@ def load_config():
 
 	cfg = {
 		'host': broker.get('host', 'localhost'),
-		'port': broker.getint('port', 1883),
+		'port': int(broker.get('port') or 1883),
 		'username': broker.get('username', '') or None,
 		'password': broker.get('password', '') or None,
 		'client_id': broker.get('client_id', 'mqtt-bridge'),
@@ -164,9 +164,9 @@ def load_config():
 		'friendly_name': moode.get('friendly_name', 'moOde'),
 		'prefix': moode.get('topic_prefix', 'moode'),
 		'discovery_prefix': moode.get('discovery_prefix', 'homeassistant'),
-		'poll_interval': float(moode.get('poll_interval', 1.0)),
-		'audio_off_delay': float(moode.get('audio_off_delay', 5.0)),
-		'volume_step': int(moode.get('volume_step', 5)),
+		'poll_interval': float(moode.get('poll_interval') or 1.0),
+		'audio_off_delay': float(moode.get('audio_off_delay') or 5.0),
+		'volume_step': int(moode.get('volume_step') or 5),
 		'mpd_host': moode.get('mpd_host', 'localhost'),
 		'mpd_port': int(moode.get('mpd_port', 6600)),
 	}
@@ -725,7 +725,7 @@ def remove_published(cfg):
 
 	try:
 		client.connect(cfg['host'], cfg['port'], 30)
-	except OSError as err:
+	except (OSError, ValueError) as err:			  # ValueError: no host
 		log('remove: cannot reach %s:%s (%s), nothing cleared' % (cfg['host'], cfg['port'], err))
 		return 1
 	client.loop_start()

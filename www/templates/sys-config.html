@@ -348,10 +348,11 @@
 					<label class="toggle-radio toggle-mqtt" for="toggle-mqtt-2">ON </label>$_select[mqtt_on]
 					<label class="toggle-radio toggle-mqtt" for="toggle-mqtt-1">OFF</label>$_select[mqtt_off]
 				</div>
-				<button id="btn-set-mqtt" class="hide btn btn-primary btn-small config-btn-set btn-submit" type="submit" name="update_mqtt" value="novalue"><i class="fa fa-solid fa-sharp fa-arrow-turn-down-left"></i></button>
+				<button id="btn-set-mqtt" class="hide btn btn-primary btn-small config-btn-set btn-submit" type="submit" name="update_mqtt" value="novalue" $_mqtt_btn_disable><i class="fa fa-solid fa-sharp fa-arrow-turn-down-left"></i></button>
 				<a aria-label="Help" class="config-info-toggle" data-cmd="info-mqtt" href="#notarget"><i class="fa-regular fa-sharp fa-info-circle"></i></a>
 				<span id="info-mqtt" class="config-help-info">
 					Publishes the player's state to an MQTT broker and accepts playback, volume and mute commands from it. Home automation systems that support MQTT discovery add the player automatically.<br>
+					Enter the address of the broker in MQTT settings first.<br>
 					<b>Remove</b> turns MQTT off and clears everything the player published on the broker, so the home automation system removes the device. Do it before changing the instance, or the device under the old instance stays.
 				</span>
 			</div>

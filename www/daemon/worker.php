@@ -1633,10 +1633,11 @@ stopRendererWatch();
 if (!isset($_SESSION['mqttsvc'])) {
 	$_SESSION['mqttsvc'] = '0';
 }
+$status = 'off';
 if ($_SESSION['mqttsvc'] == '1') {
-	startMqtt();
+	$status = startMqtt() ? 'started' : 'not started';
 }
-workerLog('worker: MQTT:                 ' . ($_SESSION['mqttsvc'] == '1' ? 'started' : 'off'));
+workerLog('worker: MQTT:                 ' . $status);
 
 // Software update auto-check
 if (!isset($_SESSION['updater_auto_check'])) {
