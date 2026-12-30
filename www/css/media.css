@@ -626,6 +626,19 @@ body {
 }
 
 /*
+// Landscape screens taller than 16:9 (3:2, 16:10, 4:3)
+*/
+@media (max-aspect-ratio:8/5) and (orientation:landscape) {
+	#playback-panel.active #playback-controls,
+	#playback-cover {display:flex;flex-direction:column;height:calc(100vh - 6rem);}
+	#playback-controls {justify-content:space-evenly;}
+	#playback-cover {justify-content:center;padding-top:2rem;}
+	#timeknob, #playbtns, #playbtns .btn-group {margin:0;}
+	#togglebtns {padding-top:.75rem;}
+	#songsand {min-height:14rem;}
+}
+
+/*
 // Ultra-wide screens
 */
 /*@media (max-width:1920px) and (min-width:959px) and
