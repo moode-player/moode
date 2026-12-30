@@ -204,31 +204,31 @@ const NAME_PEPPYDISPLAY = 'Peppy Display';
 
 // Local display X11 CalibrationMatrix touch angles
 const X11_TOUCH_ANGLE = array(
-    '0' => '1 0 0 0 1 0 0 0 1',
-    '90' => '0 1 0 -1 0 1 0 0 1',
-    '180' => '-1 0 1 0 -1 1 0 0 1',
-    '270' => '0 -1 1 1 0 0 0 0 1'
+	'0' => '1 0 0 0 1 0 0 0 1',
+	'90' => '0 1 0 -1 0 1 0 0 1',
+	'180' => '-1 0 1 0 -1 1 0 0 1',
+	'270' => '0 -1 1 1 0 0 0 0 1'
 );
 
 // SMB protocol versions
 const SMB_VERSIONS = array(
-    "2.02" => "2.0",
-    "2.10" => "2.1",
-    "3.00" => "3.0",
-    "3.02" => "3.0.2",
-    "3.11" => "3.1.1",
+	"2.02" => "2.0",
+	"2.10" => "2.1",
+	"3.00" => "3.0",
+	"3.02" => "3.0.2",
+	"3.11" => "3.1.1",
 
-    "202" => "2.0",
-    "210" => "2.1",
-    "300" => "3.0",
-    "302" => "3.0.2",
-    "311" => "3.1.1",
+	"202" => "2.0",
+	"210" => "2.1",
+	"300" => "3.0",
+	"302" => "3.0.2",
+	"311" => "3.1.1",
 
-    "2:0:2" => "2.0",
-    "2:1:0" => "2.1",
-    "3:0:0" => "3.0",
-    "3:0:2" => "3.0.2",
-    "3:1:1" => "3.1.1"
+	"2:0:2" => "2.0",
+	"2:1:0" => "2.1",
+	"3:0:0" => "3.0",
+	"3:0:2" => "3.0.2",
+	"3:1:1" => "3.1.1"
 );
 
 // Boot config.txt managed lines
@@ -256,25 +256,25 @@ const CFG_PI_HEADPHONE_JACK_ENABLE = 'snd_bcm2835.enable_headphones=1';
 // NOTE: Updates must also be made to matching code blocks in playerlib.js, sysinfo.sh, moodeutl, and footer.php
 // moodeutl -q "SELECT value FROM cfg_system WHERE param='feat_bitmask'"
 // moodeutl -q "UPDATE cfg_system SET value='228343' WHERE param='feat_bitmask'"
-const FEAT_HTTPS        = 1;		// y HTTPS mode
-const FEAT_AIRPLAY      = 2;		// y AirPlay renderer
-const FEAT_MINIDLNA     = 4;		// y DLNA server
-const FEAT_RECORDER     = 8; 		//   Stream recorder
+const FEAT_HTTPS		= 1;		// y HTTPS mode
+const FEAT_AIRPLAY	  = 2;		// y AirPlay renderer
+const FEAT_MINIDLNA	 = 4;		// y DLNA server
+const FEAT_RECORDER	 = 8; 		//   Stream recorder
 const FEAT_SQUEEZELITE  = 16;		// y Squeezelite renderer
-const FEAT_UPMPDCLI     = 32;		// y UPnP client for MPD
-const FEAT_QOBUZ        = 64;   	// y Qobuz Connect renderer
+const FEAT_UPMPDCLI	 = 32;		// y UPnP client for MPD
+const FEAT_QOBUZ		= 64;   	// y Qobuz Connect renderer
 const FEAT_ROONBRIDGE   = 128;		// y RoonBridge renderer
 const FEAT_LOCALDISPLAY = 256;		// y Local display
-const FEAT_INPSOURCE    = 512;		// y Input source select
-const FEAT_UPNPSYNC     = 1024;		//   UPnP volume sync
-const FEAT_SPOTIFY      = 2048;		// n Spotify Connect renderer
-const FEAT_GPIO         = 4096;		// y GPIO button handler
-const FEAT_PLEXAMP      = 8192;		// y Plexamp renderer
-const FEAT_BLUETOOTH    = 16384;	// y Bluetooth renderer
-const FEAT_DEVTWEAKS    = 32768;	//   Developer tweaks
-const FEAT_MULTIROOM    = 65536;	// y Multiroom audio
+const FEAT_INPSOURCE	= 512;		// y Input source select
+const FEAT_UPNPSYNC	 = 1024;		//   UPnP volume sync
+const FEAT_SPOTIFY	  = 2048;		// n Spotify Connect renderer
+const FEAT_GPIO		 = 4096;		// y GPIO button handler
+const FEAT_PLEXAMP	  = 8192;		// y Plexamp renderer
+const FEAT_BLUETOOTH	= 16384;	// y Bluetooth renderer
+const FEAT_DEVTWEAKS	= 32768;	//   Developer tweaks
+const FEAT_MULTIROOM	= 65536;	// y Multiroom audio
 const FEAT_PEPPYDISPLAY = 131072;	// y Peppy display
-const FEAT_SOLOIST      = 262144;	// y Spotify Soloist renderer
+const FEAT_SOLOIST	  = 262144;	// y Spotify Soloist renderer
 //						 -------
 //						  488439
 
@@ -356,8 +356,8 @@ const TRX_SENDER_NAME = 'Multiroom sender';
 
 // Input select devices
 const INP_SELECT_DEVICES = array(
-    'HiFiBerry DAC+ ADC',
-    'Audiophonics ES9028/9038 DAC'
+	'HiFiBerry DAC+ ADC',
+	'Audiophonics ES9028/9038 DAC'
 );
 
 // Library Saved Searches
@@ -382,39 +382,39 @@ const MONTH_NAME = array(
 
 // Netmask to CIDR table
 const CIDR_TABLE = array(
-    "255.255.255.255" => '32',
-    "255.255.255.254" => '31',
-    "255.255.255.252" => '30',
-    "255.255.255.248" => '29',
-    "255.255.255.240" => '28',
-    "255.255.255.224" => '27',
-    "255.255.255.192" => '26',
-    "255.255.255.128" => '25',
-    "255.255.255.0" => '24',
-    "255.255.254.0" => '23',
-    "255.255.252.0" => '22',
-    "255.255.248.0" => '21',
-    "255.255.240.0" => '20',
-    "255.255.224.0" => '19',
-    "255.255.192.0" => '18',
-    "255.255.128.0" => '17',
-    "255.255.0.0" => '16',
-    "255.254.0.0" => '15',
-    "255.252.0.0" => '14',
-    "255.248.0.0" => '13',
-    "255.240.0.0" => '12',
-    "255.224.0.0" => '11',
-    "255.192.0.0" => '10',
-    "255.128.0.0" => '9',
-    "255.0.0.0" => '8',
-    "254.0.0.0" => '7',
-    "252.0.0.0" => '6',
-    "248.0.0.0" => '5',
-    "240.0.0.0" => '4',
-    "224.0.0.0" => '3',
-    "192.0.0.0" => '2',
-    "128.0.0.0" => '1',
-    "0.0.0.0" => '0'
+	"255.255.255.255" => '32',
+	"255.255.255.254" => '31',
+	"255.255.255.252" => '30',
+	"255.255.255.248" => '29',
+	"255.255.255.240" => '28',
+	"255.255.255.224" => '27',
+	"255.255.255.192" => '26',
+	"255.255.255.128" => '25',
+	"255.255.255.0" => '24',
+	"255.255.254.0" => '23',
+	"255.255.252.0" => '22',
+	"255.255.248.0" => '21',
+	"255.255.240.0" => '20',
+	"255.255.224.0" => '19',
+	"255.255.192.0" => '18',
+	"255.255.128.0" => '17',
+	"255.255.0.0" => '16',
+	"255.254.0.0" => '15',
+	"255.252.0.0" => '14',
+	"255.248.0.0" => '13',
+	"255.240.0.0" => '12',
+	"255.224.0.0" => '11',
+	"255.192.0.0" => '10',
+	"255.128.0.0" => '9',
+	"255.0.0.0" => '8',
+	"254.0.0.0" => '7',
+	"252.0.0.0" => '6',
+	"248.0.0.0" => '5',
+	"240.0.0.0" => '4',
+	"224.0.0.0" => '3',
+	"192.0.0.0" => '2',
+	"128.0.0.0" => '1',
+	"0.0.0.0" => '0'
 );
 
 // Used by security chk functions

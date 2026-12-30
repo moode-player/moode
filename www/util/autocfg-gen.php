@@ -22,17 +22,17 @@ $dbh = sqlConnect();
 $sessionID = sqlRead('cfg_system', $dbh, 'sessionid')[0]['value'];
 session_id($sessionID);
 if (session_start() === false) {
-    workerLog('autocfg-gen.php: Session start failed, script exited');
-    exit(1);
+	workerLog('autocfg-gen.php: Session start failed, script exited');
+	exit(1);
 } else {
-    session_write_close();
+	session_write_close();
 }
 
 // Load sql/session params
 $result = sqlRead('cfg_system', $dbh);
 $currentSettings = array();
 foreach ($result as $row) {
-    $currentSettings[$row['param']] = $row['value'];
+	$currentSettings[$row['param']] = $row['value'];
 }
 
 // Add session-only params so they are available to autoConfigExtract()

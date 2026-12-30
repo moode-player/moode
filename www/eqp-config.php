@@ -35,8 +35,8 @@ function postData2Config($data, $bands) {
 	for($i = 1; $i <= $bands; $i++) {
 		$bandConfig = [];
 		$bandConfig['enabled'] = (int)$data['band' . $i . '_enabled'];
-        $bandConfig['frequency'] = (int)$data['band' . $i . '_freq'];
-        $bandConfig['q'] = (float)$data['band' . $i . '_q'];
+		$bandConfig['frequency'] = (int)$data['band' . $i . '_freq'];
+		$bandConfig['q'] = (float)$data['band' . $i . '_q'];
 		$bandConfig['gain'] = (float)$data['band' . $i . '_gain'];
 		array_push($config['bands'], $bandConfig);
 	}

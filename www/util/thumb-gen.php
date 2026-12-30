@@ -337,25 +337,25 @@ function getImage($path, $file = '') {
 			}
 			break;
 
-        case 'm4a':
-            require_once __DIR__ . '/../inc/Zend/Media/Iso14496.php';
-            try {
-                $iso14496 = new Zend_Media_Iso14496($path, array('hash_only' => false)); // r44a
-                $picture = $iso14496->moov->udta->meta->ilst->covr;
-                $mime = ($picture->getFlags() & Zend_Media_Iso14496_Box_Data::JPEG) == Zend_Media_Iso14496_Box_Data::JPEG
-                    ? 'image/jpeg'
-                    : (
-                        ($picture->getFlags() & Zend_Media_Iso14496_Box_Data::PNG) == Zend_Media_Iso14496_Box_Data::PNG
-                        ? 'image/png'
-                        : null
-                    );
-                if ($mime) {
-                    $image = outImage($mime, $picture->getValue());
-                }
-            } catch (Zend_Media_Iso14496_Exception $e) {
+		case 'm4a':
+			require_once __DIR__ . '/../inc/Zend/Media/Iso14496.php';
+			try {
+				$iso14496 = new Zend_Media_Iso14496($path, array('hash_only' => false)); // r44a
+				$picture = $iso14496->moov->udta->meta->ilst->covr;
+				$mime = ($picture->getFlags() & Zend_Media_Iso14496_Box_Data::JPEG) == Zend_Media_Iso14496_Box_Data::JPEG
+					? 'image/jpeg'
+					: (
+						($picture->getFlags() & Zend_Media_Iso14496_Box_Data::PNG) == Zend_Media_Iso14496_Box_Data::PNG
+						? 'image/png'
+						: null
+					);
+				if ($mime) {
+					$image = outImage($mime, $picture->getValue());
+				}
+			} catch (Zend_Media_Iso14496_Exception $e) {
 				workerLog('thumb-gen: Error: ' . $e->getMessage() . ': ' . $file);
-            }
-            break;
+			}
+			break;
 	}
 
 	return $image;

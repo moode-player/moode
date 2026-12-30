@@ -102,16 +102,16 @@ cat <<EOF > /etc/init.d/resize2fs_once &&
 
 case "\$1" in
 	start)
-	    log_daemon_msg "Starting resize2fs_once" &&
-	    resize2fs /dev/$ROOT_PART &&
-	    update-rc.d resize2fs_once remove &&
-	    rm /etc/init.d/resize2fs_once &&
-	    log_end_msg \$?
-	    ;;
+		log_daemon_msg "Starting resize2fs_once" &&
+		resize2fs /dev/$ROOT_PART &&
+		update-rc.d resize2fs_once remove &&
+		rm /etc/init.d/resize2fs_once &&
+		log_end_msg \$?
+		;;
 	*)
-	    echo "Usage: \$0 start" >&2
-	    exit 3
-	    ;;
+		echo "Usage: \$0 start" >&2
+		exit 3
+		;;
 esac
 EOF
 

@@ -543,13 +543,13 @@ function utf8rep($str) {
 
 // Priority: OriginalDate, OriginalReleaseDate, Date
 function getTrackYear($trackData) {
-    if (array_key_exists('OriginalDate', $trackData)) {
-        $trackDate = $trackData['OriginalDate'];
-    } else if (array_key_exists('OriginalReleaseDate', $trackData)) {
-        $trackDate = $trackData['OriginalReleaseDate'];
-    } else if (array_key_exists('Date', $trackData)) {
-        $trackDate = $trackData['Date'];
-    } else {
+	if (array_key_exists('OriginalDate', $trackData)) {
+		$trackDate = $trackData['OriginalDate'];
+	} else if (array_key_exists('OriginalReleaseDate', $trackData)) {
+		$trackDate = $trackData['OriginalReleaseDate'];
+	} else if (array_key_exists('Date', $trackData)) {
+		$trackDate = $trackData['Date'];
+	} else {
 		$trackDate = '';
 	}
 
@@ -564,7 +564,7 @@ function getTrackYear($trackData) {
 			substr($trackDate, 0, 6);
 	}
 
-    return $trackYear;
+	return $trackYear;
 }
 
 // Process Comment tag for string "AlbumDate: YYYYMM"

@@ -24,7 +24,7 @@ chkVariables($_POST);
 
 $params = sqlRead('cfg_multiroom', $dbh);
 foreach ($params as $row) {
-    $cfgMultiroom[$row['param']] = $row['value'];
+	$cfgMultiroom[$row['param']] = $row['value'];
 }
 
 //
@@ -101,11 +101,11 @@ if (isset($_POST['multiroom_tx_discover'])) {
 			}
 		}
 	}
-    phpSession('write', 'rx_hostnames', rtrim($rxHostnames, ', '));
-    phpSession('write', 'rx_addresses', rtrim($rxAddresses, ' '));
+	phpSession('write', 'rx_hostnames', rtrim($rxHostnames, ', '));
+	phpSession('write', 'rx_addresses', rtrim($rxAddresses, ' '));
 
 	// Check for no receivers found
-    if (empty(trim($_SESSION['rx_hostnames']))) {
+	if (empty(trim($_SESSION['rx_hostnames']))) {
 		$_SESSION['rx_hostnames'] = 'No receivers found';
 		$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
 		$_SESSION['notify']['msg'] = $_SESSION['rx_hostnames'];
@@ -226,7 +226,7 @@ phpSession('close');
 // Re-read to catch any updates
 $params = sqlRead('cfg_multiroom', $dbh);
 foreach ($params as $row) {
-    $cfgMultiroom[$row['param']] = $row['value'];
+	$cfgMultiroom[$row['param']] = $row['value'];
 }
 
 // Feature and button states

@@ -741,24 +741,24 @@ function sendBtAgentResponse($id, $accepted, $code = '') {
 }
 
 function sockWrite($sock, $msg) {
-    $length = strlen($msg);
+	$length = strlen($msg);
 	$retryCount = 4;
 	for ($i = 0; $i < $retryCount; $i++) {
-        if (false === ($sent = socket_write($sock, $msg, $length))) {
+		if (false === ($sent = socket_write($sock, $msg, $length))) {
 			workerLog('sockWrite(): Socket write failed (' . $i . ')');
-            return false;
-        }
+			return false;
+		}
 
-        if ($sent < $length) {
-            $msg = substr($msg, $sent);
-            $length -= $sent;
-        } else {
-            return true;
-        }
-    }
+		if ($sent < $length) {
+			$msg = substr($msg, $sent);
+			$length -= $sent;
+		} else {
+			return true;
+		}
+	}
 	// We only get here if $i = $retryCount
 	workerLog('sockWrite(): Socket write failed after ' . $retryCount . ' tries');
-    return false;
+	return false;
 }
 
 //----------------------------------------------------------------------------//

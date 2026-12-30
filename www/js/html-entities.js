@@ -14,16 +14,16 @@ var htmlEntityMap = {
 };
 
 function encodeHTMLEntities(str) {
-    return String(str).replace(/[&<>"']/g, function (s) {
-        return htmlEntityMap[s];
-    });
+	return String(str).replace(/[&<>"']/g, function (s) {
+		return htmlEntityMap[s];
+	});
 }
 function decodeHTMLEntities(str) {
-    var element = document.createElement('div');
+	var element = document.createElement('div');
 
-    element.innerHTML = str;
-    str = element.textContent;
-    element.textContent = '';
+	element.innerHTML = str;
+	str = element.textContent;
+	element.textContent = '';
 
-    return str;
+	return str;
 }

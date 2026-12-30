@@ -83,33 +83,33 @@ def main():
 R_START, R_CW_FINAL, R_CW_BEGIN, R_CW_NEXT, R_CCW_BEGIN, R_CCW_FINAL, R_CCW_NEXT = range(7)
 DIR_CW, DIR_CCW = 0x10, 0x20
 STATE_TABLE = (
-        (R_START,    R_CW_BEGIN,  R_CCW_BEGIN, R_START),            # R_START
-        (R_CW_NEXT,  R_START,     R_CW_FINAL,  R_START | DIR_CW),   # R_CW_FINAL
-        (R_CW_NEXT,  R_CW_BEGIN,  R_START,     R_START),            # R_CW_BEGIN
-        (R_CW_NEXT,  R_CW_BEGIN,  R_CW_FINAL,  R_START),            # R_CW_NEXT
-        (R_CCW_NEXT, R_START,     R_CCW_BEGIN, R_START),            # R_CCW_BEGIN
-        (R_CCW_NEXT, R_CCW_FINAL, R_START,     R_START | DIR_CCW),  # R_CCW_FINAL
-        (R_CCW_NEXT, R_CCW_FINAL, R_CCW_BEGIN, R_START),            # R_CCW_NEXT
+		(R_START,	 R_CW_BEGIN,  R_CCW_BEGIN, R_START),			# R_START
+		(R_CW_NEXT,  R_START,	  R_CW_FINAL,  R_START | DIR_CW),	# R_CW_FINAL
+		(R_CW_NEXT,  R_CW_BEGIN,  R_START,	 R_START),				# R_CW_BEGIN
+		(R_CW_NEXT,  R_CW_BEGIN,  R_CW_FINAL,  R_START),			# R_CW_NEXT
+		(R_CCW_NEXT, R_START,	  R_CCW_BEGIN, R_START),			# R_CCW_BEGIN
+		(R_CCW_NEXT, R_CCW_FINAL, R_START,	 R_START | DIR_CCW),  	# R_CCW_FINAL
+		(R_CCW_NEXT, R_CCW_FINAL, R_CCW_BEGIN, R_START),			# R_CCW_NEXT
 )
 decoder_state = R_START
 
 # Interrupt service routine (ISR)
 def encoder_isr(pin):
-        global current_pos, decoder_state, thread_lock
+		global current_pos, decoder_state, thread_lock
 
-        pin_state = (GPIO.input(pin_a) << 1) | GPIO.input(pin_b)
-        decoder_state = STATE_TABLE[decoder_state & 0x0f][pin_state]
-        direction = decoder_state & 0x30
+		pin_state = (GPIO.input(pin_a) << 1) | GPIO.input(pin_b)
+		decoder_state = STATE_TABLE[decoder_state & 0x0f][pin_state]
+		direction = decoder_state & 0x30
 
-        if direction:
-                thread_lock.acquire()
-                if direction == DIR_CW:
-                        current_pos += 1
-                else:
-                        current_pos -= 1
-                thread_lock.release()
+		if direction:
+				thread_lock.acquire()
+				if direction == DIR_CW:
+						current_pos += 1
+				else:
+						current_pos -= 1
+				thread_lock.release()
 
-        return
+		return
 
 # Polling loop for updating volume
 def poll_encoder():

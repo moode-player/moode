@@ -7,7 +7,7 @@
 // Return MPD queue
 function getPlayqueue($resp) {
 	if (is_null($resp)) {
-        debugLog('getPlayqueue(): Returned null');
+		debugLog('getPlayqueue(): Returned null');
 		return null;
 	} else {
 		$queue = array();
@@ -17,13 +17,13 @@ function getPlayqueue($resp) {
 		while ($line) {
 			list ($element, $origValue) = explode(': ', $line, 2);
 
-            $value = htmlEsc($origValue);
+			$value = htmlEsc($origValue);
 
 			if ($element == 'file') {
 				$idx++;
 				$queue[$idx]['file'] = $origValue;
-                $level = stripos(dirname($origValue), '.cue', -4) === false ? 1 : 2;
-                $queue[$idx]['cover_hash'] = substr($origValue, 0, 4) == 'http' ? '' : md5(dirname($origValue, $level));
+				$level = stripos(dirname($origValue), '.cue', -4) === false ? 1 : 2;
+				$queue[$idx]['cover_hash'] = substr($origValue, 0, 4) == 'http' ? '' : md5(dirname($origValue, $level));
 				$queue[$idx]['fileext'] = getSongFileExt($origValue);
 				$queue[$idx]['TimeMMSS'] = formatSongTime($queue[$idx]['Time']);
 			} else {
@@ -41,8 +41,8 @@ function getPlayqueue($resp) {
 			$line = strtok("\n");
 		}
 	}
-    // DEBUG:
-    //workerLog(print_r($queue, true));
+	// DEBUG:
+	//workerLog(print_r($queue, true));
 	return $queue;
 }
 
@@ -67,10 +67,10 @@ function addItemToQueue($path) {
 	//workerLog('path=' . $path . ', ext=(' . $ext . ')');
 
 	if ((in_array($ext, $pl_extensions) && !isCueTrack($path)) || isSavedPlaylist($path)) {
-        // Use load for saved playlist, cue sheet, radio station
-        //(!str_contains($path, '/') && !in_array($path, ROOT_DIRECTORIES))) { // saved playlist
+		// Use load for saved playlist, cue sheet, radio station
+		//(!str_contains($path, '/') && !in_array($path, ROOT_DIRECTORIES))) { // saved playlist
 		if (str_contains($path, 'RADIO')) {
-            // Radio station special case: Check for playlist as URL
+			// Radio station special case: Check for playlist as URL
 			$pls = file_get_contents(MPD_MUSICROOT . $path);
 			$url = parseDelimFile($pls, '=')['File1'];
 			$ext = substr($url, -4);
@@ -80,7 +80,7 @@ function addItemToQueue($path) {
 		}
 		$cmd = 'load';
 	} else {
-        // Use add for song file or directory
+		// Use add for song file or directory
 		$cmd = 'add';
 	}
 
@@ -88,21 +88,21 @@ function addItemToQueue($path) {
 }
 
 function isSavedPlaylist($path) {
-    if (!str_contains($path, '/') && !in_array($path, ROOT_DIRECTORIES)) {
-        phpSession('open');
-        $_SESSION['lib_recent_playlist'] = $path;
-        phpSession('close');
-        $isSavedPlaylist = true;
-    } else {
-        $isSavedPlaylist = false;
-    }
-    return $isSavedPlaylist;
+	if (!str_contains($path, '/') && !in_array($path, ROOT_DIRECTORIES)) {
+		phpSession('open');
+		$_SESSION['lib_recent_playlist'] = $path;
+		phpSession('close');
+		$isSavedPlaylist = true;
+	} else {
+		$isSavedPlaylist = false;
+	}
+	return $isSavedPlaylist;
 }
 
 function updLibRecentPlaylistVar($value) {
-    phpSession('open');
-    $_SESSION['lib_recent_playlist'] = $value;
-    phpSession('close');
+	phpSession('open');
+	$_SESSION['lib_recent_playlist'] = $value;
+	phpSession('close');
 }
 
 // Add group of song files to the Queue (Tag/Album view)
@@ -129,7 +129,7 @@ function findInQueue($sock, $tag, $search) {
 	$line = strtok($resp, "\n");
 
 	if ($tag == 'file') {
-        // Return position
+		// Return position
 		while ($line) {
 			list ($element, $value) = explode(": ", $line, 2);
 			if ($element == 'Pos') {
@@ -140,7 +140,7 @@ function findInQueue($sock, $tag, $search) {
 			$line = strtok("\n");
 		}
 	} else if ($tag == 'album') {
-        // Return files and positions
+		// Return files and positions
 		$i = 0;
 		while ($line) {
 			list ($element, $value) = explode(": ", $line, 2);
@@ -161,9 +161,9 @@ function findInQueue($sock, $tag, $search) {
 
 // Turn off auto-shuffle and consume mode
 function turnOffAutoShuffle($sock) {
-    phpSession('open');
+	phpSession('open');
 	phpSession('write', 'ashuffle', '0');
-    phpSession('close');
+	phpSession('close');
 
 	sysCmd('killall -s 9 ashuffle > /dev/null');
 
@@ -173,7 +173,7 @@ function turnOffAutoShuffle($sock) {
 
 // Update toggle songid for clear_ and  commands
 function putToggleSongId($pos) {
-    phpSession('open');
-    phpSession('write', 'toggle_songid', $pos);
-    phpSession('close');
+	phpSession('open');
+	phpSession('write', 'toggle_songid', $pos);
+	phpSession('close');
 }

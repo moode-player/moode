@@ -28,7 +28,7 @@ switch ($_GET['cmd']) {
 	case 'load_library':
 		//sleep(10); // To simulate a long library load
 		echo loadLibrary($sock);
-    	break;
+		break;
 	case 'get_dbupdate_count':
 		echo json_encode($_SESSION['mpd_dbupdate_count']);
 		break;
@@ -86,7 +86,7 @@ switch ($_GET['cmd']) {
 			$status = $_SESSION['thmcache_status'];
 		} else {
 			$result = sysCmd('ls ' . THMCACHE_DIR);
-		    if ($result[0] == '') {
+			if ($result[0] == '') {
 				$status = 'Cache is empty';
 			} else if (strpos($result[0], 'ls: cannot access') !== false) {
 				$status = 'Cache directory missing. It will be recreated automatically.';

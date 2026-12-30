@@ -91,7 +91,7 @@ switch ($cmd[0]) {
 		// Turn off auto-shuffle
 		_openSessionReadOnly($dbh);
 		if ($_SESSION['ashuffle'] == '1') {
-		    turnOffAutoShuffle($sock);
+			turnOffAutoShuffle($sock);
 		}
 
 		// Parse the item type

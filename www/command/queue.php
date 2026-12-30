@@ -25,12 +25,12 @@ chkPath('path', $_POST['path'] ?? '');
 
 // Turn off auto-shuffle and consume mode before Queue is updated
 $queueCmds = array(
-    'delete_playqueue_item', 'move_playqueue_item', 'favorite_playqueue_item',
-    'add_item', 'add_item_next', 'play_item', 'play_item_next', /*'clear_add_item',*/ 'clear_play_item',
-    'add_group', 'add_group_next', 'play_group', 'play_group_next', /*'clear_add_group',*/ 'clear_play_group'
+	'delete_playqueue_item', 'move_playqueue_item', 'favorite_playqueue_item',
+	'add_item', 'add_item_next', 'play_item', 'play_item_next', /*'clear_add_item',*/ 'clear_play_item',
+	'add_group', 'add_group_next', 'play_group', 'play_group_next', /*'clear_add_group',*/ 'clear_play_group'
 );
 if ($_SESSION['ashuffle'] == '1' && in_array($_GET['cmd'], $queueCmds)) {
-    turnOffAutoShuffle($sock);
+	turnOffAutoShuffle($sock);
 }
 
 switch ($_GET['cmd']) {
@@ -57,29 +57,29 @@ switch ($_GET['cmd']) {
 		sendMpdCmd($sock, 'move ' . $_GET['range'] . ' ' . $_GET['newpos']);
 		$resp = readMpdResp($sock);
 		break;
-    case 'get_playqueue_item':
+	case 'get_playqueue_item':
 		sendMpdCmd($sock, 'playlistinfo ' . $_GET['songpos']);
-        echo json_encode(parseDelimFile(readMpdResp($sock), ': ')['file']);
+		echo json_encode(parseDelimFile(readMpdResp($sock), ': ')['file']);
 		break;
-    case 'clear_playqueue':
-        //workerLog('clear_playqueue');
+	case 'clear_playqueue':
+		//workerLog('clear_playqueue');
 		sendMpdCmd($sock, 'clear');
-        $resp = readMpdResp($sock);
-        updLibRecentPlaylistVar('None');
+		$resp = readMpdResp($sock);
+		updLibRecentPlaylistVar('None');
 		break;
 	case 'crop_playqueue':
-        //workerLog('crop_playqueue');
+		//workerLog('crop_playqueue');
 		sysCmd('mpc crop');
 		break;
 	case 'add_item':
 	case 'add_item_next':
-        $status = getMpdStatus($sock);
-        $cmds = array(addItemToQueue($_POST['path']));
-        if ($_GET['cmd'] == 'add_item_next') {
-         array_push($cmds, 'move ' . $status['playlistlength'] . ' ' . ($status['song'] + 1));
-        }
-        chainMpdCmds($sock, $cmds);
-        break;
+		$status = getMpdStatus($sock);
+		$cmds = array(addItemToQueue($_POST['path']));
+		if ($_GET['cmd'] == 'add_item_next') {
+		 array_push($cmds, 'move ' . $status['playlistlength'] . ' ' . ($status['song'] + 1));
+		}
+		chainMpdCmds($sock, $cmds);
+		break;
 	case 'play_item':
 	case 'play_item_next':
 		// Search the Queue for the item
@@ -107,13 +107,13 @@ switch ($_GET['cmd']) {
 	/*case 'clear_add_item':*/
 	case 'clear_play_item':
 	 	$cmds = array('clear');
-        updLibRecentPlaylistVar('None');
+		updLibRecentPlaylistVar('None');
 		array_push($cmds, addItemToQueue($_POST['path']));
 		if ($_GET['cmd'] == 'clear_play_item') {
 			array_push($cmds, 'play');
 		}
 		chainMpdCmds($sock, $cmds);
-        putToggleSongId('0');
+		putToggleSongId('0');
 		break;
 	 // Queue commands for a group of songs: Genre, Artist or Albums in Tag/Album view
 	case 'add_group':
@@ -128,14 +128,14 @@ switch ($_GET['cmd']) {
 		break;
 	case 'play_group':
 	case 'play_group_next':
-    	// Search the Queue for the group
+		// Search the Queue for the group
 		sendMpdCmd($sock, 'lsinfo "' . escapeDblQuotes($_POST['path'][0]) . '"');
 		$album = parseDelimFile(readMpdResp($sock), ': ')['Album'];
 		$result = findInQueue($sock, 'album', $album);
 		$last = count($_POST['path']) - 1;
 
 		if (!empty($result) && $_POST['path'][0] == $result[0]['file'] && $_POST['path'][$last] == $result[$last]['file']) {
-            // Group is already in the Queue if first and last file exist sequentially
+			// Group is already in the Queue if first and last file exist sequentially
 			$pos = $result[0]['Pos'];
 			sendMpdCmd($sock, 'play ' . $pos);
 			$resp = readMpdResp($sock);
@@ -155,7 +155,7 @@ switch ($_GET['cmd']) {
 			array_push($cmds, 'play ' . $pos);
 			chainMpdCmds($sock, $cmds);
 		}
-        putToggleSongId($pos);
+		putToggleSongId($pos);
 		break;
 	// case 'clear_add_group':
 	case 'clear_play_group':
@@ -166,9 +166,9 @@ switch ($_GET['cmd']) {
 		}
 
 		chainMpdCmds($sock, $cmds);
-        putToggleSongId('0');
+		putToggleSongId('0');
 		break;
-    default:
+	default:
 		echo 'Unknown command';
 		break;
 }

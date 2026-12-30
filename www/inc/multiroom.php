@@ -12,7 +12,7 @@ require_once __DIR__ . '/sql.php';
 function startMultiroomSender() {
 	$params = sqlRead('cfg_multiroom', sqlConnect());
 	foreach ($params as $row) {
-	    $cfgMultiroom[$row['param']] = $row['value'];
+		$cfgMultiroom[$row['param']] = $row['value'];
 	}
 
 	$outputDevice = 'trx_send';
@@ -36,7 +36,7 @@ function stopMultiroomSender() {
 function startMultiroomReceiver() {
 	$params = sqlRead('cfg_multiroom', sqlConnect());
 	foreach ($params as $row) {
-	    $cfgMultiroom[$row['param']] = $row['value'];
+		$cfgMultiroom[$row['param']] = $row['value'];
 	}
 
 	// TODO: Test using _audioout.conf instead of $_SESSION['cardnum'] . ',0
@@ -64,7 +64,7 @@ function stopMultiroomReceiver() {
 	sysCmd('killall trx-rx');
 	phpSession('write', 'rxactive', '0');
 	sendFECmd('rxactive0');
-	
+
 	// Restore MPD volume
 	sysCmd('/var/www/util/vol.sh -restore');
 

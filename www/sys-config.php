@@ -117,21 +117,21 @@ if (isset($_POST['update_time_zone'])) {
 }
 
 if (isset($_POST['update_keyboard'])) {
-    if (isset($_POST['keyboard']) && $_POST['keyboard'] != $_SESSION['keyboard']) {
+	if (isset($_POST['keyboard']) && $_POST['keyboard'] != $_SESSION['keyboard']) {
 		if (preg_match("/[^A-Za-z]/", $_POST['keyboard']) == 1) {
 			$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
 			$_SESSION['notify']['msg'] =  'Invalid input. Only letters are allowed.';
 		} else {
 			$_SESSION['keyboard'] = $_POST['keyboard'];
-	        submitJob('keyboard', $_POST['keyboard'], NOTIFY_TITLE_INFO, NOTIFY_MSG_SYSTEM_RESTART_REQD);
+			submitJob('keyboard', $_POST['keyboard'], NOTIFY_TITLE_INFO, NOTIFY_MSG_SYSTEM_RESTART_REQD);
 		}
-    }
+	}
 }
 
 if (isset($_POST['update_reduce_notifications'])) {
-    if (isset($_POST['reduce_notifications']) && $_POST['reduce_notifications'] != $_SESSION['reduce_notifications']) {
+	if (isset($_POST['reduce_notifications']) && $_POST['reduce_notifications'] != $_SESSION['reduce_notifications']) {
 		$_SESSION['reduce_notifications'] = $_POST['reduce_notifications'];
-    }
+	}
 }
 
 // STARTUP OPTIONS

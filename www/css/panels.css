@@ -165,7 +165,7 @@ body:not(.rmwide) #renderer-format-badge {
 	filter:brightness(85%);
 	color:var(--adapttext);
 	font-size:.6em!important;
-    font-weight:500!important;
+	font-weight:500!important;
 	background:var(--adaptbg);
 	border:1px solid var(--adapttext);
 	border-radius:2%;
@@ -203,7 +203,7 @@ body.rmwide #renderer-oformat {
 	position:relative;
 	color:var(--textvariant);
 	font-size:.85em!important;
-    font-weight:500!important;
+	font-weight:500!important;
 }
 body.rmwide #renderer-oformat.ss-npicon:before {
 	content: "";
@@ -757,7 +757,7 @@ img.lib-artistart {
 #inpsrc-style {position:fixed;top:0;left:0;height:100vh;width:100vw;animation:none;transform:translateZ(0);}
 #inpsrc-style {
 	background: linear-gradient(rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.6) 25%, rgba(0, 0, 0, 0.75) 40%, rgba(0, 0, 0, 0.8) 60%, rgba(0, 0, 0, 0.9) 100%);
-    z-index: -1;
+	z-index: -1;
 	display:none;
 }
 #ss-clock, #ss-extra-metadata, #ss-extra-metadata-output-format {display:none;}
@@ -1117,8 +1117,8 @@ body.cv .timeline-thm input[type='range']::-webkit-slider-thumb {
 	height:2.25rem;
 	width:1.25rem;
 	padding: 0 .5rem;
-    /*border: 1px solid var(--textvariant);*/
-    border-radius: .4rem;
+	/*border: 1px solid var(--textvariant);*/
+	border-radius: .4rem;
 	box-shadow: 0px 0px 2px 1px var(--textvariant);
 }
 .busy-spinner-btn svg {stroke:var(--accentxts);height:2.25rem;width:1.25rem;}

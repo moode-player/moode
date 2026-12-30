@@ -65,7 +65,7 @@ switch ($cmd) {
 		if ($data === false) {
 			$data = rbApi('/json/countries', array('hidebroken' => 'true'));
 			array_walk_recursive($data, function(&$item) {
-    			$item = str_replace('The ', '', $item);
+				$item = str_replace('The ', '', $item);
 			});
 			usort($data, function($a, $b) {
 				return $a['name'] <=> $b['name'];
@@ -84,7 +84,7 @@ switch ($cmd) {
 		if ($data === false) {
 			$result = sqlQuery("SELECT name, genre FROM cfg_rbgenres", sqlConnect());
 			usort($result, function($a, $b) {
-    			return $a['name'] <=> $b['name'];
+				return $a['name'] <=> $b['name'];
 			});
 			$data = array();
 			foreach ($result as $row) {

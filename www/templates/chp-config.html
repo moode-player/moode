@@ -9,7 +9,7 @@
 	<h1 class="snd-config">Chip Options</h1>
 
 	<!-- Burr Brown PCM and TAS chips -->
-    <form class="form-horizontal" action="" method="post">
+	<form class="form-horizontal" action="" method="post">
 		<input type="hidden" name="csrf_token" value="$_csrf_token">
 
 		<div class="control-group $_burrbrown_hide">
@@ -24,10 +24,10 @@
 					$_select[digfilter]
 				</select>
 				<span class="config-help-static">
-                	The filter is applied to PCM samples at the oversampling stage.
+					The filter is applied to PCM samples at the oversampling stage.
 					Playback is automatically restarted to make filter change effective.
 					Note that Filter is bypassed if sample rate is 384 kHz.
-                </span>
+				</span>
 			</div>
 
 			<label class="control-label" for="analoggain">Analog gain</label>
@@ -37,7 +37,7 @@
 				</select>
 				<span class="config-help-static">
 					 Analog gain can be set to 0 dB (2-Vrms) or –6 dB (1-Vrms).
-                </span>
+				</span>
 			</div>
 
 			<label class="control-label" for="analogboost">Analog gain boost</label>
@@ -47,7 +47,7 @@
 				</select>
 				<span class="config-help-static">
 					 Analog gain boost can be set to 0 dB (normal amplitude) or .8 dB (10% boosted amplitude).
-               </span>
+				</span>
 			</div>
 		</div>
 
@@ -68,7 +68,7 @@
 					<b>Dual-Stereo: </b>Both DAC's output L/R channels (L/R L/R).<br>
 					<b>Stereo: </b>All freq to Main L/R AND Sub L/R<br>
 					<b>Subwoofer: </b>2.1/2.2 (High freq to main L/R, Low freq to sub L / sub L/R)<br>
-                </span>
+				</span>
 			</div>
 
 			<label class="control-label" for="lowpassfreq">Crossover freq</label>
@@ -79,15 +79,15 @@
 				&nbsp;Hz
 				<span class="config-help-static">
 					Frequency range is 60 - 200 Hz.<br>
-                </span>
+				</span>
 			</div>
 
 			<label class="control-label" for="subwvol">Subwoofer volume</label>
 			<div class="controls">
-                <input class="config-imput-large" type="number" maxlength="3" min="0" max="100" id="subwvol" name="config[subwvol]" value="$subwvol" $_allo_piano_submode_disabled> %
+				<input class="config-imput-large" type="number" maxlength="3" min="0" max="100" id="subwvol" name="config[subwvol]" value="$subwvol" $_allo_piano_submode_disabled> %
 				<span class="config-help-static">
 					Volume range is 0 - 100%.
-                </span>
+				</span>
 			</div>
 		</div>
 
@@ -104,10 +104,10 @@
 					$_select[katana_osf]
 				</select>
 				<span class="config-help-static">
-                	The filter is applied to PCM samples at the oversampling stage.
+					The filter is applied to PCM samples at the oversampling stage.
 					Playback is automatically restarted to make filter change effective.
 					The default is "Apodizing Fast Roll-off".
-                </span>
+				</span>
 			</div>
 
 			<label class="control-label" for="katana-deemphasis">De-emphasis</label>
@@ -117,7 +117,7 @@
 				</select>
 				<span class="config-help-static">
 					 De-emphasis can be set to Bypass, 32, 44.1 or 48 kHz. The default is "Bypass".
-                </span>
+				</span>
 			</div>
 
 			<label class="control-label" for="katana-dop">DSD over PCM</label>
@@ -127,7 +127,7 @@
 				</select>
 				<span class="config-help-static">
 					 Turn On/Off support for DSD over PCM (DoP) protocol. The default is "On"
-               </span>
+				</span>
 			</div>
 		</div>
 
@@ -145,7 +145,7 @@
 				</select>
 				<span class="config-help-static">
 					The default is "Off".
-                </span>
+				</span>
 			</div>
 
 			<label class="control-label" for="boss2-filter-speed">Filter speed</label>
@@ -155,7 +155,7 @@
 				</select>
 				<span class="config-help-static">
 					The default is "Fast".
-                </span>
+				</span>
 			</div>
 
 			<label class="control-label" for="boss2-highpass-filter">High pass filter</label>
@@ -165,7 +165,7 @@
 				</select>
 				<span class="config-help-static">
 					The default is "On".
-                </span>
+				</span>
 			</div>
 
 			<label class="control-label" for="boss2-nonosf-emulate">Emulate NOS</label>
@@ -175,7 +175,7 @@
 				</select>
 				<span class="config-help-static">
 					Emulate Non-Oversampling (NOS). The default is "Off".
-                </span>
+				</span>
 			</div>
 
 			<label class="control-label" for="boss2-phase-compensation">Phase compensation</label>
@@ -185,7 +185,7 @@
 				</select>
 				<span class="config-help-static">
 					The default is "Off".
-                </span>
+				</span>
 			</div>
 
 			<label class="control-label" for="boss2-hv-enable">HV enable</label>
@@ -195,7 +195,7 @@
 				</select>
 				<span class="config-help-static">
 					Analog output voltage. The default is "1.7 vrms".
-                </span>
+				</span>
 			</div>
 
 			<!-- NOTE: this volume is automatically sync'd with master volume in worker.php event loop
@@ -204,7 +204,7 @@
 				<input id="boss2-dop-volume" class="config-input-large" type="number" maxlength="3" min="0" max="100" id="subwvol" name="config[boss2_dop_volume]" value="$boss2_dop_volume"> %
 				<span class="config-help-static">
 					The volume range is 0 - 100%.
-                </span>
+				</span>
 			</div-->
 		</div>
 
@@ -221,10 +221,10 @@
 					$_select[audiophonics_q2m_osf]
 				</select>
 				<span class="config-help-static">
-                	The filter is applied to PCM samples at the oversampling stage.
+					The filter is applied to PCM samples at the oversampling stage.
 					Playback is automatically restarted to make filter change effective.
 					The default filter is "brick wall".
-                </span>
+				</span>
 			</div>
 
 			<!-- NOTE: This option is handled in the Source Select screen -->
@@ -235,7 +235,7 @@
 				</select>
 				<span class="config-help-static">
 					The default is "I2S".
-                </span>
+				</span>
 			</div>
 		</div>
 
@@ -252,10 +252,10 @@
 					$_select[iancanada_q2m_osf]
 				</select>
 				<span class="config-help-static">
-                	The filter is applied to PCM samples at the oversampling stage.
+					The filter is applied to PCM samples at the oversampling stage.
 					Playback is automatically restarted to make filter change effective.
 					The default filter is "brick wall".
-                </span>
+				</span>
 			</div>
 		</div>
 
@@ -272,8 +272,8 @@
 					$_select[merus_ma12070p_pmp]
 				</select>
 				<span class="config-help-static">
-                	The MA12070P provides different power mode profiles for operating the internal amplifiers. They define optimal settings of the amplifier for the intended application. The power mode profile selection affects various parameters such as switching frequency, modulation scheme and loop-gain, thus providing flexibility in design tradeoffs such as audio performance, power loss and EMI.
-                </span>
+					The MA12070P provides different power mode profiles for operating the internal amplifiers. They define optimal settings of the amplifier for the intended application. The power mode profile selection affects various parameters such as switching frequency, modulation scheme and loop-gain, thus providing flexibility in design tradeoffs such as audio performance, power loss and EMI.
+				</span>
 			</div>
 		</div>
 	</form>

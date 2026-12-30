@@ -20,7 +20,7 @@ fi
 # Set keyboard layout
 if [[ $1 = "set-keyboard" ]]; then
 	sed -i "/XKBLAYOUT=/c\XKBLAYOUT=\"$2\"" /etc/default/keyboard
-    exit
+	exit
 fi
 
 if [[ $1 = "chg-name" ]]; then
@@ -219,7 +219,7 @@ if [[ $1 = "check-dir" ]]; then
 	if [ -d "$2" ]; then
 		echo "exists"
 	fi
-    exit
+	exit
 fi
 
 # Clear chrome browser cache
@@ -227,7 +227,7 @@ if [[ $1 = "clearbrcache" ]]; then
 	rm -rf "/home/$HOME_DIR/.cache/chromium"
 	# NOTE: This deletes any 3rd party extensions like xontab but it more effectively clears cache corruption
 	rm -rf "/home/$HOME_DIR/.config/chromium/Default"
-    exit
+	exit
 fi
 
 # Get OS info

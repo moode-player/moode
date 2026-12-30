@@ -21,22 +21,22 @@ switch ($_GET['cmd']) {
 	case 'disconnect_renderer':
 		// Squeezelite, Plexamp and trx-rx hog the audio output so need to be turned off in order to released it
 		phpSession('open');
-	 	if ($_POST['job'] == 'slsvc') {
-	 		phpSession('write', 'slsvc', '0');
+		if ($_POST['job'] == 'slsvc') {
+			phpSession('write', 'slsvc', '0');
 		} else if ($_POST['job'] == 'pasvc') {
-	 		phpSession('write', 'pasvc', '0');
-	 	} else if ($_POST['job'] == 'multiroom_rx') {
-	 		phpSession('write', 'multiroom_rx', 'Off');
-	 	}
+			phpSession('write', 'pasvc', '0');
+		} else if ($_POST['job'] == 'multiroom_rx') {
+			phpSession('write', 'multiroom_rx', 'Off');
+		}
 		phpSession('close');
 
-	 	// AirPlay, Spotify Connect, Qobuz Connect, Spotify Soloist and RoonBridge are session based, they can be restarted to effect a disconnect
-	 	// NOTE: 'disconnect_renderer' is passed to worker so MPD play can be resumed if indicated
-	 	if (submitJob($_POST['job'], $_GET['cmd'])) {
-	 		echo json_encode('job submitted');
-	 	} else {
-	 		echo json_encode('worker busy');
-	 	}
+		// AirPlay, Spotify Connect, Qobuz Connect, Spotify Soloist and RoonBridge are session based, they can be restarted to effect a disconnect
+		// NOTE: 'disconnect_renderer' is passed to worker so MPD play can be resumed if indicated
+		if (submitJob($_POST['job'], $_GET['cmd'])) {
+			echo json_encode('job submitted');
+		} else {
+			echo json_encode('worker busy');
+		}
 		break;
 	// Metadata files are in JSON format
 	// Return is string '"{"0": "cmd", "key1": "value1", ..., "keyN": "valueN"}"'

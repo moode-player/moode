@@ -7,20 +7,20 @@
 // Some general UI pack related JS
 
 $(function () {
-    // Custom selects
-    //$("select").dropkick();
+	// Custom selects
+	//$("select").dropkick();
 	$("select").selectpicker();
 });
 
 $(document).ready(function() {
-    $(".btn-group a").click(function() {
-        $(this).siblings().removeClass("active");
-        $(this).addClass("active");
-    });
+	$(".btn-group a").click(function() {
+		$(this).siblings().removeClass("active");
+		$(this).addClass("active");
+	});
 
-    // Disable link click not scroll top
-    $("a[href='#']").click(function() {
-        return false
-    });
+	// Disable link click not scroll top
+	$("a[href='#']").click(function() {
+		return false
+	});
 
 });

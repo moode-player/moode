@@ -10,10 +10,10 @@
 
 	<!-- TEMPLATE -->
 
-    <form class="form-horizontal" action="" method="post">
+	<form class="form-horizontal" action="" method="post">
 		<input type="hidden" name="csrf_token" value="$_csrf_token">
 
-    	<legend>Settings
+		<legend>Settings
 			<button class="legend-config btn btn-medium btn-primary btn-submit" type="submit" name="save" value="1">Save</button>
 		</legend>
 
@@ -43,7 +43,7 @@
 				<a aria-label="Help" class="config-info-toggle" data-cmd="info-dither" href="#notarget"><i class="fa-regular fa-sharp fa-info-circle"></i></a>
 				<span id="info-dither" class="config-help-info">
 					The Automatic setting defaults to using Triangular for formats S16, S24, S24_3 and None for all other formats.
-                </span>
+				</span>
 			</div>
 
 
@@ -62,7 +62,7 @@
 				<a aria-label="Help" class="config-info-toggle" data-cmd="info-volume-range" href="#notarget"><i class="fa-regular fa-sharp fa-info-circle"></i></a>
 				<span id="info-volume-range" class="config-help-info">
 					Range of the volume control in dB from 0-100. Default is 60. This setting is used to adjust the steepness of the volume curve and influences the usable range of the volume slider.
-                </span>
+				</span>
 			</div>
 
 			<label class="control-label" for="initial-volume">Initial volume</label>
@@ -71,7 +71,7 @@
 				<a aria-label="Help" class="config-info-toggle" data-cmd="info-initial-volume" href="#notarget"><i class="fa-regular fa-sharp fa-info-circle"></i></a>
 				<span id="info-initial-volume" class="config-help-info">
 					Initial volume in % from 5 - 100.
-                </span>
+				</span>
 			</div>
 
 			<div class="config-horiz-rule">Volume normalization</div>
@@ -107,7 +107,7 @@
 				<a aria-label="Help" class="config-info-toggle" data-cmd="info-normalization-pregain" href="#notarget"><i class="fa-regular fa-sharp fa-info-circle"></i></a>
 				<span id="info-normalization-pregain" class="config-help-info">
 					Volume boost in dB from -10 to 10. Default is 0 dB.
-                </span>
+				</span>
 			</div>
 
 			<label class="control-label" for="normalization-threshold">Threshold</label>
@@ -116,7 +116,7 @@
 				<a aria-label="Help" class="config-info-toggle" data-cmd="info-normalization-threshold" href="#notarget"><i class="fa-regular fa-sharp fa-info-circle"></i></a>
 				<span id="info-normalization-threshold" class="config-help-info">
 					Threshold in dBFS to prevent clipping. Default is -2.0 dBFS.
-                </span>
+				</span>
 			</div>
 
 			<label class="control-label" for="normalization-attack">Attack</label>
@@ -125,7 +125,7 @@
 				<a aria-label="Help" class="config-info-toggle" data-cmd="info-normalization-attack" href="#notarget"><i class="fa-regular fa-sharp fa-info-circle"></i></a>
 				<span id="info-normalization-attack" class="config-help-info">
 					Attack time in milliseconds in which the dynamic limiter is reducing gain. Default is 5 ms.
-                </span>
+				</span>
 			</div>
 
 			<label class="control-label" for="normalization-release">Release</label>
@@ -134,7 +134,7 @@
 				<a aria-label="Help" class="config-info-toggle" data-cmd="info-normalization-release" href="#notarget"><i class="fa-regular fa-sharp fa-info-circle"></i></a>
 				<span id="info-normalization-release" class="config-help-info">
 					Release or decay time in milliseconds in which the dynamic limiter is restoring gain. Default is 100 ms.
-                </span>
+				</span>
 			</div>
 
 			<label class="control-label" for="normalization-knee">Knee</label>
@@ -143,7 +143,7 @@
 				<a aria-label="Help" class="config-info-toggle" data-cmd="info-normalization-knee" href="#notarget"><i class="fa-regular fa-sharp fa-info-circle"></i></a>
 				<span id="info-normalization-knee" class="config-help-info">
 					Knee steepness of the dynamic limiter. Default is 1.0.
-                </span>
+				</span>
 			</div>
 
 			<div class="config-horiz-rule">Other options</div>

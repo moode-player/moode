@@ -2213,11 +2213,11 @@ function chkBtActive() {
 
 			// Local volume (set to max)
 			if ($_SESSION['alsavolume'] != 'none') {
-		        setALSAVolTo0dB($_SESSION['alsavolume_max_bt']);
+				setALSAVolTo0dB($_SESSION['alsavolume_max_bt']);
 			}
-	        if ($_SESSION['camilladsp'] != 'off') {
-	            CamillaDSP::setCDSPVolTo0dB($_SESSION['cdspvolume_max_bt'] . '.0', true);
-	        }
+			if ($_SESSION['camilladsp'] != 'off') {
+				CamillaDSP::setCDSPVolTo0dB($_SESSION['cdspvolume_max_bt'] . '.0', true);
+			}
 
 			// Multiroom receivers
 			if ($_SESSION['multiroom_tx'] == 'On') {
@@ -2252,11 +2252,11 @@ function chkBtActive() {
 			stopBtMeta();
 
 			// Local volume
-	        if ($_SESSION['camilladsp'] != 'off') {
+			if ($_SESSION['camilladsp'] != 'off') {
 				if ($_SESSION['alsavolume'] != 'none') {
-			        setALSAVolTo0dB($_SESSION['alsavolume_max']);
+					setALSAVolTo0dB($_SESSION['alsavolume_max']);
 				}
-	        }
+			}
 			sysCmd('/var/www/util/vol.sh -restore'); // Also restores CamillaDSP volume
 
 			// Multiroom receivers
@@ -2392,7 +2392,7 @@ function chkPaActive() {
 			$GLOBALS['scnsaver_timeout'] = $_SESSION['scnsaver_timeout'];
 			sendFECmd('paactive1');
 			if ($_SESSION['alsavolume'] != 'none') {
-		        setALSAVolTo0dB($_SESSION['alsavolume_max_pa']);
+				setALSAVolTo0dB($_SESSION['alsavolume_max_pa']);
 			}
 		}
 	} else {
@@ -2804,7 +2804,7 @@ function updExtMetaFile() {
 			fwrite($fh, $data);
 			fclose($fh);
 			rename(CURRENTSONG_TXT_TMP, CURRENTSONG_TXT);
-            chmod(CURRENTSONG_TXT, 0666);
+			chmod(CURRENTSONG_TXT, 0666);
 		}
 	} else {
 		//workerLog('worker: MPD active');
@@ -2855,7 +2855,7 @@ function updExtMetaFile() {
 				fwrite($fh, $data);
 				fclose($fh);
 				rename(CURRENTSONG_TXT_TMP, CURRENTSONG_TXT);
-	            chmod(CURRENTSONG_TXT, 0666);
+				chmod(CURRENTSONG_TXT, 0666);
 			}
 		}
 	}
@@ -2936,12 +2936,12 @@ function updPlayHistory() {
 		if ($title != '' && $title != $_SESSION['phistsong']) {
 			$_SESSION['phistsong'] = $title; // Store title as-is
 			$historyItem = '<li class="playhistory-item"><div>' . date('Y-m-d H:i') . $searchurl . htmlEsc($title) . '</div><span>' . htmlEsc($artist) . ' - ' . htmlEsc($album) . '</span></li>';
-	        if (false === $fh = fopen(PLAY_HISTORY_LOG, 'a')) {
-	            workerLog('worker: addPlayHistoryItem(): File open failed on ' . PLAY_HISTORY_LOG);
-	        } else {
-	            fwrite($fh, $historyItem . "\n");
-	        	fclose($fh);
-	        }
+			if (false === $fh = fopen(PLAY_HISTORY_LOG, 'a')) {
+				workerLog('worker: addPlayHistoryItem(): File open failed on ' . PLAY_HISTORY_LOG);
+			} else {
+				fwrite($fh, $historyItem . "\n");
+				fclose($fh);
+			}
 		}
 	}
 }

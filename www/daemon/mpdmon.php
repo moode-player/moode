@@ -48,7 +48,7 @@ while (true) {
 			fseek($fh, $logSize);
 
 			// Read log messages and check for match
-		    while ($data = fgets($fh)) {
+			while ($data = fgets($fh)) {
 				//workerLog($data);
 				if (strpos($data, $logMessage) !== false) {
 					$msgCount++;

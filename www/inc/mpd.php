@@ -16,9 +16,9 @@ require_once __DIR__ . '/sql.php';
 
 // NOTE: Session vars and cfg_mpd updates should be made upstream before this function is called
 function updMpdConf() {
-    $data  = "#########################################\n";
-    $data .= "# This file is managed by moOde          \n";
-    $data .= "#########################################\n\n";
+	$data  = "#########################################\n";
+	$data .= "# This file is managed by moOde          \n";
+	$data .= "#########################################\n\n";
 
 	$cfgMpd = sqlQuery("SELECT param, value FROM cfg_mpd WHERE value!=''", sqlConnect());
 
@@ -33,9 +33,9 @@ function updMpdConf() {
 			case 'stop_dsd_silence':
 				$stopDsdSilence = $cfg['value'];
 				break;
-            case 'close_on_pause':
-                $closeOnPause = $cfg['value'];
-                break;
+			case 'close_on_pause':
+				$closeOnPause = $cfg['value'];
+				break;
 			case 'mixer_type':
 				$mixerType = $cfg['value'];
 				break;
@@ -94,13 +94,13 @@ function updMpdConf() {
 			case 'selective_resample_mode':
 				$data .= $cfg['value'] != '0' ? $cfg['param'] . " \"" . $cfg['value'] . "\"\n" : '';
 				break;
-            case 'proxy':
+			case 'proxy':
 				$proxy = $cfg['value'];
 				break;
-            case 'proxy_user':
+			case 'proxy_user':
 				$proxyUser = $cfg['value'];
 				break;
-            case 'proxy_password':
+			case 'proxy_password':
 				$proxyPassword = $cfg['value'];
 				break;
 			// Default param handling
@@ -112,34 +112,34 @@ function updMpdConf() {
 		}
 	}
 
-    // MPD mixer type
-    $outputIface = getAudioOutputIface($_SESSION['cardnum']);
+	// MPD mixer type
+	$outputIface = getAudioOutputIface($_SESSION['cardnum']);
 	if ($_SESSION['alsavolume'] == 'none') {
-        if ($outputIface == AO_USB ||
-            $outputIface == AO_HDMI ||
-            $outputIface == AO_TRXSEND ||
-            $mixerType == 'null' || // CamillaDSP
-            $mixerType == 'none') { // Fixed (0dB)
-            // NOP: Leave mixer type as-is
-        } else {
-            // Revert to software mixer
-    		$mixerType = 'software';
-    		$result = sqlQuery("UPDATE cfg_mpd SET value='software' WHERE param='mixer_type'", sqlConnect());
-        }
+		if ($outputIface == AO_USB ||
+			$outputIface == AO_HDMI ||
+			$outputIface == AO_TRXSEND ||
+			$mixerType == 'null' || // CamillaDSP
+			$mixerType == 'none') { // Fixed (0dB)
+			// NOP: Leave mixer type as-is
+		} else {
+			// Revert to software mixer
+			$mixerType = 'software';
+			$result = sqlQuery("UPDATE cfg_mpd SET value='software' WHERE param='mixer_type'", sqlConnect());
+		}
 	}
 	phpSession('write', 'mpdmixer', $mixerType);
 
-    // Ensure mpdmixer_local = mpdmixer
-    if ($_SESSION['audioout'] == 'Local') {
-        phpSession('write', 'mpdmixer_local', $mixerType);
-    }
+	// Ensure mpdmixer_local = mpdmixer
+	if ($_SESSION['audioout'] == 'Local') {
+		phpSession('write', 'mpdmixer_local', $mixerType);
+	}
 
-    // Hardware mixer (if any)
-    if ($outputIface == AO_TRXSEND || $_SESSION['alsa_output_mode'] != 'iec958') {
-        $hwMixer = 'hw:' . $cardNum;
-    } else {
-        $hwMixer = getAlsaIEC958Device();
-    }
+	// Hardware mixer (if any)
+	if ($outputIface == AO_TRXSEND || $_SESSION['alsa_output_mode'] != 'iec958') {
+		$hwMixer = 'hw:' . $cardNum;
+	} else {
+		$hwMixer = getAlsaIEC958Device();
+	}
 
 	// Input
 	$data .= "max_connections \"128\"\n";
@@ -150,9 +150,9 @@ function updMpdConf() {
 	$data .= "}\n\n";
 	$data .= "input {\n";
 	$data .= "plugin \"curl\"\n";
-    $data .= "proxy \"" . $proxy . "\"\n";
-    $data .= "proxy_user \"" . $proxyUser . "\"\n";
-    $data .= "proxy_password \"" . $proxyPassword . "\"\n";
+	$data .= "proxy \"" . $proxy . "\"\n";
+	$data .= "proxy_user \"" . $proxyUser . "\"\n";
+	$data .= "proxy_password \"" . $proxyPassword . "\"\n";
 	$data .= "}\n\n";
 
 	// Input cache
@@ -169,11 +169,11 @@ function updMpdConf() {
 	$data .= "threads \"" . $soxMultithreading . "\"\n";
 	if ($soxQuality == 'custom') {
 		$data .= "precision \"" . $soxPrecision . "\"\n";
-	    $data .= "phase_response \"" . $soxPhaseResponse . "\"\n";
-	    $data .= "passband_end \"" . $soxPassbandEnd . "\"\n";
-	    $data .= "stopband_begin \"" . $soxStopbandBegin . "\"\n";
-	    $data .= "attenuation \"" . $soxAttenuation . "\"\n";
-	    $data .= "flags \"" . $soxFlags . "\"\n";
+		$data .= "phase_response \"" . $soxPhaseResponse . "\"\n";
+		$data .= "passband_end \"" . $soxPassbandEnd . "\"\n";
+		$data .= "stopband_begin \"" . $soxStopbandBegin . "\"\n";
+		$data .= "attenuation \"" . $soxAttenuation . "\"\n";
+		$data .= "flags \"" . $soxFlags . "\"\n";
 	}
 	$data .= "}\n\n";
 
@@ -185,13 +185,13 @@ function updMpdConf() {
 	$data .= "device \"_audioout\"\n";
 	$data .= "mixer_type \"" . $mixerType . "\"\n";
 	$data .= $mixerType == 'hardware' ?
-        "mixer_control \"" . $_SESSION['amixname'] . "\"\n" .
-        "mixer_device \"" . $hwMixer . "\"\n" .
-        "mixer_index \"0\"\n" :
-        '';
+		"mixer_control \"" . $_SESSION['amixname'] . "\"\n" .
+		"mixer_device \"" . $hwMixer . "\"\n" .
+		"mixer_index \"0\"\n" :
+		'';
 	$data .= "dop \"" . $dop . "\"\n";
 	$data .= "stop_dsd_silence \"" . $stopDsdSilence . "\"\n";
-    $data .= "close_on_pause \"" . $closeOnPause . "\"\n";
+	$data .= "close_on_pause \"" . $closeOnPause . "\"\n";
 	$data .= $bufferTime == $bufferTimeDefault ? '' : "buffer_time \"" . $bufferTime . "\"\n";
 	// Multiroom sender: convert to the fixed format that trx-tx reads
 	$data .= $outputIface == AO_TRXSEND ? "format \"48000:16:2\"\n" : '';
@@ -223,7 +223,7 @@ function updMpdConf() {
 		include '/var/www/inc/recorder-mpd.php';
 	}
 
-    // Developer tweak for maintaining custom mpd.conf settings
+	// Developer tweak for maintaining custom mpd.conf settings
 	if ($_SESSION['feat_bitmask'] & FEAT_DEVTWEAKS) {
 		$fh = fopen('/etc/mpd.moode.conf', 'w');
 		fwrite($fh, $data);
@@ -240,41 +240,41 @@ function updMpdConf() {
 	updDspAndBtInConfs($cardNum, $_SESSION['alsa_output_mode']);
 	updPeppyConfs($cardNum, $_SESSION['alsa_output_mode']);
 
-    // Update output device cache
-    updOutputDeviceCache($_SESSION['adevname']);
+	// Update output device cache
+	updOutputDeviceCache($_SESSION['adevname']);
 }
 
 // Change to different MPD mixer type
 function changeMPDMixer($mixer) {
-    //workerLog('changeMPDMixer(): mixer=' . $mixer);
+	//workerLog('changeMPDMixer(): mixer=' . $mixer);
 	$mixerType = $mixer == 'camilladsp' ? 'null' : $mixer;
 
 	sqlUpdate('cfg_mpd', sqlConnect(), 'mixer_type', $mixerType);
 	phpSession('write', 'mpdmixer', $mixerType);
 	if ($_SESSION['alsavolume'] != 'none' && $mixerType != 'hardware') {
-        setALSAVolTo0dB($_SESSION['alsavolume_max']);
+		setALSAVolTo0dB($_SESSION['alsavolume_max']);
 	}
-    if ($_SESSION['camilladsp'] != 'off') {
-        if ($mixer == 'camilladsp') {
-            CamillaDSP::setCDSPVolToKnob();
-        } else {
-            CamillaDSP::setCDSPVolTo0dB();
-        }
-    }
+	if ($_SESSION['camilladsp'] != 'off') {
+		if ($mixer == 'camilladsp') {
+			CamillaDSP::setCDSPVolToKnob();
+		} else {
+			CamillaDSP::setCDSPVolTo0dB();
+		}
+	}
 
 	updMpdConf();
 }
 
 // Ensure valid mpd output config
 function configMpdOutput() {
-    $mpdOutput = $_SESSION['audioout'] == 'Bluetooth' ? ALSA_BLUETOOTH : ALSA_DEFAULT;
+	$mpdOutput = $_SESSION['audioout'] == 'Bluetooth' ? ALSA_BLUETOOTH : ALSA_DEFAULT;
 	return $mpdOutput;
 }
 
 // Get MPD ouputs for logging
 function getMpdOutputs($sock) {
-    sendMpdCmd($sock, 'outputs');
-    $resp = readMpdResp($sock);
+	sendMpdCmd($sock, 'outputs');
+	$resp = readMpdResp($sock);
 
 	$array = array();
 	$line = strtok($resp, "\n");
@@ -287,15 +287,15 @@ function getMpdOutputs($sock) {
 			//$array[$id] = 'MPD output ' . ($id + 1) . ' ';
 		}
 		if ($element == 'outputname') {
-            if ($value == 'ALSA Default') {
-                $value = 'ALSA Default:   ';
-            } else if ($value == 'ALSA Bluetooth') {
-                $value = 'ALSA Bluetooth: ';
-            } else if ($value == 'HTTP Server') {
-                $value = 'HTTP Server:    ';
-            } else if ($value == 'Stream Recorder') {
-                $value = 'recorder:       ';
-            }
+			if ($value == 'ALSA Default') {
+				$value = 'ALSA Default:   ';
+			} else if ($value == 'ALSA Bluetooth') {
+				$value = 'ALSA Bluetooth: ';
+			} else if ($value == 'HTTP Server') {
+				$value = 'HTTP Server:    ';
+			} else if ($value == 'Stream Recorder') {
+				$value = 'recorder:       ';
+			}
 			$array[$id] .= $value;
 		}
 		if ($element == 'outputenabled') {
@@ -395,18 +395,18 @@ function sendMpdCmd($sock, $cmd) {
 	fputs($sock, $cmd . "\n");
 }
 function chainMpdCmds($sock, $cmds) {
-    if ($cmds[0] == 'clear') {
-        sendMpdCmd($sock, 'clear');
-        $resp = readMpdResp($sock);
-        array_shift($cmds); // Remove element 0
-    }
+	if ($cmds[0] == 'clear') {
+		sendMpdCmd($sock, 'clear');
+		$resp = readMpdResp($sock);
+		array_shift($cmds); // Remove element 0
+	}
 
-    sendMpdCmd($sock, 'command_list_begin');
-    foreach ($cmds as $cmd) {
-        sendMpdCmd($sock, $cmd);
-    }
-    sendMpdCmd($sock, 'command_list_end');
-    $resp = readMpdResp($sock);
+	sendMpdCmd($sock, 'command_list_begin');
+	foreach ($cmds as $cmd) {
+		sendMpdCmd($sock, $cmd);
+	}
+	sendMpdCmd($sock, 'command_list_end');
+	$resp = readMpdResp($sock);
 }
 
 // Get MPD status and stats
@@ -528,16 +528,16 @@ function formatMpdStatus($resp) {
 		// dsd64:2, 44100:24:2
 	 	$audioFormat = explode(':', $status['audio']);
 
-        // Format
-        $status['audio_format'] = strpos($audioFormat[0], 'dsd') !== false ? strtoupper($audioFormat[0]) : 'PCM';
+		// Format
+		$status['audio_format'] = strpos($audioFormat[0], 'dsd') !== false ? strtoupper($audioFormat[0]) : 'PCM';
 
-        // Sample rate
+		// Sample rate
 	 	$status['audio_sample_rate'] = formatRate($audioFormat[0]);
 
 		// Bit depth
 		if ($status['audio_format'] != 'PCM') {
 			// DSD
-            $status['audio_sample_depth'] = '1';
+			$status['audio_sample_depth'] = '1';
 		} else {
 			// Workaround for AAC files that show "f" for bit depth, assume decoded to 24 bit
 		 	$status['audio_sample_depth'] = $audioFormat[1] == 'f' ? '24' : $audioFormat[1];
@@ -545,7 +545,7 @@ function formatMpdStatus($resp) {
 
 	 	// Channels
 	 	if ($status['audio_format'] != 'PCM') {
-            // DSD
+			// DSD
 	 		$status['audio_channels'] = formatChannels($audioFormat[1]);
 	 	} else {
 		 	$status['audio_channels'] = formatChannels($audioFormat[2]);
@@ -600,8 +600,8 @@ function formatMpdQueryResults($resp) {
 					$array[$idx]['playlist'] = $value;
 				}
 			} else {
-                $value = htmlEsc($value);
-                $array[$idx][$element] = $value;
+				$value = htmlEsc($value);
+				$array[$idx][$element] = $value;
 				$array[$idx]['TimeMMSS'] = formatSongTime($array[$idx]['Time']);
 			}
 
@@ -611,8 +611,8 @@ function formatMpdQueryResults($resp) {
 		// Put dirs on top
 		if (isset($dirIdx) && isset($array[0]['file']) ) {
 			$files = array_slice($array, 0, -$dirIdx);
-            $dirs = array_slice($array, -$dirIdx);
-            $array = array_merge($dirs, $files);
+			$dirs = array_slice($array, -$dirIdx);
+			$array = array_merge($dirs, $files);
 		}
 	}
 
@@ -890,7 +890,7 @@ function enhanceMetadata($current, $sock, $caller = '') {
 				$format[2] = $result[2]; // channels
 			} else { // Song file
 				sendMpdCmd($sock, 'lsinfo "' . escapeDblQuotes($song['file']) . '"');
-    			$songData = parseDelimFile(readMpdResp($sock), ': ');
+				$songData = parseDelimFile(readMpdResp($sock), ': ');
 				// [0] rate, [1] bits, [2] channels
 				$format = explode(':', $songData['Format']);
 			}
@@ -999,9 +999,9 @@ function getCoverHash($file) {
 	$ext = getSongFileExt($file);
 
 	if (substr($file, 0, 4) != 'http' &&  $ext != 'dsf' && $ext != 'dff') {
-        // PCM song files only
-    	phpSession('open_ro');
-    	$searchPriority = $_SESSION['library_covsearchpri'];
+		// PCM song files only
+		phpSession('open_ro');
+		$searchPriority = $_SESSION['library_covsearchpri'];
 
 		$path = MPD_MUSICROOT . $file;
 		$path = ensureAudioFile($path);
@@ -1035,8 +1035,8 @@ function getCoverHash($file) {
 			}
 		}
 	} else {
-        // This is so the front-end detects a change in the cover hash
-        $hash = rand();
+		// This is so the front-end detects a change in the cover hash
+		$hash = rand();
 	}
 
 	return $hash;
@@ -1107,25 +1107,25 @@ function getHash($path) {
 			}
 			break;
 
-        case 'm4a':
-            require_once __DIR__ . '/Zend/Media/Iso14496.php';
-            try {
-                $iso14496 = new Zend_Media_Iso14496($path, array('hash_only' => true));
-                $picture = $iso14496->moov->udta->meta->ilst->covr;
-                $mime = ($picture->getFlags() & Zend_Media_Iso14496_Box_Data::JPEG) == Zend_Media_Iso14496_Box_Data::JPEG
-                    ? 'image/jpeg'
-                    : (
-                        ($picture->getFlags() & Zend_Media_Iso14496_Box_Data::PNG) == Zend_Media_Iso14496_Box_Data::PNG
-                        ? 'image/png'
-                        : null
-                    );
-                if ($mime) {
-                    $hash = rtnHash($mime, md5($picture->getValue()));
-                }
-            } catch (Zend_Media_Iso14496_Exception $e) {
+		case 'm4a':
+			require_once __DIR__ . '/Zend/Media/Iso14496.php';
+			try {
+				$iso14496 = new Zend_Media_Iso14496($path, array('hash_only' => true));
+				$picture = $iso14496->moov->udta->meta->ilst->covr;
+				$mime = ($picture->getFlags() & Zend_Media_Iso14496_Box_Data::JPEG) == Zend_Media_Iso14496_Box_Data::JPEG
+					? 'image/jpeg'
+					: (
+						($picture->getFlags() & Zend_Media_Iso14496_Box_Data::PNG) == Zend_Media_Iso14496_Box_Data::PNG
+						? 'image/png'
+						: null
+					);
+				if ($mime) {
+					$hash = rtnHash($mime, md5($picture->getValue()));
+				}
+			} catch (Zend_Media_Iso14496_Exception $e) {
 				//workerLog('getCoverHash(): Zend media exception: ' . $e->getMessage());
-            }
-            break;
+			}
+			break;
 	}
 
 	return $hash;

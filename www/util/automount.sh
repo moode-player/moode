@@ -64,5 +64,5 @@ if [[ $1 = "remove_mount_udisks" ]]; then
 	sed -i '/^$/d' /etc/exports
 	restart_nfs_if_on ${SQLDB}
 
-    exit 0
+	exit 0
 fi

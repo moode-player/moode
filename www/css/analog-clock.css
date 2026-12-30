@@ -8,125 +8,125 @@
 */
 
  .analog-clock {
-    --faceRadius: calc((75vh - 6.4rem) / 2);
-    --faceWidth: calc(var(--faceRadius) * 2);
-    --faceHeight: calc(var(--faceRadius) * 2);
-    --fore_color: #ddd;/*var(--textvariant);*/
-    --seconds_color: rgba(192, 57, 43, .85);
+	--faceRadius: calc((75vh - 6.4rem) / 2);
+	--faceWidth: calc(var(--faceRadius) * 2);
+	--faceHeight: calc(var(--faceRadius) * 2);
+	--fore_color: #ddd;/*var(--textvariant);*/
+	--seconds_color: rgba(192, 57, 43, .85);
 
-    --hand_hm_t: 3px;
-    --hand_s_t: 6vh;
-    --hand_h_w: 4px;
-    --hand_h_h: calc((var(--faceRadius) / 8 * 7 + var(--hand_hm_t))*0.6);
-    --hand_m_w: 4px;
-    --hand_m_h: calc((var(--faceRadius) / 8 * 7 + var(--hand_hm_t))*0.9);
-    --hand_s_w: 3px;
-    --hand_s_h: calc((var(--faceRadius) / 8 * 7 + var(--hand_s_t))*0.95);
+	--hand_hm_t: 3px;
+	--hand_s_t: 6vh;
+	--hand_h_w: 4px;
+	--hand_h_h: calc((var(--faceRadius) / 8 * 7 + var(--hand_hm_t))*0.6);
+	--hand_m_w: 4px;
+	--hand_m_h: calc((var(--faceRadius) / 8 * 7 + var(--hand_hm_t))*0.9);
+	--hand_s_w: 3px;
+	--hand_s_h: calc((var(--faceRadius) / 8 * 7 + var(--hand_s_t))*0.95);
 
-    --tick_bar_w: 2px;
-    --tick_bar_h: 3vh;
-    --tick_num_h: calc(var(--faceRadius) / 8);
+	--tick_bar_w: 2px;
+	--tick_bar_h: 3vh;
+	--tick_num_h: calc(var(--faceRadius) / 8);
 
-    width: var(--faceWidth);
-    height: var(--faceHeight);
-    left: 50%;
-    transform: translateX(-50%);
-    background-color: inherit;
-    border: none;
-    cursor: pointer;
-    position: relative;
+	width: var(--faceWidth);
+	height: var(--faceHeight);
+	left: 50%;
+	transform: translateX(-50%);
+	background-color: inherit;
+	border: none;
+	cursor: pointer;
+	position: relative;
 }
 
 .analog-clock-face {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
+	width: 100%;
+	height: 100%;
+	border-radius: 50%;
 }
 
 .analog-clock-hand {
-    position: absolute;
-    left: 50%;
-    bottom: calc(50% - var(--hand_hm_t));
-    border-radius: 9px;
-    background-color: var(--fore_color);
+	position: absolute;
+	left: 50%;
+	bottom: calc(50% - var(--hand_hm_t));
+	border-radius: 9px;
+	background-color: var(--fore_color);
 }
 
 .analog-clock-hh {
-    bottom: calc(50% - var(--hand_hm_t));
-    width: var(--hand_h_w);
-    height: var(--hand_h_h);
-    transform-origin: center calc(var(--hand_h_h) - var(--hand_hm_t));
+	bottom: calc(50% - var(--hand_hm_t));
+	width: var(--hand_h_w);
+	height: var(--hand_h_h);
+	transform-origin: center calc(var(--hand_h_h) - var(--hand_hm_t));
 }
 
 .analog-clock-mm {
-    bottom: calc(50% - var(--hand_hm_t));
-    width: var(--hand_m_w);
-    height: var(--hand_m_h);
-    transform-origin: center calc(var(--hand_m_h) - var(--hand_hm_t));
+	bottom: calc(50% - var(--hand_hm_t));
+	width: var(--hand_m_w);
+	height: var(--hand_m_h);
+	transform-origin: center calc(var(--hand_m_h) - var(--hand_hm_t));
 }
 
 .analog-clock-ss {
-    bottom: calc(50% - var(--hand_s_t));
-    width: var(--hand_s_w);
-    height: var(--hand_s_h);
-    transform-origin: center calc(var(--hand_s_h) - var(--hand_s_t));
-    background-color: var(--seconds_color);
+	bottom: calc(50% - var(--hand_s_t));
+	width: var(--hand_s_w);
+	height: var(--hand_s_h);
+	transform-origin: center calc(var(--hand_s_h) - var(--hand_s_t));
+	background-color: var(--seconds_color);
 }
 
 .analog-clock-mm::after,
 .analog-clock-ss::after {
-    content: " ";
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    width: 2.5vh;
-    height: 2.5vh;
-    border-radius: 50%;
-    background-color: inherit;
+	content: " ";
+	position: absolute;
+	top: 100%;
+	left: 50%;
+	width: 2.5vh;
+	height: 2.5vh;
+	border-radius: 50%;
+	background-color: inherit;
 }
 
 .analog-clock-mm::after {
-    transform: translate(-50%, calc(-50% - var(--hand_hm_t)));
+	transform: translate(-50%, calc(-50% - var(--hand_hm_t)));
 }
 
 .analog-clock-ss::after {
-    transform: translate(-50%, calc(-50% - var(--hand_s_t)));
-    opacity: .75;
+	transform: translate(-50%, calc(-50% - var(--hand_s_t)));
+	opacity: .75;
 }
 
 .analog-clock-tick {
-    position: absolute;
-    width: var(--tick_bar_w);
-    height: var(--tick_bar_h);
-    transform-origin: center top;
-    background-color: var(--fore_color);
-    border-radius: 4px;
+	position: absolute;
+	width: var(--tick_bar_w);
+	height: var(--tick_bar_h);
+	transform-origin: center top;
+	background-color: var(--fore_color);
+	border-radius: 4px;
 }
 
 .analog-clock-hnum {
-    position: absolute;
-    width: calc(var(--tick_num_h) * 2);
-    height: var(--tick_num_h);
-    font-size: calc(var(--tick_num_h) * 1.4);
-    line-height: var(--tick_num_h);
-    color: var(--fore_color);
+	position: absolute;
+	width: calc(var(--tick_num_h) * 2);
+	height: var(--tick_num_h);
+	font-size: calc(var(--tick_num_h) * 1.4);
+	line-height: var(--tick_num_h);
+	color: var(--fore_color);
 }
 
 .analog-clock-hnum-12 {
-    text-align: center;
+	text-align: center;
 }
 
 .analog-clock-hnum-3 {
-    transform: translate(-50%,-50%);
-    text-align: right;
+	transform: translate(-50%,-50%);
+	text-align: right;
 }
 
 .analog-clock-hnum-6 {
-    transform: translate(0%,-100%);
-    text-align: center;
+	transform: translate(0%,-100%);
+	text-align: center;
 }
 
 .analog-clock-hnum-9 {
-    transform: translate(50%,-50%);
-    text-align: left;
+	transform: translate(50%,-50%);
+	text-align: left;
 }

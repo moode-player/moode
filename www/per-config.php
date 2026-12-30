@@ -25,19 +25,19 @@ chkVariables($_POST);
 // moOde WebUI
 
 if (isset($_POST['update_local_display'])) {
-    if (isset($_POST['local_display']) && $_POST['local_display'] != $_SESSION['local_display']) {
-        if ($_POST['local_display'] == '1') {
-            submitJob('local_display', $_POST['local_display'], NOTIFY_TITLE_INFO, NOTIFY_MSG_LOCALDISPLAY_STARTING);
+	if (isset($_POST['local_display']) && $_POST['local_display'] != $_SESSION['local_display']) {
+		if ($_POST['local_display'] == '1') {
+			submitJob('local_display', $_POST['local_display'], NOTIFY_TITLE_INFO, NOTIFY_MSG_LOCALDISPLAY_STARTING);
 			phpSession('write', 'local_display', $_POST['local_display']);
-        } else {
+		} else {
 			submitJob('local_display', $_POST['local_display']);
 			phpSession('write', 'local_display', $_POST['local_display']);
-        }
-    }
+		}
+	}
 }
 
 if (isset($_POST['update_local_display_url'])) {
-    if (isset($_POST['local_display_url']) && $_POST['local_display_url'] != $_SESSION['local_display_url']) {
+	if (isset($_POST['local_display_url']) && $_POST['local_display_url'] != $_SESSION['local_display_url']) {
 		if (preg_match("/[^A-Za-z0-9:.\/_-]/", $_POST['local_display_url']) == 1) {
 			$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
 			$_SESSION['notify']['msg'] =  'Invalid input. Only letters, numbers, forward slash, colon, underscore and hyphen are allowed.';
@@ -45,11 +45,11 @@ if (isset($_POST['update_local_display_url'])) {
 			phpSession('write', 'local_display_url', $_POST['local_display_url']);
 			if ($_SESSION['local_display'] == '1') {
 				submitJob('local_display_url', $_POST['local_display_url'], NOTIFY_TITLE_INFO, NAME_LOCALDISPLAY . NOTIFY_MSG_SVC_RESTARTED);
-	        } else {
-	            submitJob('local_display_url', $_POST['local_display_url']);
-	        }
+			} else {
+				submitJob('local_display_url', $_POST['local_display_url']);
+			}
 		}
-    }
+	}
 }
 
 if (isset($_POST['update_toggle_coverview'])) {
@@ -62,14 +62,14 @@ if (isset($_POST['update_restart_local_display'])) {
 }
 
 if (isset($_POST['update_disable_gpu_chromium'])) {
-    if (isset($_POST['disable_gpu_chromium']) && $_POST['disable_gpu_chromium'] != $_SESSION['disable_gpu_chromium']) {
-        $_SESSION['disable_gpu_chromium'] = $_POST['disable_gpu_chromium'];
-        if ($_SESSION['local_display'] == '1') {
-            submitJob('disable_gpu_chromium', $_POST['disable_gpu_chromium'], NOTIFY_TITLE_INFO, NAME_LOCALDISPLAY . NOTIFY_MSG_SVC_RESTARTED);
-        } else {
-            submitJob('disable_gpu_chromium', $_POST['disable_gpu_chromium']);
-        }
-    }
+	if (isset($_POST['disable_gpu_chromium']) && $_POST['disable_gpu_chromium'] != $_SESSION['disable_gpu_chromium']) {
+		$_SESSION['disable_gpu_chromium'] = $_POST['disable_gpu_chromium'];
+		if ($_SESSION['local_display'] == '1') {
+			submitJob('disable_gpu_chromium', $_POST['disable_gpu_chromium'], NOTIFY_TITLE_INFO, NAME_LOCALDISPLAY . NOTIFY_MSG_SVC_RESTARTED);
+		} else {
+			submitJob('disable_gpu_chromium', $_POST['disable_gpu_chromium']);
+		}
+	}
 }
 
 // PeppyMeter
@@ -137,127 +137,127 @@ $displayOn = ($_SESSION['local_display'] == '1' || $_SESSION['peppy_display'] ==
 $displayName = $_SESSION['local_display'] == '1' ? NAME_LOCALDISPLAY : NAME_PEPPYDISPLAY;
 
 if (isset($_POST['update_scn_blank'])) {
-    if (isset($_POST['scn_blank']) && $_POST['scn_blank'] != $_SESSION['scn_blank']) {
+	if (isset($_POST['scn_blank']) && $_POST['scn_blank'] != $_SESSION['scn_blank']) {
 		if (preg_match("/[^A-Za-z0-9]/", $_POST['scn_blank']) == 1) {
 			$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
 			$_SESSION['notify']['msg'] =  'Invalid input. Only letters and numbers are allowed.';
 		} else {
-	        $_SESSION['scn_blank'] = $_POST['scn_blank'];
+			$_SESSION['scn_blank'] = $_POST['scn_blank'];
 			if ($displayOn) {
 				submitJob('scn_blank', $_POST['scn_blank'], NOTIFY_TITLE_INFO, $displayName . NOTIFY_MSG_SVC_RESTARTED);
 			} else {
 				submitJob('scn_blank', $_POST['scn_blank']);
 			}
 		}
-    }
+	}
 }
 
 if (isset($_POST['update_wake_display'])) {
-    if (isset($_POST['wake_display']) && $_POST['wake_display'] != $_SESSION['wake_display']) {
-        phpSession('write', 'wake_display', $_POST['wake_display']);
-    }
+	if (isset($_POST['wake_display']) && $_POST['wake_display'] != $_SESSION['wake_display']) {
+		phpSession('write', 'wake_display', $_POST['wake_display']);
+	}
 }
 
 if (isset($_POST['update_scn_cursor'])) {
-    if (isset($_POST['scn_cursor']) && $_POST['scn_cursor'] != $_SESSION['scn_cursor']) {
-        $_SESSION['scn_cursor'] = $_POST['scn_cursor'];
-        submitJob('scn_cursor', $_POST['scn_cursor'], NOTIFY_TITLE_INFO, NAME_LOCALDISPLAY . NOTIFY_MSG_SVC_RESTARTED);
-    }
+	if (isset($_POST['scn_cursor']) && $_POST['scn_cursor'] != $_SESSION['scn_cursor']) {
+		$_SESSION['scn_cursor'] = $_POST['scn_cursor'];
+		submitJob('scn_cursor', $_POST['scn_cursor'], NOTIFY_TITLE_INFO, NAME_LOCALDISPLAY . NOTIFY_MSG_SVC_RESTARTED);
+	}
 }
 
 if (isset($_POST['update_on_screen_kbd'])) {
-    if (isset($_POST['on_screen_kbd']) && $_POST['on_screen_kbd'] != $_SESSION['on_screen_kbd']) {
+	if (isset($_POST['on_screen_kbd']) && $_POST['on_screen_kbd'] != $_SESSION['on_screen_kbd']) {
 		$_SESSION['on_screen_kbd'] = $_POST['on_screen_kbd'];
-    }
+	}
 }
 
 // HDMI displays
 
 if (isset($_POST['update_hdmi_scn_orient'])) {
-    if (isset($_POST['hdmi_scn_orient']) && $_POST['hdmi_scn_orient'] != $_SESSION['hdmi_scn_orient']) {
-        phpSession('write', 'hdmi_scn_orient', $_POST['hdmi_scn_orient']);
+	if (isset($_POST['hdmi_scn_orient']) && $_POST['hdmi_scn_orient'] != $_SESSION['hdmi_scn_orient']) {
+		phpSession('write', 'hdmi_scn_orient', $_POST['hdmi_scn_orient']);
 		if ($displayOn) {
 			submitJob('hdmi_scn_orient', $_POST['hdmi_scn_orient'], NOTIFY_TITLE_INFO, $displayName . NOTIFY_MSG_SVC_RESTARTED);
 		} else {
 			submitJob('hdmi_scn_orient', $_POST['hdmi_scn_orient']);
 		}
-    }
+	}
 }
 
 if (isset($_POST['update_hdmi_cec'])) {
-    if (isset($_POST['hdmi_cec']) && $_POST['hdmi_cec'] != $_SESSION['hdmi_cec']) {
+	if (isset($_POST['hdmi_cec']) && $_POST['hdmi_cec'] != $_SESSION['hdmi_cec']) {
 		phpSession('write', 'hdmi_cec', $_POST['hdmi_cec']);
-        $_SESSION['notify']['title'] = NOTIFY_TITLE_INFO;
-        $_SESSION['notify']['msg'] = NOTIFY_MSG_SYSTEM_RESTART_REQD;
-    }
+		$_SESSION['notify']['title'] = NOTIFY_TITLE_INFO;
+		$_SESSION['notify']['msg'] = NOTIFY_MSG_SYSTEM_RESTART_REQD;
+	}
 }
 
 if (isset($_POST['update_hdmi_cec_ver'])) {
-    if (isset($_POST['hdmi_cec_ver']) && $_POST['hdmi_cec_ver'] != $_SESSION['hdmi_cec_ver']) {
+	if (isset($_POST['hdmi_cec_ver']) && $_POST['hdmi_cec_ver'] != $_SESSION['hdmi_cec_ver']) {
 		$_SESSION['hdmi_cec_ver'] = $_POST['hdmi_cec_ver'];
-        $_SESSION['notify']['title'] = NOTIFY_TITLE_INFO;
-        $_SESSION['notify']['msg'] = NOTIFY_MSG_SYSTEM_RESTART_REQD;
-    }
+		$_SESSION['notify']['title'] = NOTIFY_TITLE_INFO;
+		$_SESSION['notify']['msg'] = NOTIFY_MSG_SYSTEM_RESTART_REQD;
+	}
 }
 
 if (isset($_POST['update_hdmi_enable_4kp60'])) {
-    if (isset($_POST['hdmi_enable_4kp60']) && $_POST['hdmi_enable_4kp60'] != $_SESSION['hdmi_enable_4kp60']) {
-        $_SESSION['hdmi_enable_4kp60'] = $_POST['hdmi_enable_4kp60'];
-        submitJob('hdmi_enable_4kp60', $_POST['hdmi_enable_4kp60'], NOTIFY_TITLE_INFO, NOTIFY_MSG_SYSTEM_RESTART_REQD);
-    }
+	if (isset($_POST['hdmi_enable_4kp60']) && $_POST['hdmi_enable_4kp60'] != $_SESSION['hdmi_enable_4kp60']) {
+		$_SESSION['hdmi_enable_4kp60'] = $_POST['hdmi_enable_4kp60'];
+		submitJob('hdmi_enable_4kp60', $_POST['hdmi_enable_4kp60'], NOTIFY_TITLE_INFO, NOTIFY_MSG_SYSTEM_RESTART_REQD);
+	}
 }
 
 // DSI displays (Pi Touch1/Touch2)
 
 if (isset($_POST['update_dsi_scn_type'])) {
-    if (isset($_POST['dsi_scn_type']) && $_POST['dsi_scn_type'] != $_SESSION['dsi_scn_type']) {
-        phpSession('write', 'dsi_scn_type', $_POST['dsi_scn_type']);
+	if (isset($_POST['dsi_scn_type']) && $_POST['dsi_scn_type'] != $_SESSION['dsi_scn_type']) {
+		phpSession('write', 'dsi_scn_type', $_POST['dsi_scn_type']);
 
-        // Reset dsi port, brightness and rotation
-        phpSession('write', 'dsi_port', '1');
-        $_SESSION['dsi_scn_brightness'] = ($_POST['dsi_scn_type'] != '2' ? '255' : '31');
-        phpSession('write', 'dsi_scn_rotate', '0');
+		// Reset dsi port, brightness and rotation
+		phpSession('write', 'dsi_port', '1');
+		$_SESSION['dsi_scn_brightness'] = ($_POST['dsi_scn_type'] != '2' ? '255' : '31');
+		phpSession('write', 'dsi_scn_rotate', '0');
 
-        submitJob('dsi_scn_type', $_POST['dsi_scn_type'], NOTIFY_TITLE_INFO, NOTIFY_MSG_SYSTEM_RESTART_REQD);
-    }
+		submitJob('dsi_scn_type', $_POST['dsi_scn_type'], NOTIFY_TITLE_INFO, NOTIFY_MSG_SYSTEM_RESTART_REQD);
+	}
 }
 
 if (isset($_POST['update_dsi_port'])) {
-    if (isset($_POST['dsi_port']) && $_POST['dsi_port'] != $_SESSION['dsi_port']) {
-        phpSession('write', 'dsi_port', $_POST['dsi_port']);
+	if (isset($_POST['dsi_port']) && $_POST['dsi_port'] != $_SESSION['dsi_port']) {
+		phpSession('write', 'dsi_port', $_POST['dsi_port']);
 		if ($displayOn) {
 			submitJob('dsi_port', '', NOTIFY_TITLE_INFO, $displayName . NOTIFY_MSG_SVC_RESTARTED);
 		} else {
 			submitJob('dsi_port', '');
 		}
-    }
+	}
 }
 
 if (isset($_POST['update_dsi_scn_brightness'])) {
-    if (isset($_POST['dsi_scn_brightness']) && $_POST['dsi_scn_brightness'] != $_SESSION['dsi_scn_brightness']) {
+	if (isset($_POST['dsi_scn_brightness']) && $_POST['dsi_scn_brightness'] != $_SESSION['dsi_scn_brightness']) {
 		if (preg_match("/[^0-9]/", $_POST['dsi_scn_brightness']) == 1) {
 			$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
 			$_SESSION['notify']['msg'] =  'Invalid input. Only numbers are allowed.';
 		} else {
-	        $_SESSION['dsi_scn_brightness'] = $_POST['dsi_scn_brightness'];
-	    	submitJob('dsi_scn_brightness', $_POST['dsi_scn_brightness']);
+			$_SESSION['dsi_scn_brightness'] = $_POST['dsi_scn_brightness'];
+			submitJob('dsi_scn_brightness', $_POST['dsi_scn_brightness']);
 		}
-    }
+	}
 }
 
 if (isset($_POST['update_dsi_scn_rotate'])) {
-    if (isset($_POST['dsi_scn_rotate']) && $_POST['dsi_scn_rotate'] != $_SESSION['dsi_scn_rotate']) {
-        phpSession('write', 'dsi_scn_rotate', $_POST['dsi_scn_rotate']);
-        if ($_SESSION['dsi_scn_type'] == '1') {
-            submitJob('dsi_scn_rotate', $_POST['dsi_scn_rotate'], NOTIFY_TITLE_INFO, NOTIFY_MSG_SYSTEM_RESTART_REQD);
-        } else if ($_SESSION['dsi_scn_type'] == '2' || $_SESSION['dsi_scn_type'] == 'other') {
+	if (isset($_POST['dsi_scn_rotate']) && $_POST['dsi_scn_rotate'] != $_SESSION['dsi_scn_rotate']) {
+		phpSession('write', 'dsi_scn_rotate', $_POST['dsi_scn_rotate']);
+		if ($_SESSION['dsi_scn_type'] == '1') {
+			submitJob('dsi_scn_rotate', $_POST['dsi_scn_rotate'], NOTIFY_TITLE_INFO, NOTIFY_MSG_SYSTEM_RESTART_REQD);
+		} else if ($_SESSION['dsi_scn_type'] == '2' || $_SESSION['dsi_scn_type'] == 'other') {
 			if ($displayOn) {
 				submitJob('dsi_scn_rotate', $_POST['dsi_scn_rotate'], NOTIFY_TITLE_INFO, $displayName . NOTIFY_MSG_SVC_RESTARTED);
 			} else {
 				submitJob('dsi_scn_rotate', $_POST['dsi_scn_rotate']);
 			}
-        }
-    }
+		}
+	}
 }
 
 // VOLUME CONTROLLERS
@@ -320,16 +320,16 @@ if ($_SESSION['feat_bitmask'] & FEAT_LOCALDISPLAY) {
 	if ($_SESSION['local_display'] == '1') {
 		$_webui_ctl_disable = '';
 		$_webui_link_disable = '';
-        $_screen_res_local_display = '<span class="config-help-static">'
+		$_screen_res_local_display = '<span class="config-help-static">'
 			. sysCmd('DISPLAY=:0 xrandr --query | grep " connected" | cut -d" " -f1')[0]
 			. ' / '
 			. sysCmd("kmsprint | awk '$1 == \"FB\" {print $3}' | awk -F\"x\" '{print $1\"x\"$2}'")[0]
-            . '<a aria-label="Refresh" href="per-config.php"><i class="fa-solid fa-sharp fa-redo dx"></i></a>'
-            . '</span>';
+			. '<a aria-label="Refresh" href="per-config.php"><i class="fa-solid fa-sharp fa-redo dx"></i></a>'
+			. '</span>';
 	} else {
 		$_webui_ctl_disable = 'disabled';
 		$_webui_link_disable = 'onclick="return false;"';
-        $_screen_res_local_display = '';
+		$_screen_res_local_display = '';
 	}
 
 	$autoClick = " onchange=\"autoClick('#btn-set-local-display');\" " . $_webui_on_off_disable;
@@ -355,17 +355,17 @@ if ($_SESSION['feat_bitmask'] & FEAT_PEPPYDISPLAY) {
 		$_peppy_ctl_disable = '';
 		$_peppyalsa_ctl_disable = 'disabled';
 		$_peppy_link_disable = '';
-        $_screen_res_peppy_display = '<span class="config-help-static">'
+		$_screen_res_peppy_display = '<span class="config-help-static">'
 			. sysCmd('DISPLAY=:0 xrandr --query | grep " connected" | cut -d" " -f1')[0]
 			. ' / '
-            . sysCmd("kmsprint | awk '$1 == \"FB\" {print $3}' | awk -F\"x\" '{print $1\"x\"$2}'")[0]
-            . '<a aria-label="Refresh" href="per-config.php"><i class="fa-solid fa-sharp fa-redo dx"></i></a>'
-            . '</span>';
+			. sysCmd("kmsprint | awk '$1 == \"FB\" {print $3}' | awk -F\"x\" '{print $1\"x\"$2}'")[0]
+			. '<a aria-label="Refresh" href="per-config.php"><i class="fa-solid fa-sharp fa-redo dx"></i></a>'
+			. '</span>';
 	} else {
 		$_peppy_ctl_disable = '';
 		$_peppyalsa_ctl_disable = '';
 		$_peppy_link_disable = 'onclick="return false;"';
-        $_screen_res_peppy_display = '';
+		$_screen_res_peppy_display = '';
 	}
 	# Display on|off
 	$autoClick = " onchange=\"autoClick('#btn-set-peppy-display');\" " . $_peppy_on_off_disable;
@@ -455,22 +455,22 @@ if ($_SESSION['pi_dsiports'] == 2) {
 $_select['dsi_scn_brightness'] = $_SESSION['dsi_scn_brightness'];
 
 if ($_SESSION['dsi_scn_type'] == '1' || $_SESSION['dsi_scn_type'] == 'none') {
-    $_dsi_scn_brightness_min = '0';
-    $_dsi_scn_brightness_max = '255';
-    $_select['dsi_scn_rotate'] .= "<option value=\"0\" " . (($_SESSION['dsi_scn_rotate'] == '0') ? "selected" : "") . ">0 Deg</option>\n";
-    $_select['dsi_scn_rotate'] .= "<option value=\"180\" " . (($_SESSION['dsi_scn_rotate'] == '180') ? "selected" : "") . ">180 Deg</option>\n";
+	$_dsi_scn_brightness_min = '0';
+	$_dsi_scn_brightness_max = '255';
+	$_select['dsi_scn_rotate'] .= "<option value=\"0\" " . (($_SESSION['dsi_scn_rotate'] == '0') ? "selected" : "") . ">0 Deg</option>\n";
+	$_select['dsi_scn_rotate'] .= "<option value=\"180\" " . (($_SESSION['dsi_scn_rotate'] == '180') ? "selected" : "") . ">180 Deg</option>\n";
 } else if ($_SESSION['dsi_scn_type'] == '2' || $_SESSION['dsi_scn_type'] == 'other') {
-    if ($_SESSION['dsi_scn_type'] == '2') {
-        $_dsi_scn_brightness_min = '1';
-        $_dsi_scn_brightness_max = '31';
-    } else if ($_SESSION['dsi_scn_type'] == 'other') {
-        $_dsi_scn_brightness_min = '0';
-        $_dsi_scn_brightness_max = '255';
-    }
-    $_select['dsi_scn_rotate'] .= "<option value=\"0\" " . (($_SESSION['dsi_scn_rotate'] == '0') ? "selected" : "") . ">0 Deg</option>\n";
+	if ($_SESSION['dsi_scn_type'] == '2') {
+		$_dsi_scn_brightness_min = '1';
+		$_dsi_scn_brightness_max = '31';
+	} else if ($_SESSION['dsi_scn_type'] == 'other') {
+		$_dsi_scn_brightness_min = '0';
+		$_dsi_scn_brightness_max = '255';
+	}
+	$_select['dsi_scn_rotate'] .= "<option value=\"0\" " . (($_SESSION['dsi_scn_rotate'] == '0') ? "selected" : "") . ">0 Deg</option>\n";
 	$_select['dsi_scn_rotate'] .= "<option value=\"90\" " . (($_SESSION['dsi_scn_rotate'] == '90') ? "selected" : "") . ">90 Deg</option>\n";
-    $_select['dsi_scn_rotate'] .= "<option value=\"180\" " . (($_SESSION['dsi_scn_rotate'] == '180') ? "selected" : "") . ">180 Deg</option>\n";
-    $_select['dsi_scn_rotate'] .= "<option value=\"270\" " . (($_SESSION['dsi_scn_rotate'] == '270') ? "selected" : "") . ">270 Deg</option>\n";
+	$_select['dsi_scn_rotate'] .= "<option value=\"180\" " . (($_SESSION['dsi_scn_rotate'] == '180') ? "selected" : "") . ">180 Deg</option>\n";
+	$_select['dsi_scn_rotate'] .= "<option value=\"270\" " . (($_SESSION['dsi_scn_rotate'] == '270') ? "selected" : "") . ">270 Deg</option>\n";
 }
 
 // VOLUME CONTROLLERS
