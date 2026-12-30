@@ -33,7 +33,7 @@ chkVariables($_POST, array('fs_smb_pwd'));
 // Auto check for update
 if (isset($_POST['update_updater_auto_check'])) {
 	if (isset($_POST['updater_auto_check']) && $_POST['updater_auto_check'] != $_SESSION['updater_auto_check']) {
-		if (preg_match("/[^A-Za-z]/", $_POST['keyboard']) == 1) {
+		if (preg_match("/[^A-Za-z]/", $_POST['updater_auto_check']) == 1) {
 			$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
 			$_SESSION['notify']['msg'] =  'Invalid input. Only letters are allowed.';
 		} else {
@@ -222,18 +222,18 @@ if (isset($_POST['update_pwrled']) && $_POST['pwrled'] != explode(',', $_SESSION
 }
 // Networking
 if (isset($_POST['p3wifi']) && $_POST['p3wifi'] != $_SESSION['p3wifi']) {
-	if (preg_match("/[^A-Za-z]/", $_POST['p3wifi']) == 1) {
+	if (preg_match("/[^0-9]/", $_POST['p3wifi']) == 1) {
 		$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
-		$_SESSION['notify']['msg'] =  'Invalid input. Only letters are allowed.';
+		$_SESSION['notify']['msg'] =  'Invalid input. Only numbers are allowed.';
 	} else {
 		submitJob('p3wifi', $_POST['p3wifi'], NOTIFY_TITLE_INFO, NOTIFY_MSG_SYSTEM_RESTART_REQD);
 		phpSession('write', 'p3wifi', $_POST['p3wifi']);
 	}
 }
 if (isset($_POST['p3bt']) && $_POST['p3bt'] != $_SESSION['p3bt']) {
-	if (preg_match("/[^A-Za-z]/", $_POST['p3bt']) == 1) {
+	if (preg_match("/[^0-9]/", $_POST['p3bt']) == 1) {
 		$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
-		$_SESSION['notify']['msg'] =  'Invalid input. Only letters are allowed.';
+		$_SESSION['notify']['msg'] =  'Invalid input. Only numbers are allowed.';
 	} else {
 		submitJob('p3bt', $_POST['p3bt'], NOTIFY_TITLE_INFO, NOTIFY_MSG_SYSTEM_RESTART_REQD);
 		phpSession('write', 'p3bt', $_POST['p3bt']);
