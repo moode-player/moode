@@ -335,6 +335,11 @@ function engineMpd() {
 				MPD.json['error'] = e;
 			}
 
+			// Radio logo
+			if (MPD.json['coverurl'] && MPD.json['coverurl'].includes('radio-logos')) {
+				MPD.json['coverurl'] += radioLogoTime(MPD.json['file']);
+			}
+
 			//DEBUG:
 			//console.log('idle_timeout_event=' + MPD.json['idle_timeout_event']);
 
@@ -1966,7 +1971,7 @@ function renderPlayqueue(state) {
 				) {
 					// Radio station
 					var logoThumb = typeof(RADIO.json[data[i].file]) === 'undefined' ? '"' + DEFAULT_RADIO_COVER + '"' : '"imagesw/radio-logos/thumbs/' +
-						encodeURIComponent(RADIO.json[data[i].file]['name']) + '_sm.jpg"';
+						encodeURIComponent(RADIO.json[data[i].file]['name']) + '_sm.jpg' + radioLogoTime(data[i].file) + '"';
 					output += showPlayqueueThumb && (typeof(data[i].Comment) === 'undefined' || data[i].Comment !== 'client=upmpdcli;')  ?
 						'<span class="playqueue-thumb">' + playqueueLazy + logoThumb + '></span>' : '';
 					// Line 1 title
@@ -2550,7 +2555,7 @@ function renderRadioView(lazyLoad = true) {
 				var favToggle = '';
 			}
 			output += '<li id="ra-' + (i + 1) + '" data-path="' + encodeHTMLEntities('RADIO/' + data[i].name + '.pls') + '" data-url="' + encodeHTMLEntities(data[i].station) + '" data-name="' + encodeHTMLEntities(data[i].name);
-			output += '"><div class="db-icon db-song db-browse db-action">' + radioViewLazy + encodeURIComponent(imgUrl) + '">' + favToggle + '</div><div class="cover-menu" data-toggle="context" data-target="#context-menu-radio-item"></div></div><div class="db-entry db-song db-browse"></div>';
+			output += '"><div class="db-icon db-song db-browse db-action">' + radioViewLazy + encodeURIComponent(imgUrl) + radioLogoTime(data[i].station) + '">' + favToggle + '</div><div class="cover-menu" data-toggle="context" data-target="#context-menu-radio-item"></div></div><div class="db-entry db-song db-browse"></div>';
 			output += radioViewHdDiv;
 			output += radioViewBgDiv;
 			output += '<span class="station-name">' + encodeHTMLEntities(data[i].name) + '</span>';
@@ -3252,7 +3257,7 @@ $(document).on('click', '.context-menu a', function(e) {
 				$('#edit-station-url').val(data['station']);
 				$('#edit-logoimage').val('');
 				$('#info-toggle-edit-logoimage').css('margin-left','60px');
-				$('#preview-edit-logoimage').html('<img src="../imagesw/radio-logos/thumbs/' + data['name'] + '.jpg">');
+				$('#preview-edit-logoimage').html('<img src="../imagesw/radio-logos/thumbs/' + data['name'] + '.jpg' + radioLogoTime(data['station']) + '">');
 				$('#edit-station-tags').css('margin-top', '20px');
 				$('#edit-station-type span').text(getKeyOrValue('key', data['type']));
 				data['type'] == 'fb' ? $('#edit-station-type-fb').show() : $('#edit-station-type-fb').hide();
@@ -5519,10 +5524,15 @@ function updRadioStations(stations) {
 	for (var i = 0; i < stations.length; i++) {
 		radioJson[stations[i].station] = {'name': stations[i].name, 'type': stations[i].type, 'logo': stations[i].logo,
 			'bitrate': stations[i].bitrate, 'format': stations[i].format, 'home_page': stations[i].home_page,
-			'monitor': stations[i].monitor};
+			'monitor': stations[i].monitor, 'logo_time': stations[i].logo_time};
 	}
 	RADIO.json = radioJson;
 	rbSyncFavorites();
+}
+// URL parameter that changes with the logo file, so the browser does not show the old one
+function radioLogoTime(url) {
+	var station = RADIO.json[url];
+	return typeof(station) !== 'undefined' && station['logo'] == 'local' && station['logo_time'] ? '?t=' + station['logo_time'] : '';
 }
 
 // Return key or value from included map tables

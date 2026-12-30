@@ -88,7 +88,11 @@ if (isset($sock) && $sock !== false) {
 
 // Return list of stations
 function getStations() {
-	return sqlRead('cfg_radio', sqlConnect(), 'all');
+	$stations = sqlRead('cfg_radio', sqlConnect(), 'all');
+	foreach ($stations as &$station) {
+		$station['logo_time'] = @filemtime(RADIO_LOGOS_ROOT . 'thumbs/' . $station['name'] . '.jpg');
+	}
+	return $stations;
 }
 
 // Return station metadata
