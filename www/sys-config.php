@@ -106,9 +106,9 @@ if (isset($_POST['update_browser_title'])) {
 
 if (isset($_POST['update_time_zone'])) {
 	if (isset($_POST['timezone']) && $_POST['timezone'] != $_SESSION['timezone']) {
-		if (preg_match("/[^A-Za-z\/]/", $_POST['timezone']) == 1) {
+		if (preg_match("/[^A-Za-z0-9\/_-]/", $_POST['timezone']) == 1) {
 			$_SESSION['notify']['title'] = NOTIFY_TITLE_ALERT;
-			$_SESSION['notify']['msg'] =  'Invalid input. Only letters and forward slash are allowed.';
+			$_SESSION['notify']['msg'] =  'Invalid input. Only letters, numbers, forward slash, underscore and hyphen are allowed.';
 		} else {
 			$_SESSION['timezone'] = $_POST['timezone'];
 			submitJob('timezone', $_POST['timezone']);
