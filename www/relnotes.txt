@@ -25,12 +25,19 @@ Security
 - UPD:
 
 Updates
+- UPD: Show the new logo after a station is edited (PR1006 @Gjuju)
+- UPD: Update the stations in all open sessions (PR1005 @Gjuju)
+- UPD: Update the clock radio header icon in all open sessions (PR1004 @Gjuju)
 - UPD: Update the Headbox header icon in all open sessions (PR1000 @Gjuju)
+- UPD: Show artist for stations that send separate Artist & Title tags (PR1008 @Gjuju)
+- UPD: Keep the list position in Radio view after acting on a station (PR1009 @Gjuju)
 
 Bug fixes
-- FIX: Multiroom sender ALSA open fail / faad decoder FLOAT_LE (PR1002 @Gjuju)
+- FIX: Multiroom sender ALSA open fail: faad decoder FLOAT_LE (PR1002 @Gjuju)
 - FIX: Radio Browser toggle button line-wraps on narrow screens (PR1001 @Gjuju)
-
+- FIX: Full height not being used on landscape > 16:9 (PR1003 @Gjuju)
+- FIX: Validation for timezones (PR1007 @Gjuju)
+- FIX: Validation for WiFi and Bluetooth toggles in System Config
 
 ################################################################################
 #
