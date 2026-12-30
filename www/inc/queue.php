@@ -43,7 +43,7 @@ function getPlayqueue($resp) {
 	}
 	// DEBUG:
 	//workerLog(print_r($queue, true));
-	return $queue;
+	return array_map('formatRadioTitle', $queue);
 }
 
 // Return the value of the tag
