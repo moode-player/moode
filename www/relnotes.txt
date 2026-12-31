@@ -19,7 +19,7 @@ New features
 - NEW:
 
 Packages
-- UPD:
+- UPD: Camillagui 5.0.0-1moode1~dev6
 
 Security
 - UPD:
@@ -38,6 +38,7 @@ Bug fixes
 - FIX: Validation for timezones (PR1007 @Gjuju)
 - FIX: Validation for WiFi and Bluetooth toggles in System Config
 - FIX: MQTT bridge is started without a broker host (PR1011 @Gjuju)
+- FIX: CamillaGUI crashes on < Pi4
 
 ################################################################################
 #
