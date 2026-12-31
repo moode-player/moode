@@ -626,6 +626,21 @@ body {
 }
 
 /*
+// 1920x1280 screens
+*/
+@media
+	(width:1920px) and (height:1280px),
+	(width:1919px) and (height:1279px) {
+	#playback-panel.active #playback-controls,
+	#playback-cover {display:flex;flex-direction:column;height:calc(100vh - 6rem);}
+	#playback-controls {justify-content:space-evenly;}
+	#playback-cover {justify-content:center;padding-top:2rem;}
+	#timeknob, #playbtns, #playbtns .btn-group {margin:0;}
+	#togglebtns {padding-top:.75rem;}
+	#songsand {min-height:14rem;}
+}
+
+/*
 // Ultra-wide screens
 */
 /*@media (max-width:1920px) and (min-width:959px) and
