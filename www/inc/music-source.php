@@ -486,6 +486,7 @@ function sataSourceCfg($queueArgs) {
 
 			$result = sataSourceMount('mount', $newMountId);
 			sataUpdNFSExports($queueArgs['mount']['name'], $action);
+			sataUpdSMBConf($queueArgs['mount']['name'], $action);
 			break;
 		case 'edit_sata_source':
 			$dbh = sqlConnect();
@@ -505,6 +506,8 @@ function sataSourceCfg($queueArgs) {
 			$result = sataSourceMount('mount', $queueArgs['mount']['id']);
 			sataUpdNFSExports($mp[0]['name'], 'remove_sata_source');
 			sataUpdNFSExports($queueArgs['mount']['name'], 'add_sata_source');
+			sataUpdSMBConf($mp[0]['name'], 'remove_sata_source');
+			sataUpdSMBConf($queueArgs['mount']['name'], 'add_sata_source');
 			break;
 		case 'remove_sata_source':
 			$dbh = sqlConnect();
@@ -520,6 +523,7 @@ function sataSourceCfg($queueArgs) {
 
 			$result = (sqlDelete('cfg_source', $dbh, $queueArgs['mount']['id'])) ? true : false;
 			sataUpdNFSExports($mp[0]['name'], $action);
+			sataUpdSMBConf($mp[0]['name'], $action);
 			break;
 	}
 
@@ -636,6 +640,32 @@ function sataUpdNFSExports($mountName, $action) {
 	$fsNFS = sqlQuery("SELECT value FROM cfg_system WHERE param='fs_nfs'", $dbh)[0]['value'];
 	if ($fsNFS == 'On') {
 		sysCmd('systemctl restart nfs-kernel-server');
+	}
+}
+
+function sataUpdSMBConf($mountName, $action) {
+	$fsSmb = sqlQuery("SELECT value FROM cfg_system WHERE param='fs_smb'", sqlConnect())[0]['value'];
+
+	switch ($action) {
+		case 'add_sata_source':
+			$guestOk = empty($_SESSION['fs_smb_pwd']) ? 'guest ok = Yes' : '#guest ok = Yes';
+			$result = sysCmd('grep -w -c ' . escapeshellarg($mountName) . ' /etc/samba/smb.conf')[0];
+			if ($result == '0') {
+				sysCmdSed('$ a[' . sedEscape($mountName) . ']\ncomment = NVMe Storage\npath = ' .
+					sedEscape(LIB_MOUNT_ROOT_NVME . '/' . $mountName) . '\nread only = No\n' . $guestOk, '/etc/samba/smb.conf');
+				if ($fsSmb == 'On') {
+					sysCmd('systemctl restart smbd');
+					sysCmd('systemctl restart nmbd');
+				}
+			}
+			break;
+		case 'remove_sata_source':
+			sysCmdSed('/^\[' . sedEscape($mountName) . '\]$/,/^#*guest ok/ d', '/etc/samba/smb.conf');
+			if ($fsSmb == 'On') {
+				sysCmd('systemctl restart smbd');
+				sysCmd('systemctl restart nmbd');
+			}
+			break;
 	}
 }
 
