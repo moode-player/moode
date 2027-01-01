@@ -407,7 +407,7 @@ function nvmeUpdSMBConf($mountName, $action) {
 	switch ($action) {
 		case 'add_nvme_source':
 			$guestOk = empty($_SESSION['fs_smb_pwd']) ? 'guest ok = Yes' : '#guest ok = Yes';
-			$result = sysCmd('grep -w -c ' . escapeshellarg($mountName) . ' /etc/samba/smb.conf')[0];
+			$result = sysCmd('grep -i -x -c -F ' . escapeshellarg('[' . $mountName . ']') . ' /etc/samba/smb.conf')[0];
 			if ($result == '0') {
 				sysCmdSed('$ a[' . sedEscape($mountName) . ']\ncomment = NVMe Storage\npath = ' .
 					sedEscape(LIB_MOUNT_ROOT_NVME . '/' . $mountName) . '\nread only = No\n' . $guestOk, '/etc/samba/smb.conf');
@@ -649,10 +649,10 @@ function sataUpdSMBConf($mountName, $action) {
 	switch ($action) {
 		case 'add_sata_source':
 			$guestOk = empty($_SESSION['fs_smb_pwd']) ? 'guest ok = Yes' : '#guest ok = Yes';
-			$result = sysCmd('grep -w -c ' . escapeshellarg($mountName) . ' /etc/samba/smb.conf')[0];
+			$result = sysCmd('grep -i -x -c -F ' . escapeshellarg('[' . $mountName . ']') . ' /etc/samba/smb.conf')[0];
 			if ($result == '0') {
-				sysCmdSed('$ a[' . sedEscape($mountName) . ']\ncomment = NVMe Storage\npath = ' .
-					sedEscape(LIB_MOUNT_ROOT_NVME . '/' . $mountName) . '\nread only = No\n' . $guestOk, '/etc/samba/smb.conf');
+				sysCmdSed('$ a[' . sedEscape($mountName) . ']\ncomment = SATA Storage\npath = ' .
+					sedEscape(LIB_MOUNT_ROOT_SATA . '/' . $mountName) . '\nread only = No\n' . $guestOk, '/etc/samba/smb.conf');
 				if ($fsSmb == 'On') {
 					sysCmd('systemctl restart smbd');
 					sysCmd('systemctl restart nmbd');
