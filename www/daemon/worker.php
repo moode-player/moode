@@ -3893,10 +3893,9 @@ function runQueuedJob() {
 				sysCmd('sed -i "s/^#guest ok/guest ok/" ' . FS_SMB_CONF);
 			} else {
 				// Add smbuserid and password
-				sysCmd('echo -ne "' .
-					$_SESSION['fs_smb_pwd'] . "\n" .
-					$_SESSION['fs_smb_pwd'] . "\n" .
-					'" | smbpasswd -s -a ' . $_SESSION['user_id']);
+				$pwd = escapeshellarg($_SESSION['fs_smb_pwd']);
+				sysCmd('printf "%s\n%s\n" ' . $pwd . ' ' . $pwd .
+					' | smbpasswd -s -a ' . $_SESSION['user_id']);
 				// Update smb.conf
 				sysCmd('sed -i "s/^map to guest/#map to guest/" ' . FS_SMB_CONF);
 				sysCmd('sed -i "s/^guest account/#guest account/" ' . FS_SMB_CONF);
