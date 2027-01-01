@@ -23,6 +23,7 @@ Packages
 
 Security
 - UPD: Validate file names in upload handlers
+- UPD: Escape shell args in SMB password
 
 Updates
 - UPD: Show the new logo after a station is edited (PR1006 @Gjuju)
