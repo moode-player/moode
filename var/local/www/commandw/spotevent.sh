@@ -68,7 +68,7 @@ fi
 
 # Connect
 if [[ $PLAYER_EVENT == "session_connected" ]]; then
-	$(sqlite3 $SQLDB "UPDATE cfg_system SET value='1' WHERE param='spotactive'")
+	sqlite3 $SQLDB "UPDATE cfg_system SET value='1' WHERE param='spotactive'"
 	/usr/bin/mpc stop > /dev/null
 	# Send to front-end
 	/var/www/util/send-fecmd.php "spotactive1"
@@ -99,7 +99,7 @@ fi
 # Disconnect
 if [[ $PLAYER_EVENT == "session_disconnected" ]]; then
 	# Worker picks this up and sends spotactive0 to front-end
-	$(sqlite3 $SQLDB "UPDATE cfg_system SET value='0' WHERE param='spotactive'")
+	sqlite3 $SQLDB "UPDATE cfg_system SET value='0' WHERE param='spotactive'"
 
 	# Truncate metadata file
 	truncate /var/local/www/spotmeta.json --size 0

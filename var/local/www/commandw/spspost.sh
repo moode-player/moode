@@ -20,7 +20,7 @@ debug_log () {
 debug_log "Event: Run spspost.sh"
 
 # Worker picks this up and sends aplactive0 to front-end
-$(sqlite3 $SQLDB "UPDATE cfg_system SET value='0' WHERE param='aplactive'")
+sqlite3 $SQLDB "UPDATE cfg_system SET value='0' WHERE param='aplactive'"
 
 # Truncate metadata file
 truncate /var/local/www/aplmeta.json --size 0

@@ -120,7 +120,7 @@ fi
 # Connect: the player becomes the active render of the Qobuz Connect session
 if [[ $QBZ_EVENT == "QconnectSessionChanged" && $QBZ_IS_ACTIVE == "true" && $QBZACTIVE == "0" ]]; then
 	debug_log "- CLIENT CONNECTED"
-	$(sqlite3 $SQLDB "UPDATE cfg_system SET value='1' WHERE param='qbzactive'")
+	sqlite3 $SQLDB "UPDATE cfg_system SET value='1' WHERE param='qbzactive'"
 	/usr/bin/mpc stop > /dev/null
 	# Send to front-end
 	/var/www/util/send-fecmd.php "qbzactive1"
@@ -152,7 +152,7 @@ fi
 if [[ $QBZ_EVENT == "QconnectSessionChanged" && $QBZ_IS_ACTIVE == "false" && $QBZACTIVE == "1" ]]; then
 	debug_log "- CLIENT DISCONNECTED"
 	# Worker picks this up and sends qbzactive0 to front-end
-	$(sqlite3 $SQLDB "UPDATE cfg_system SET value='0' WHERE param='qbzactive'")
+	sqlite3 $SQLDB "UPDATE cfg_system SET value='0' WHERE param='qbzactive'"
 
 	# Truncate metadata file
 	truncate /var/local/www/qbzmeta.json --size 0

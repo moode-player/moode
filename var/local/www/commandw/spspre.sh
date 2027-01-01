@@ -35,7 +35,7 @@ if [[ $INPACTIVE == '1' ]]; then
 	exit 1
 fi
 
-$(sqlite3 $SQLDB "UPDATE cfg_system SET value='1' WHERE param='aplactive'")
+sqlite3 $SQLDB "UPDATE cfg_system SET value='1' WHERE param='aplactive'"
 /usr/bin/mpc stop > /dev/null
 # Send to front-end
 /var/www/util/send-fecmd.php "aplactive1"

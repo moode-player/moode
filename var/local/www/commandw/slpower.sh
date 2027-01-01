@@ -59,7 +59,7 @@ else
 
 	if [[ $1 == "0" ]]; then
 		debug_log "Event: Power off"
-		$(sqlite3 $SQLDB "UPDATE cfg_system SET value='0' WHERE param='slactive'")
+		sqlite3 $SQLDB "UPDATE cfg_system SET value='0' WHERE param='slactive'"
 
 		# Local
 		/var/www/util/vol.sh -restore
@@ -84,7 +84,7 @@ else
 		fi
 	elif [[ $1 == "1" ]]; then
 		debug_log "Event: Power on"
-		$(sqlite3 $SQLDB "UPDATE cfg_system SET value='1' WHERE param='slactive'")
+		sqlite3 $SQLDB "UPDATE cfg_system SET value='1' WHERE param='slactive'"
 		/usr/bin/mpc stop > /dev/null
 		#sleep 1
 
