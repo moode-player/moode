@@ -54,7 +54,7 @@ connect () {
 	debug_log "Process: connect"
 	ACTIVE=1
 	PENDING_0DB=1
-	$(sqlite3 $SQLDB "UPDATE cfg_system SET value='1' WHERE param='solactive'")
+	sqlite3 $SQLDB "UPDATE cfg_system SET value='1' WHERE param='solactive'"
 	/usr/bin/mpc stop > /dev/null
 	# Send to front-end
 	/var/www/util/send-fecmd.php "solactive1"
@@ -100,7 +100,7 @@ disconnect () {
 	PENDING_0DB=0
 	TITLE=""
 	# Worker picks this up and sends solactive0 to front-end
-	$(sqlite3 $SQLDB "UPDATE cfg_system SET value='0' WHERE param='solactive'")
+	sqlite3 $SQLDB "UPDATE cfg_system SET value='0' WHERE param='solactive'"
 
 	# Truncate metadata file
 	truncate $SOLMETA_CACHE_FILE --size 0
