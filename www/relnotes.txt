@@ -31,14 +31,18 @@ Updates
 - UPD: Update the Headbox header icon in all open sessions (PR1000 @Gjuju)
 - UPD: Show artist for stations that send separate Artist & Title tags (PR1008 @Gjuju)
 - UPD: Keep the list position in Radio view (PR1009, PR1010 @Gjuju)
+- UPD: Call commands directly instead of via $(...) in bash scripts (PR1019 @Gjuju)
 
 Bug fixes
+- FIX: CamillaGUI crashes on < Pi4
 - FIX: Multiroom sender ALSA open fail: faad decoder FLOAT_LE (PR1002 @Gjuju)
 - FIX: Radio Browser toggle button line-wraps on narrow screens (PR1001 @Gjuju)
 - FIX: Validation for timezones (PR1007 @Gjuju)
 - FIX: Validation for WiFi and Bluetooth toggles in System Config
 - FIX: MQTT bridge is started without a broker host (PR1011 @Gjuju)
-- FIX: CamillaGUI crashes on < Pi4
+- FIX: Various minor issues in playerlib.js (PR1020 @Gjuju)
+- FIX: Two values in PHP sed.conf templates don't match postinstall (PR1018 @Gjuju)
+- FIX: Tiles in the Configure modal not aligned in Firefox (PR1017 @Gjuju)
 
 ################################################################################
 #
