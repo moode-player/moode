@@ -22,7 +22,7 @@ Packages
 - UPD: Camillagui 5.0.0-1moode1~dev6
 
 Security
-- UPD:
+- UPD: Validate file names in upload handlers
 
 Updates
 - UPD: Show the new logo after a station is edited (PR1006 @Gjuju)
