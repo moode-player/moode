@@ -106,6 +106,7 @@ if (isset($_POST['save']) && $_POST['save'] == '1') {
  	exit();
 } else if (isset($_FILES['pipeline_config']) && isset($_POST['import']) && $_POST['import'] == '1') {
 	// Upload
+	chkValue("pipeline_config", $_FILES["pipeline_config"]["name"]);
 	$configFileBaseName = $_FILES["pipeline_config"]["name"];
 	$configFileName = $cdsp->getConfigsLocationsFileName() . $configFileBaseName;
 	move_uploaded_file($_FILES["pipeline_config"]["tmp_name"], $configFileName);
@@ -139,6 +140,7 @@ if (isset($_POST['save']) && $_POST['save'] == '1') {
  	exit();
 } else if (isset($_FILES['coeffs_file']) && isset($_POST['import']) && $_POST['import'] == '1') {
 	// Upload
+	chkValue("coeffs_file", $_FILES["coeffs_file"]["name"]);
 	$configFileName = $cdsp->getCoeffsLocation() . $_FILES["coeffs_file"]["name"];
 	move_uploaded_file($_FILES["coeffs_file"]["tmp_name"], $configFileName);
 	$_SESSION['notify']['title'] = NOTIFY_TITLE_INFO;

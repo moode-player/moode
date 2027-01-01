@@ -151,6 +151,7 @@ if (isset($_POST['backup_create']) && $_POST['backup_create'] == '1') {
 		phpSession('close');
 	}
 } else if (isset($_POST['import_backupfile'])) {
+	chkValue("restore_backupfile", $_FILES['restore_backupfile']['name']);
 	$_imported_backupfile = 'Uploaded: <b>' . $_FILES['restore_backupfile']['name'] . '</b>';
 	rename($_FILES['restore_backupfile']['tmp_name'], TMP_RESTORE_ZIP);
 	$_restore_disable = '';
