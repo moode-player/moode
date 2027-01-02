@@ -555,7 +555,8 @@ body {
 	#volcontrol {height:16vw;width:16vw;}
 	#timeknob {margin:0;}
 	#playbtns .btn {padding:.6rem 1.5rem;}
-	#togglebtns {padding-top:.75rem;}
+	#togglebtns {padding-top:.4rem;}
+	#togglebtns .btn-group .btn {font-size:2em;height:4rem;width:19%;margin:0;}
 }
 /*
 // Pi 7" Touch 1 800 x 480
