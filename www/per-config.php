@@ -226,11 +226,10 @@ if (isset($_POST['update_dsi_scn_type'])) {
 	if (isset($_POST['dsi_scn_type']) && $_POST['dsi_scn_type'] != $_SESSION['dsi_scn_type']) {
 		phpSession('write', 'dsi_scn_type', $_POST['dsi_scn_type']);
 
-		// Reset dsi port, brightness, rotation and display scale
+		// Reset dsi port, brightness and rotation
 		phpSession('write', 'dsi_port', '1');
 		$_SESSION['dsi_scn_brightness'] = ($_POST['dsi_scn_type'] != '2' ? '255' : '31');
 		phpSession('write', 'dsi_scn_rotate', '0');
-		$_SESSION['local_display_scale'] = ($_POST['dsi_scn_type'] != '2' ? '1' : '1.51');
 
 		submitJob('dsi_scn_type', $_POST['dsi_scn_type'], NOTIFY_TITLE_INFO, NOTIFY_MSG_SYSTEM_RESTART_REQD);
 	}

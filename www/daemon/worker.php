@@ -4078,8 +4078,6 @@ function runQueuedJob() {
 			updBootConfigTxt('upd_dsi_scn_rotate', '0'); // touch1
 			// Remove touch2 touch angle setting
 			sysCmd('sed -i /CalibrationMatrix/d /usr/share/X11/xorg.conf.d/40-libinput.conf');
-			// Reset display scale
-			setLocalDisplayScale($_SESSION['local_display_scale']);
 			break;
 		case 'dsi_port':
 			stopLocalDisplay();
