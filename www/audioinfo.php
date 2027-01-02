@@ -301,10 +301,12 @@ if ($aplActive == '1' || $spotActive == '1' || $qbzActive == '1' || $solActive =
 		$_peq = $_SESSION['eqfa12p'] == 'Off' ? 'off' : $_SESSION['eqfa12p'];
 		$_geq = $_SESSION['alsaequal'] == 'Off' ? 'off' : $_SESSION['alsaequal'];
 		$_camilladsp = getCamillaDspConfigName($_SESSION['camilladsp']);
+		$_camilladsp_class = '';
 	} else {
 		$_peq = 'off';
 		$_geq = 'off';
 		$_camilladsp = 'off';
+		$_camilladsp_class = 'off';
 	}
 } else {
 	// MPD
@@ -354,6 +356,7 @@ if ($aplActive == '1' || $spotActive == '1' || $qbzActive == '1' || $solActive =
 	$_peq = $_SESSION['eqfa12p'] == 'Off' ? 'off' : $_SESSION['eqfa12p'];
 	$_geq = $_SESSION['alsaequal'] == 'Off' ? 'off' : $_SESSION['alsaequal'];
 	$_camilladsp = getCamillaDspConfigName($_SESSION['camilladsp']);
+	$_camilladsp_class = $_camilladsp != 'off' ? '' : 'off';
 	// Replaygain and volume normalization
 	$_replaygain = $cfgMPD['replaygain'];
 	$_vol_normalize = $cfgMPD['volume_normalization'] == 'no' ? 'off' : $cfgMPD['volume_normalization'];
