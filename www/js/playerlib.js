@@ -3092,6 +3092,61 @@ $('.view-recents').click(function(e) {
 	//$('#lib-album ul > li').css('transform', 'rotate(-180deg)');
 });
 
+// Add to Home screen
+// - IOS: There is no install API so the steps are shown. The manifest link is not added because it can break Add to Home
+// - Android: The browser sends beforeinstallprompt only if it trusts the HTTPS connection, otherwise the steps are shown
+// - Desktop: The menu item is only shown if the browser sends beforeinstallprompt
+var homeScreen = {
+	// NOTE: iPadOS identifies itself as a Mac
+	ios: /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform == 'MacIntel' && navigator.maxTouchPoints > 1),
+	android: /Android/.test(navigator.userAgent),
+	prompt: null,
+	installed: false
+};
+
+function initHomeScreen() {
+	// Not for the local display or if already running as an app
+	if (GLOBAL.chromium || navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
+		return;
+	}
+
+	window.addEventListener('beforeinstallprompt', function(e) {
+		e.preventDefault(); // Only prompt from the Main menu
+		homeScreen.prompt = e;
+		homeScreen.installed = false;
+		showHomeScreenMenuItem();
+	});
+	window.addEventListener('appinstalled', function() {
+		homeScreen.prompt = null;
+		homeScreen.installed = true;
+		showHomeScreenMenuItem();
+	});
+
+	if (!homeScreen.ios) {
+		$('head').append('<link rel="manifest" href="/manifest.php">');
+	}
+	showHomeScreenMenuItem();
+}
+
+function showHomeScreenMenuItem() {
+	var show = !homeScreen.installed && (homeScreen.ios || homeScreen.android || homeScreen.prompt !== null);
+	$('#homescreen-menu-item').toggleClass('hide', !show);
+}
+
+function addToHomeScreen() {
+	if (homeScreen.prompt !== null) {
+		var prompt = homeScreen.prompt;
+		homeScreen.prompt = null; // Can only be used once, the browser sends a new one if needed
+		prompt.prompt();
+		prompt.userChoice.then(showHomeScreenMenuItem);
+	} else {
+		$('#homescreen-ios').toggleClass('hide', !homeScreen.ios);
+		$('#homescreen-android').toggleClass('hide', homeScreen.ios);
+		$('#homescreen-https').toggleClass('hide', homeScreen.ios || window.isSecureContext);
+		$('#homescreen-modal').modal();
+	}
+}
+
 // Context and Main menus
 $(document).on('click', '.context-menu a', function(e) {
 	var path = UI.dbEntry[0]; // File path or item num
@@ -3707,6 +3762,9 @@ $(document).on('click', '.context-menu a', function(e) {
 		case 'quickhelp':
 			$('#quickhelp').load('quickhelp.html');
 			$('#quickhelp-modal').modal();
+			break;
+		case 'homescreen':
+			addToHomeScreen();
 			break;
 		case 'aboutmoode':
 			$('#sys-raspbian-ver').text(SESSION.json['raspbianver']);

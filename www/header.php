@@ -125,7 +125,7 @@
 	<!-- Android/Chrome -->
 	<link rel="icon" type="image/png" sizes="32x32" href="/v5-favicon-32x32.png">
 	<link rel="icon" type="image/png" sizes="16x16" href="/v5-favicon-16x16.png">
-	<!--link rel="manifest" href="/site.webmanifest"-->
+	<!-- NOTE: The manifest link is added by initHomeScreen() in playerlib.js, it must not be present on IOS -->
 	<!-- Microsoft -->
 	<meta name="msapplication-TileColor" content="#da532c">
 </head>
@@ -224,6 +224,7 @@
 					<li><a href="javascript:audioInfoPlayback()"><i class="fa-solid fa-sharp fa-music sx"></i>Audio info</a></li>
 					<li id="playhistory-hide" class="context-menu"><a href="#notarget" data-cmd="viewplayhistory"><i class="fa-solid fa-sharp fa-book sx"></i>Play history</a></li>
 					<li class="context-menu"><a href="#notarget" data-cmd="quickhelp"><i class="fa-solid fa-sharp fa-info sx"></i>Quick help</a></li>
+					<li id="homescreen-menu-item" class="context-menu hide"><a href="#notarget" data-cmd="homescreen"><i class="fa-solid fa-sharp fa-mobile-screen-button sx"></i>Add to Home screen</a></li>
 					<li class="menu-separator"><a href="javascript:location.reload(true); void 0"><i class="fa-solid fa-sharp fa-redo sx"></i>Refresh</a></li>
 					<li><a href="#power-modal" data-toggle="modal"><i class="fa-solid fa-sharp fa-power-off sx"></i>Power</a></li>
 				<?php } else { ?>

@@ -70,6 +70,9 @@ jQuery(document).ready(function($) { 'use strict';
 		//console.log('Home-screen app detected');
 	}
 
+	// Add to Home screen
+	initHomeScreen();
+
 	// Store device pixel ratio
 	$.post('command/cfg-table.php?cmd=upd_cfg_system', {'library_pixelratio': window.devicePixelRatio});
 
