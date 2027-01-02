@@ -41,7 +41,7 @@
 	<link href="css/fa-sharp-regular.css" rel="stylesheet">
 	<link href="css/fa-sharp-solid.css" rel="stylesheet">
 	<link href="css/fa-solid.css" rel="stylesheet">
-	<<!--link href="css/fa-thin.css" rel="stylesheet"-->
+	<!--link href="css/fa-thin.css" rel="stylesheet"-->
 	<link href="css/panels.css" rel="stylesheet">
 	<link href="css/configs.css" rel="stylesheet">
 	<link href="css/moode.css" rel="stylesheet">
