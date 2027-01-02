@@ -624,6 +624,11 @@ body {
 @media (min-height:900px) and (min-width:1919px) {
 	.volume-display-db {font-size:1em;}
 }
+@media (min-width:2000px) {
+	/* The text size grows with the window, so the label column on the config pages must too, otherwise labels wrap and shift the next rows */
+	#container .form-horizontal .control-label {width:10em;}
+	#container .form-horizontal .controls {margin-left:calc(10em + 20px);}
+}
 
 /*
 // Ultra-wide screens
