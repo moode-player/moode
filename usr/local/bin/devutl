@@ -24,7 +24,7 @@ function set_variables() {
 	MOUNT_POINT="/mnt/moode-player"
 	USER_NAME="guest"
 	PASSWORD=''
-	OPTIONS="vers=3.0,rw,noserverino,dir_mode=0777,file_mode=0777"
+	OPTIONS="vers=3.0,echo_interval=30,rw,noserverino,dir_mode=0777,file_mode=0777"
 	REPO="GitHub/moode"
 }
 
