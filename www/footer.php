@@ -143,6 +143,33 @@
 	</div>
 </div>
 
+<!-- ADD TO HOME SCREEN -->
+<div id="homescreen-modal" class="modal hide" tabindex="-1" role="dialog" aria-labelledby="homescreen-modal-label" aria-hidden="true">
+	<div class="modal-header"><button aria-label="Close" type="button" class="close" data-dismiss="modal">&times;</button>
+		<h3 id="homescreen-modal-label">Add to Home screen</h3>
+	</div>
+	<div class="modal-body">
+		<ol id="homescreen-ios" class="hide">
+			<li>Tap the Share button. If it's not visible tap the &bull;&bull;&bull; button first.</li>
+			<li>Scroll down and tap "Add to Home Screen".</li>
+			<li>If "Open as Web App" is shown leave it turned on.</li>
+			<li>Tap "Add" then open moOde from the new icon.</li>
+		</ol>
+		<ol id="homescreen-android" class="hide">
+			<li>Open the Browser menu.</li>
+			<li>Tap "Install app" or "Add to Home screen".</li>
+			<li>Confirm then open moOde from the new icon.</li>
+		</ol>
+		<p id="homescreen-https" class="hide">
+			This connection does not use HTTPS so the icon will open moOde in a normal Browser tab. To install moOde as a full screen app turn on HTTPS mode in System Config and install the certificate on this device.
+			View the <a href="./setup_https.txt" class="target-blank-link" target="_blank">Configuration Guide</a>
+		</p>
+	</div>
+	<div class="modal-footer">
+		<button aria-label="Close" class="btn singleton" data-dismiss="modal">Close</button>
+	</div>
+</div>
+
 <!-- POWER -->
 <div id="power-modal" class="modal hide" tabindex="-1" role="dialog" aria-labelledby="power-modal-label" aria-hidden="true">
 	<div class="modal-header"><button aria-label="Close" type="button" class="close" data-dismiss="modal">&times;</button>
