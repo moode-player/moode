@@ -544,6 +544,20 @@ body {
 	}
 }
 /*
+// Pi 7" Touch 2 1280 x 720 landscape at 150% display scale (848 x 477)
+// There is room for the volume knob that is hidden in Mobile Landscape
+// NOTE: max-resolution excludes phones
+*/
+@media (min-width:840px) and (min-height:470px) and (max-height:479px) and (orientation:landscape) and (max-resolution:1.9dppx) {
+	#volzone {display:block;}
+	#togglebtns .btn-group .btn.volume-popup-btn {display:none;}
+	#countdown,
+	#volcontrol {height:16vw;width:16vw;}
+	#timeknob {margin:0;}
+	#playbtns .btn {padding:.6rem 1.5rem;}
+	#togglebtns {padding-top:.75rem;}
+}
+/*
 // Pi 7" Touch 1 800 x 480
 // 443 = Square pixel, 479 = Default pixel
 */
