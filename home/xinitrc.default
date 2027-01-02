@@ -69,8 +69,18 @@ if [ $TOUCHMON_SVC = "1" ]; then
 	/var/www/daemon/touchmon.php $TOUCHMON_TIMEOUT &
 fi
 
+# WebUI display scale
+# NOTE: Updated by setLocalDisplayScale() in peripheral.php
+SCALE_FACTOR=1
+
 # Launch WebUI or Peppy
 if [ $WEBUI_SHOW = "1" ]; then
+	# Chromium multiplies --window-size by the scale factor so it has to be divided first (rounded up to fill the screen)
+	SCALE_PARAM=""
+	if [ $SCALE_FACTOR != "1" ]; then
+		SCREEN_RES=$(echo $SCREEN_RES | awk -F"," -v s=$SCALE_FACTOR '{printf "%d,%d", $1 / s + .99, $2 / s + .99}')
+		SCALE_PARAM="--force-device-scale-factor=$SCALE_FACTOR"
+	fi
 	# Clear browser cache
 	/var/www/util/sysutil.sh clearbrcache
 	# Launch chromium browser
@@ -82,6 +92,7 @@ if [ $WEBUI_SHOW = "1" ]; then
 	--no-first-run \
 	--disable-infobars \
 	--disable-session-crashed-bubble \
+	$SCALE_PARAM \
 	--kiosk
 elif [ $PEPPY_SHOW = "1" ]; then
 	if [ $PEPPY_TYPE = 'meter' ]; then

@@ -740,6 +740,7 @@ function autoConfigSettings() {
 		'WebUI display',
 		['requires' => ['local_display'], 'handler' => 'setSessVarSql'],
 		['requires' => ['local_display_url'], 'handler' => 'setSessVarSql'],
+		['requires' => ['local_display_scale'], 'handler' => 'setSessVarOnly'],
 		['requires' => ['disable_gpu_chromium'], 'handler' => 'setSessVarOnly'],
 		'Peppy display',
 		['requires' => ['peppy_display', 'peppy_display_type', 'enable_peppyalsa',

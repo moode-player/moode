@@ -144,6 +144,9 @@ const READY_CHIME_TITLE = 'moOde audio - Ready Chime';
 const FS_SMB_CONF = '/etc/samba/smb.conf';
 // WebUI display
 const DEFAULT_WEBUI_DISPLAY_URL = 'http://localhost/';
+// WebUI display scale: Chromium scale factor => option text
+// NOTE: 150% is 1.51 because the small screen layout needs a width or height <= 479px (720px on the Pi Touch 2)
+const LOCAL_DISPLAY_SCALES = array('0.8' => '80%', '1' => '100% (Default)', '1.25' => '125%', '1.51' => '150%', '1.75' => '175%', '2' => '200%');
 // Peppy display
 const PEPPY_METER_ETC_DIR = '/etc/peppymeter';
 const PEPPY_METER_OPT_DIR = '/opt/peppymeter';

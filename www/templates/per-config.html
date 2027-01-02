@@ -66,6 +66,19 @@
 					<span class="config-btn-after">Local Display</span>
 				</div>
 
+				<label class="control-label" for="local-display-scale">Display scale</label>
+				<div class="controls">
+					<select id="local-display-scale" class="config-select-large" name="local_display_scale" onchange="autoClick('#btn-set-local-display-scale');">
+						$_select[local_display_scale]
+					</select>
+					<button id="btn-set-local-display-scale" class="hide btn btn-primary btn-small config-btn-set btn-submit" type="submit" name="update_local_display_scale" value="novalue"><i class="fa fa-solid fa-sharp fa-arrow-turn-down-left"></i></button>
+					<a aria-label="Help" class="config-info-toggle" data-cmd="info-local-display-scale" href="#notarget"><i class="fa-regular fa-sharp fa-info-circle"></i></a>
+					<span id="info-local-display-scale" class="config-help-info">
+						Increase or decrease the size of text and controls on the local display. Other devices are not affected.<br>
+						For the Pi Touch 2 use 150%. At this scale and above the WebUI uses its layout for small screens.
+					</span>
+				</div>
+
 				<label class="control-label">Disable GPU</label>
 				<div class="controls">
 					<div class="toggle">

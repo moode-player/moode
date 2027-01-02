@@ -473,6 +473,7 @@ RENDERER_SETTINGS() {
 		echo -e "W E B U I   D I S P L A Y"
 		echo -e "\nWebUI display\t\t= $local_display\c"
 		echo -e "\nTarget url\t\t= $local_display_url\c"
+		echo -e "\nDisplay scale\t\t= $local_display_scale\c"
 		echo -e "\nDisable GPU\t\t= $disable_gpu_chromium\c"
 		echo -e "\nChromium browser\t= $chromium_ver\n"
 	fi
@@ -1029,6 +1030,7 @@ value=$(moodeutl -d -gv "scn_blank")
 on_screen_kbd=$(moodeutl -d -gv "on_screen_kbd")
 hdmi_cec_ver=$(moodeutl -d -gv "hdmi_cec_ver")
 hdmi_enable_4kp60=$(moodeutl -d -gv "hdmi_enable_4kp60")
+local_display_scale=$(moodeutl -d -gv "local_display_scale")
 disable_gpu_chromium=$(moodeutl -d -gv "disable_gpu_chromium")
 value=$(moodeutl -d -gv "enable_peppyalsa")
 [[ "$value" = "1" ]] && enable_peppyalsa="On" || enable_peppyalsa="Off"
