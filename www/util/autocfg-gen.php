@@ -87,6 +87,7 @@ $currentSettings['fs_mountmon'] = $_SESSION['fs_mountmon'];
 $currentSettings['scn_cursor'] = $_SESSION['scn_cursor'];
 $currentSettings['on_screen_kbd'] = $_SESSION['on_screen_kbd'];
 $currentSettings['scn_blank'] = $_SESSION['scn_blank'];
+$currentSettings['local_display_scale'] = $_SESSION['local_display_scale'];
 $currentSettings['disable_gpu_chromium'] = $_SESSION['disable_gpu_chromium'];
 $currentSettings['hdmi_cec_ver'] = $_SESSION['hdmi_cec_ver'];
 $currentSettings['hdmi_enable_4kp60'] = $_SESSION['hdmi_enable_4kp60'];

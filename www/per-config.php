@@ -61,6 +61,19 @@ if (isset($_POST['update_restart_local_display'])) {
 	submitJob('local_display_restart', '', NOTIFY_TITLE_INFO, NAME_LOCALDISPLAY . NOTIFY_MSG_SVC_MANUAL_RESTART);
 }
 
+if (isset($_POST['update_local_display_scale'])) {
+	if (isset($_POST['local_display_scale']) && $_POST['local_display_scale'] != $_SESSION['local_display_scale']) {
+		if (array_key_exists($_POST['local_display_scale'], LOCAL_DISPLAY_SCALES)) {
+			$_SESSION['local_display_scale'] = $_POST['local_display_scale'];
+			if ($_SESSION['local_display'] == '1') {
+				submitJob('local_display_scale', $_POST['local_display_scale'], NOTIFY_TITLE_INFO, NAME_LOCALDISPLAY . NOTIFY_MSG_SVC_RESTARTED);
+			} else {
+				submitJob('local_display_scale', $_POST['local_display_scale']);
+			}
+		}
+	}
+}
+
 if (isset($_POST['update_disable_gpu_chromium'])) {
 	if (isset($_POST['disable_gpu_chromium']) && $_POST['disable_gpu_chromium'] != $_SESSION['disable_gpu_chromium']) {
 		$_SESSION['disable_gpu_chromium'] = $_POST['disable_gpu_chromium'];
@@ -340,6 +353,9 @@ if ($_SESSION['feat_bitmask'] & FEAT_LOCALDISPLAY) {
 
 	$_coverview_onoff = $_SESSION['toggle_coverview'] == '-off' ? 'Off' : 'On';
 
+	foreach (LOCAL_DISPLAY_SCALES as $scale => $label) {
+		$_select['local_display_scale'] .= "<option value=\"" . $scale . "\" " . (($_SESSION['local_display_scale'] == $scale) ? "selected" : "") . ">" . $label . "</option>\n";
+	}
 	$autoClick = " onchange=\"autoClick('#btn-set-disable-gpu-chromium');\"";
 	$_select['disable_gpu_chromium_on']  .= "<input type=\"radio\" name=\"disable_gpu_chromium\" id=\"toggle-disable-gpu-chromium-1\" value=\"on\" " . (($_SESSION['disable_gpu_chromium'] == 'on') ? "checked=\"checked\"" : "") . $autoClick . ">\n";
 	$_select['disable_gpu_chromium_off'] .= "<input type=\"radio\" name=\"disable_gpu_chromium\" id=\"toggle-disable-gpu-chromium-2\" value=\"off\" " . (($_SESSION['disable_gpu_chromium'] == 'off') ? "checked=\"checked\"" : "") . $autoClick . ">\n";

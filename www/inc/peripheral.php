@@ -198,6 +198,11 @@ function startGpioBtnHandler() {
 	sysCmd('/var/www/daemon/gpio_buttons.py ' . GPIOBUTTONS_SLEEP . ' > /dev/null &');
 }
 
+function setLocalDisplayScale($scale) {
+	$scale = array_key_exists($scale, LOCAL_DISPLAY_SCALES) ? $scale : '1';
+	sysCmdSed('s/^SCALE_FACTOR=.*/SCALE_FACTOR=' . $scale . '/', $_SESSION['home_dir'] . '/.xinitrc');
+}
+
 function setScreenBlankTimeout($timeoutValue) {
 	$timeoutValueSsav = $timeoutValue == 'off' ? 'off' : $timeoutValue . ' 0';
 	$timeoutValueDpms = $timeoutValue == 'off' ? '0' : $timeoutValue;

@@ -1485,6 +1485,11 @@ if (!isset($_SESSION['scn_blank'])) {
 	$_SESSION['scn_blank'] = '600'; // 10 mins
 }
 setScreenBlankTimeout($_SESSION['scn_blank']);
+// - Display scale
+if (!isset($_SESSION['local_display_scale'])) {
+	$_SESSION['local_display_scale'] = '1'; // 100%
+}
+setLocalDisplayScale($_SESSION['local_display_scale']);
 // - Disable GPU
 if (!isset($_SESSION['disable_gpu_chromium'])) {
 	$_SESSION['disable_gpu_chromium'] = 'off';
@@ -1537,6 +1542,7 @@ workerLog('worker: WebUI display:    ' . ($_SESSION['local_display'] == '1' ? 'o
 workerLog('worker: Target url:       ' . $_SESSION['local_display_url']);
 workerLog('worker: Chromium ver:     ' . sysCmd('moodeutl --chromiumrel')[0]);
 workerLog('worker: Chromium cfg:     ' . $cfgStatus);
+workerLog('worker: Display scale:    ' . $_SESSION['local_display_scale']);
 workerLog('worker: Disable GPU:      ' . $_SESSION['disable_gpu_chromium']);
 workerLog('worker: --');
 // Peppy display
@@ -3976,6 +3982,13 @@ function runQueuedJob() {
 		case 'local_display_restart':
 			stopLocalDisplay();
 			startLocalDisplay();
+			break;
+		case 'local_display_scale':
+			setLocalDisplayScale($_SESSION['w_queueargs']);
+			if ($_SESSION['local_display'] == '1') {
+				stopLocalDisplay();
+				startLocalDisplay();
+			}
 			break;
 		case 'disable_gpu_chromium':
 			$value = $_SESSION['w_queueargs'] == 'on' ? ' --disable-gpu' : '';
