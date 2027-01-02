@@ -552,7 +552,7 @@ body {
 	#volzone {display:block;}
 	#togglebtns .btn-group .btn.volume-popup-btn {display:none;}
 	#countdown,
-	#volcontrol {height:16vw;width:16vw;}
+	#volcontrol {height:135px;width:135px;} /* Whole pixels, otherwise the knob edges are cut off */
 	#timeknob {margin:0;}
 	#playbtns .btn {padding:.6rem 1.5rem;}
 	#togglebtns {padding-top:.4rem;}
