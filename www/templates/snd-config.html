@@ -448,6 +448,28 @@
 			</div>
 		</div>
 
+		<div class="config-horiz-rule">CamillaDSP Equalizer</div>
+
+		<div class="control-group">
+			<label class="control-label" for="eq">Equalizer</label>
+			<div class="controls">
+				<select id="eq" class="config-select-large" name="eq" onchange="autoClick('#btn-set-eq');" $_eq_ctl_disabled>
+					$_select[eq]
+				</select>
+				<button id="btn-set-eq" class="hide btn btn-primary btn-small config-btn-set btn-submit" type="submit" name="update_eq" value="novalue" $_eq_ctl_disabled><i class="fa fa-solid fa-sharp fa-arrow-turn-down-left"></i></button>
+				<a aria-label="Help" class="config-info-toggle" data-cmd="info-eq" href="#notarget"><i class="fa-regular fa-sharp fa-info-circle"></i></a>
+				<span id="info-eq" class="config-help-info">
+					Graphic and parametric equalizer run by CamillaDSP, with peaking, shelf and tilt filters.
+					Turning it on sets the volume type to CamillaDSP and takes the place of the CamillaDSP configuration.
+				</span>
+			</div>
+
+			<div class="controls">
+				<a href="eq-config.php"><button class="btn btn-medium btn-primary config-btn">Edit</button></a>
+				<span class="config-btn-after">EQ curves</span>
+			</div>
+		</div>
+
 		<div class="config-horiz-rule">ALSA Equalizers (Legacy)</div>
 
 		<label class="control-label" for="alsaequal">Graphic EQ</label>
